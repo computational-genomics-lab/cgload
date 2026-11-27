@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
-"""Figure 3: three pages of the cgload portal, photographed in a browser.
+"""Figures 3 and 4: the cgload portal, photographed in a browser.
 
     python3 paper/screenshots.py [--out paper]
 
 The genome is the repository's own test record of the Dscam1 region of
 *Drosophila melanogaster* (tests/fixtures/genbank_dscam1_CG12164.gbff, NCBI
 NT_033778.4), loaded with the record's own sequence, so every base and every
-protein the pages show is real. The script loads it into a new SQLite
-database, indexes it, serves it with `cgload serve`, opens three pages in
-Chromium (Playwright) and puts them side by side in OUT/figures/fig3.pdf and
-.png. Needs the [portal] extra, playwright with its Chromium, and matplotlib.
+protein the pages show is real. In a new folder holding the record, its
+sequence and an organism file, the script runs the one command
+`cgload portal organism.toml --host 127.0.0.1`, which creates the database,
+loads and checks the genome, indexes it, builds and checks its BLAST
+databases, and serves it. It then opens four pages in Chromium (Playwright),
+the last after a BLAST search by a stretch of one of the record's proteins,
+and writes OUT/figures/fig3 (three pages) and fig4 (what the command printed,
+and the BLAST page), each as .pdf and .png. Needs the [portal] extra,
+playwright with its Chromium, matplotlib, and BLAST+, which `cgload portal`
+installs when the computer has none, and then says so in Figure 4a.
 """
 
 from __future__ import annotations
@@ -18,7 +24,6 @@ import argparse
 import json
 import os
 import re
-import socket
 import subprocess
 import sys
 import tempfile
@@ -31,6 +36,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.image import imread  # noqa: E402
+from matplotlib.patches import Rectangle  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -39,12 +45,11 @@ FULL_WIDTH = 170 / 25.4      # inches: the journal's full page width
 VIEW = 1280                  # CSS pixels across each page
 SCALE = 2                    # device pixels per CSS pixel: 2,560 across 166 mm, 392 dpi
 INK = "#0b0b0b"
-
-
-def run(*args: str, env: dict) -> None:
-    # This Python and cgload's own commands, with paths made here.
-    subprocess.run([sys.executable, "-m", "cgload", *args], check=True, env=env,  # noqa: S603
-                   stdout=subprocess.DEVNULL)
+SHADE = "#f0efec"            # the paper's light grey, behind what a command printed
+COMMAND = ["portal", "organism.toml", "--host", "127.0.0.1"]
+#: The BLAST search of Figure 4b: blastp, by residues 201 to 320 of Dscam1
+#: isoform BN, one of the record's own proteins.
+QUERY_PROTEIN, QUERY_FROM, QUERY_TO = "NP_001246173.1", 201, 320
 
 
 def write_fasta(gbff: Path, target: Path) -> None:
@@ -59,30 +64,32 @@ def write_fasta(gbff: Path, target: Path) -> None:
             out.write(bases[start:start + 60] + "\n")
 
 
-def build(folder: Path, env: dict) -> tuple[str, Path]:
-    url = f"sqlite:///{folder / 'portal.db'}"
-    data = folder / "data"
-    fly = folder / "fly"
-    fly.mkdir()
-    (fly / FIXTURE.name).write_text(FIXTURE.read_text())
-    write_fasta(FIXTURE, fly / "region.fa")
-    (fly / "organism.toml").write_text(
+def protein(gbff: Path, protein_id: str) -> str:
+    """A protein of the record, as its CDS's /translation gives it."""
+    features = gbff.read_text().split("\nFEATURES", 1)[1].split("\nORIGIN", 1)[0]
+    for cds in re.split(r"\n {5}(?=\S)", features):
+        if f'/protein_id="{protein_id}"' in cds:
+            return re.sub(r"\s", "", re.search(r'/translation="([^"]+)"', cds).group(1))
+    raise SystemExit(f"{gbff.name} has no protein {protein_id}")
+
+
+def query() -> str:
+    """The query of Figure 4b, as FASTA."""
+    stretch = protein(FIXTURE, QUERY_PROTEIN)[QUERY_FROM - 1:QUERY_TO]
+    lines = [stretch[i:i + 60] for i in range(0, len(stretch), 60)]
+    return "\n".join([f">{QUERY_PROTEIN}:{QUERY_FROM}-{QUERY_TO}", *lines])
+
+
+def prepare(folder: Path) -> None:
+    """The genome's files and its organism file, as a user would have them."""
+    (folder / FIXTURE.name).write_text(FIXTURE.read_text())
+    write_fasta(FIXTURE, folder / "region.fa")
+    (folder / "organism.toml").write_text(
         '[organism]\ngenus = "Drosophila"\nspecies = "melanogaster"\n'
         'strain = "reference"\nncbi_taxon_id = 7227\n\n'
         '[assembly]\nname = "Release 6, Dscam1 region"\naccession = "NT_033778.4"\n'
         'fasta = "region.fa"\n\n'
         f'[[files.annotation]]\npath = "{FIXTURE.name}"\n')
-    run("init", "--db-url", url, env=env)
-    run("load", "--config", str(fly / "organism.toml"), "--db-url", url, "--data-dir",
-        str(data), env=env)
-    run("index", "--db-url", url, env=env)
-    return url, data
-
-
-def free_port() -> int:
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        return probe.getsockname()[1]
 
 
 def get_json(url: str) -> dict:
@@ -90,7 +97,35 @@ def get_json(url: str) -> dict:
         return json.loads(response.read())
 
 
-def photograph(base: str, folder: Path) -> list[Path]:
+def start(folder: Path, env: dict) -> tuple[subprocess.Popen, str, list[str]]:
+    """Run the one command in ``folder`` and wait until the portal answers.
+    Returns the process, the portal's address and the lines the command printed."""
+    log = folder / "portal.log"
+    with log.open("w") as handle:
+        # This Python and cgload's own command, in a folder made here.
+        server = subprocess.Popen([sys.executable, "-m", "cgload", *COMMAND],  # noqa: S603
+                                  cwd=folder, env=env, stdout=handle,
+                                  stderr=subprocess.STDOUT)
+    deadline = time.monotonic() + 900      # a first run may install BLAST+
+    while time.monotonic() < deadline:
+        said = log.read_text()
+        address = re.search(r"http://127\.0\.0\.1:\d+/", said)
+        if address:
+            try:
+                get_json(address.group(0) + "healthz")
+                return server, address.group(0).rstrip("/"), \
+                    log.read_text().rstrip("\n").splitlines()
+            except OSError:
+                pass
+        if server.poll() is not None:
+            raise SystemExit(f"cgload portal stopped:\n{said}")
+        time.sleep(0.2)
+    server.terminate()
+    raise SystemExit(f"cgload portal did not start:\n{log.read_text()}")
+
+
+def photograph(base: str, folder: Path) -> tuple[list[Path], Path]:
+    """Figure 3's three pages, and Figure 4's BLAST page."""
     from playwright.sync_api import sync_playwright
 
     hits = get_json(f"{base}/api/v1/genomes/1/search?q=Dscam1")["results"]
@@ -104,13 +139,13 @@ def photograph(base: str, folder: Path) -> list[Path]:
         page.on("request", lambda r: outside.append(r.url) if not r.url.startswith(base)
                 else None)
 
-        def shoot(path: str, top: str, bottom: str, name: str, *, wait_igv=False) -> None:
-            page.goto(base + path, wait_until="networkidle")
+        def snap(top: str, bottom: str, name: str, *, wait_igv=False) -> Path:
+            """The page as it is, from the element ``top`` to the end of ``bottom``."""
             if wait_igv:
                 page.wait_for_selector("#igv canvas", timeout=20000)
                 page.wait_for_timeout(2500)
             first = page.locator(top).first.bounding_box()
-            last = page.locator(bottom).first.bounding_box()
+            last = page.locator(bottom).last.bounding_box()
             y = max(first["y"] - 12, 0)
             clip = {"x": 0, "y": y, "width": VIEW,
                     "height": last["y"] + last["height"] - y + 2}
@@ -123,20 +158,31 @@ def photograph(base: str, folder: Path) -> list[Path]:
                 # The key under the gene model; the figure's legend says it instead.
                 key = page.locator("text=Boxes are exons").first.bounding_box()
                 leave_out(target, key["y"] - y - 6, key["y"] + key["height"] - y + 6)
-            shots.append(target)
+            return target
 
-        # a: a gene, its transcripts drawn to scale and the genome browser at its locus
-        shoot(f"/g/1/f/{gene}", "header", "#igv", "a", wait_igv=True)
-        # b: a search by words of a product, with how each feature matched
-        shoot("/g/1/search?q=cell+adhesion+molecule", "main p:has-text('features match')",
-              ".pager", "b")
-        # c: the genome's page: how it was loaded, checks and input files
-        shoot("/g/1/", "h2:has-text('How this genome was loaded')",
-              "h2:has-text('How this genome was loaded') ~ table >> nth=1", "c")
+        # Figure 3a: a gene, its transcripts drawn to scale and the genome browser
+        page.goto(f"{base}/g/1/f/{gene}", wait_until="networkidle")
+        shots.append(snap("header", "#igv", "a", wait_igv=True))
+        # 3b: a search by words of a product, with how each feature matched
+        page.goto(f"{base}/g/1/search?q=cell+adhesion+molecule", wait_until="networkidle")
+        shots.append(snap("main p:has-text('features match')", ".pager", "b"))
+        # 3c: the genome's page: how it was loaded, checks and input files
+        page.goto(f"{base}/g/1/", wait_until="networkidle")
+        shots.append(snap("h2:has-text('How this genome was loaded')",
+                          "h2:has-text('How this genome was loaded') ~ table >> nth=1", "c"))
+        # Figure 4b: a BLAST search, as a visitor makes it, with its hits and the
+        # alignment the page opens
+        page.goto(f"{base}/blast", wait_until="networkidle")
+        page.fill("#query", query())
+        page.select_option("select[name=program]", "blastp")
+        page.click("form.blast button")
+        page.wait_for_selector("table.blast-hits", timeout=120000)
+        print(page.inner_text("table.blast-hits"))
+        blast = snap("main h1", "details.alignment", "blast")
         browser.close()
     if outside:
         raise SystemExit(f"a page asked another site for {outside[:3]}")
-    return shots
+    return shots, blast
 
 
 def close_up(image_path: Path, box: tuple[float, float, float, float]) -> None:
@@ -165,28 +211,55 @@ def leave_out(image_path: Path, top: float, bottom: float) -> None:
     plt.imsave(str(image_path), image)
 
 
-def compose(shots: list[Path], out: Path) -> None:
-    images = [imread(str(path)) for path in shots]
+def compose(panels: list, out: Path, name: str) -> None:
+    """Stack the panels, lettered a, b, c, at the journal's full width. A panel is
+    a photograph (its path) or the lines a command printed (a list of strings),
+    set in a fixed-width font at the journal's smallest size."""
     gap, label = 0.12, 0.16                     # inches
-    width = FULL_WIDTH - label                  # the pages; the letters take the rest
-    heights = [width * image.shape[0] / image.shape[1] for image in images]
-    total = sum(heights) + gap * (len(images) - 1)
+    width = FULL_WIDTH - label                  # the panels; the letters take the rest
+    size, pad = 7, 0.08                         # text panels: points, inches
+    line = size * 1.3 / 72                      # inches per line of text
+    heights = []
+    for panel in panels:
+        if isinstance(panel, Path):
+            image = imread(str(panel))
+            heights.append(width * image.shape[0] / image.shape[1])
+        else:
+            heights.append(2 * pad + len(panel) * line)
+    total = sum(heights) + gap * (len(panels) - 1)
     figure = plt.figure(figsize=(FULL_WIDTH, total))
     y = total
-    for letter, image, height in zip("abc", images, heights, strict=True):
+    texts = []
+    for letter, panel, height in zip("abcd"[:len(panels)], panels, heights, strict=True):
         y -= height
         axis = figure.add_axes((label / FULL_WIDTH, y / total, width / FULL_WIDTH,
                                 height / total))
-        axis.imshow(image, interpolation="lanczos")
         axis.set_axis_off()
+        if isinstance(panel, Path):
+            axis.imshow(imread(str(panel)), interpolation="lanczos")
+        else:
+            axis.set_xlim(0, width)
+            axis.set_ylim(0, height)
+            axis.add_patch(Rectangle((0, 0), width, height, facecolor=SHADE,
+                                     edgecolor="none"))
+            for row, text in enumerate(panel):
+                texts.append(axis.text(pad, height - pad - row * line, text, ha="left",
+                                       va="top", family="monospace", fontsize=size,
+                                       color=INK))
         figure.text(0, (y + height) / total, letter, ha="left", va="top", fontsize=9,
                     fontweight="bold", color=INK)
         y -= gap
+    renderer = figure.canvas.get_renderer()
+    widest = max((text.get_window_extent(renderer).width / figure.dpi for text in texts),
+                 default=0)
+    if widest > width - 2 * pad:
+        raise SystemExit(f"{name}: a line of text is {widest:.2f} in wide; the panel is "
+                         f"{width - 2 * pad:.2f} in")
     out.mkdir(parents=True, exist_ok=True)
-    figure.savefig(out / "fig3.pdf", dpi=375, metadata={"CreationDate": None})
-    figure.savefig(out / "fig3.png", dpi=300, metadata={"Software": None})
+    figure.savefig(out / f"{name}.pdf", dpi=375, metadata={"CreationDate": None})
+    figure.savefig(out / f"{name}.png", dpi=300, metadata={"Software": None})
     plt.close(figure)
-    print(f"Figure 3: {FULL_WIDTH * 25.4:.0f} x {total * 25.4:.0f} mm")
+    print(f"{name}: {FULL_WIDTH * 25.4:.0f} x {total * 25.4:.0f} mm")
 
 
 def main(argv=None) -> int:
@@ -199,23 +272,13 @@ def main(argv=None) -> int:
     env.pop("CGLOAD_DB_URL", None)
     with tempfile.TemporaryDirectory() as scratch:
         folder = Path(scratch)
-        url, data = build(folder, env)
-        port = free_port()
-        server = subprocess.Popen(  # noqa: S603 - this Python and cgload serve
-            [sys.executable, "-m", "cgload", "serve", "--host", "127.0.0.1", "--db-url", url,
-             "--data-dir",
-             str(data), "--port", str(port), "--title", "cgload portal"],
-            env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        base = f"http://127.0.0.1:{port}"
+        prepare(folder)
+        server, base, said = start(folder, env)
         try:
-            for _ in range(100):
-                try:
-                    get_json(base + "/healthz")
-                    break
-                except OSError:
-                    time.sleep(0.2)
-            shots = photograph(base, folder)
-            compose(shots, args.out / "figures")
+            shots, blast = photograph(base, folder)
+            compose(shots, args.out / "figures", "fig3")
+            compose([[f"$ cgload {' '.join(COMMAND)}", *said], blast],
+                    args.out / "figures", "fig4")
         finally:
             server.terminate()
             server.wait(timeout=30)

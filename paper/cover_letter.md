@@ -46,7 +46,8 @@ others can put the same questions to further loaders and files.
 The software is open source under the MIT license, at
 https://github.com/computational-genomics-lab/cgload, and reviewers can
 install it and run the portal on their own computer anonymously from there.
-The source code, with the benchmark protocol, scripts and results, is also
+The portal of the benchmark's 30 genomes, with BLAST, is public at
+http://cgload.eumicrobedb.org and needs no account. The source code, with the benchmark protocol, scripts and results, is also
 supplied as Additional file 7.
 
 On journal policy: we used large language models, as the Methods section "Use

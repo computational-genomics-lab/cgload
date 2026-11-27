@@ -11,6 +11,9 @@ database a genome portal, in one command: search by gene name, product or GO
 term, a gene's model drawn to scale, a genome browser, sequences and proteins,
 BLAST, a JSON API.
 
+See it with the 30 RefSeq genomes of the paper's benchmark at
+http://cgload.eumicrobedb.org.
+
 ## Quick start
 
 You need Python 3.11 or newer. Install cgload from GitHub, best into a fresh

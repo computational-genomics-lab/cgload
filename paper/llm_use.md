@@ -28,7 +28,7 @@ recorded. The other two are small edits by the authors on 10 and 12 November
 2026 (the full text of the MIT licence, and the removal of internal review
 notes). The commits that the model wrote after `v0.2.2` carry the trailer too:
 up to the version submitted with the paper (0.5.0, with the portal, BLAST and
-`cgload portal`), 103 of the 116 commits carry one, 100 of them naming Claude
+`cgload portal`), 104 of the 117 commits carry one, 101 of them naming Claude
 Opus 5.5.
 
 ## What the model did
@@ -62,14 +62,17 @@ Opus 5.5.
   the shell scripts the authors ran on the server, and analysed each run's
   results. It found and corrected errors in its own scripts; each is recorded
   with its date in the protocol, section 12.
-- **Figures and tables.** It wrote `paper/figures.py`, which draws every figure
-  and table of the paper from the committed results, and `paper/screenshots.py`,
-  which makes Figure 3: it loads the repository's Dscam1 test record into a new
-  database, photographs three pages of the portal in a browser, and crops them.
-  The cropping removes the empty rows below the genome browser's tracks and the
-  one-line key under the gene model, which the legend gives instead, and
-  changes nothing else. No figure or number was made by asking the model for it
-  directly, and no image was edited by hand. It also wrote `paper/build.py`.
+- **Figures and tables.** It wrote `paper/figures.py`, which draws Figures 1,
+  2 and 5 to 7 and every table of the paper from the committed results, and
+  `paper/screenshots.py`, which makes Figures 3 and 4: in a new folder it runs
+  `cgload portal` on the repository's Dscam1 test record, which loads it,
+  indexes it and serves it with BLAST, then photographs four pages of the
+  portal in a browser, the last after a BLAST search, and crops them. Figure 4a
+  is the text the command printed. The cropping removes the empty rows below
+  the genome browser's tracks and the one-line key under the gene model, which
+  the legend gives instead, and changes nothing else. No figure or number was
+  made by asking the model for it directly, and no image was edited by hand.
+  It also wrote `paper/build.py`.
 - **The manuscript.** It drafted the text of the manuscript, from the results
   and under the authors' direction. The authors read the draft against the code
   and the results, revised it, and wrote the declarations.

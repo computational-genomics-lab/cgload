@@ -413,7 +413,7 @@ of a lab can open it, and when it starts it lists the addresses that do;
 running portal: it creates the database if there is none, loads and checks
 each genome not yet loaded, builds the search index of each genome that has
 none, installs BLAST+ if the computer has none, builds the BLAST databases
-each genome lacks, and starts `cgload serve`. Run again, it does only what is
+each genome lacks, and starts `cgload serve` (Figure 4a). Run again, it does only what is
 not done, so the same command restarts the portal or adds a genome. BLAST+ is
 not a Python package, so pip cannot install it with cgload; `cgload portal`
 installs it into a folder of its own, never system-wide, with micromamba,
@@ -462,7 +462,8 @@ before the assembly's latest load. The BLAST page takes one sequence of 10 to
 10,000 letters and searches one genome or all of them with blastn (as
 megablast, or as blastn for more distant sequence), tblastn, blastp or blastx.
 Each hit links to its coding sequence's page or to the region of the genome it
-lies in, with its alignments, and programs can send the same search as JSON.
+lies in, with its alignments (Figure 4b), and programs can send the same search
+as JSON.
 A gene's page also links its protein and coding sequence to BLAST at NCBI
 [@ncbiblast], filled in with the protein's accession or with the sequence
 itself; the visitor's browser makes that request, not the portal.
@@ -848,9 +849,9 @@ the scripts that make every figure and table of this paper from the results;
 searched the literature for related tools; drafted the text of this
 manuscript; and checked drafts and the submission files for errors. No figure
 or number was made by asking the model for it directly. Figures and tables are
-the output of `paper/figures.py`, and Figure 3 of `paper/screenshots.py`,
-which photographs pages of the portal in a browser and crops them as its
-legend says; no image was edited by hand.
+the output of `paper/figures.py`, and Figures 3 and 4 of
+`paper/screenshots.py`, which runs the portal, photographs its pages in a
+browser and crops them as their legends say; no image was edited by hand.
 
 We also asked ChatGPT (OpenAI) [@chatgpt] to review drafts of this paper, with
 its data and code, for errors. Its review led to corrections in the text and to
@@ -862,8 +863,8 @@ The authors ran every benchmark step on their own server, from the scripts in
 the repository, and every result in this paper comes from those runs. The
 authors reviewed the code, the results and this text, and are fully responsible
 for all of them. Claude's work is public in the repository's history: from 14
-October 2026 each commit it wrote names it in the commit message (103 of the
-116 commits up to the version submitted), and its draft of this manuscript is
+October 2026 each commit it wrote names it in the commit message (104 of the
+117 commits up to the version submitted), and its draft of this manuscript is
 `paper/manuscript.md`. Additional file 5 gives the details.
 
 # Results
@@ -947,7 +948,7 @@ Rows are those the census listed in the 30 files, by the census's classes.
 ## Other loaders changed or lost features, mostly without a message
 
 Given the same files, the other three loaders changed or lost features, and
-mostly did not say so (Q3). Table 4 sums up the results and Figure 4 shows them
+mostly did not say so (Q3). Table 4 sums up the results and Figure 5 shows them
 per genome.
 
 **Table 4. What each loader kept, changed and lost.**
@@ -993,7 +994,7 @@ Sequence Ontology now names lncRNA (SO:0001877) [@so], and its log named the
 type. It dropped their 430,836 exons without a message. It also dropped 238
 long terminal repeats that the *S. pombe* file writes in capitals, and named
 that type too. So four in five of its losses were silent, from none in 9
-genomes to 14.6% of the features in *S. pombe* (Figure 4). These loads kept
+genomes to 14.6% of the features in *S. pombe* (Figure 5). These loads kept
 9,627,024 of 10,167,041 parent links, and python-chado added 670,102
 polypeptide features that the files do not contain.
 
@@ -1095,7 +1096,7 @@ Each kill came at a random time between 5% and 95% of an uninterrupted load.
 cgload's checks and its storage cost memory and time (Q1), and it answers
 everyday questions more slowly than gffutils (Q6).
 
-Load time, memory and size grew in proportion to the number of rows (Figure 5).
+Load time, memory and size grew in proportion to the number of rows (Figure 6).
 On SQLite, cgload loaded a median 7,961 rows per second; the quickest load, *S.
 cerevisiae*, took 4.8 s and human took 641 s. PostgreSQL was about three times
 slower (median 2,700 rows per second; human 1,978 s). `verify` took 0.8 to 29 s
@@ -1105,7 +1106,7 @@ row (median 5.7 KiB on SQLite and 6.9 KiB on PostgreSQL), so human needed
 5.9 GiB on PostgreSQL, and its data folder 3.2 GiB.
 
 One gene with its parts took 0.26 to 0.30 s as a command on SQLite and 0.37
-to 0.41 s on PostgreSQL, against 0.13 to 0.24 s for gffutils (Figure 6,
+to 0.41 s on PostgreSQL, against 0.13 to 0.24 s for gffutils (Figure 7,
 Additional file 3). Most of that time is
 the start of a new Python process: asked from one running process, the same
 lookup took 4 to 5 ms on SQLite, 8 to 25 ms on PostgreSQL and 1 ms or less in
@@ -1119,7 +1120,7 @@ counts records and cgload counts features.
 For T4, writing out every feature on one sequence, the protocol takes the
 sequence with the most features in each genome and two others drawn at random
 from those with at least 1,000 features. In human the two drawn were small
-scaffolds, so a median over its three sequences would hide the cost. Figure 6
+scaffolds, so a median over its three sequences would hide the cost. Figure 7
 therefore shows the largest sequence of each genome, and Additional file 4
 all twelve. Writing human chromosome 1 (437,536 rows) took 25.0 s on SQLite,
 88.6 s on PostgreSQL, 14.4 s with gffutils and 0.5 s with tabix.
@@ -1172,7 +1173,8 @@ portal. It answered {{portal:probe_200}} normally and redirected
 that used a method other than GET or HEAD. None caused a server error, every
 response carried the security headers, and none returned a script it was sent.
 The database file was unchanged: its SHA-256 checksum was the same before the
-portal started and after its last read.
+portal started and after its last read. The same database, with the BLAST
+databases of the next section, is public at http://cgload.eumicrobedb.org.
 
 **Table 8. How long the portal took to answer.**
 
@@ -1396,7 +1398,7 @@ status misses the change; this is unchanged in version 0.5.0.
 
 The portal, Q9 and Q10 came after the benchmark. Their procedures were fixed
 before they were run, but on the same 30 genomes that cgload had been corrected on, and
-Figure 3 shows the repository's own test record. The portal's times were
+Figures 3 and 4 show the repository's own test record. The portal's times were
 measured with the client on the server, so they leave out the network and the
 time a browser takes to draw igv.js. They are also the times of one process,
 which answered about 40 requests a second however many clients asked at once;
@@ -1449,6 +1451,8 @@ other loaders and other files.
 
 - Project name: cgload
 - Project home page: https://github.com/computational-genomics-lab/cgload
+- Public portal: http://cgload.eumicrobedb.org, the 30 genomes of the
+  benchmark, with BLAST
 - Operating system(s): Linux, macOS and Windows (the test suite passes on all
   three in continuous integration; the benchmark and the portal's measurement
   ran on Linux); the portal is used from any current web browser
@@ -1654,7 +1658,8 @@ The figure is drawn from the schema itself by `paper/figures.py`.
 **Figure 3. Three pages of the cgload portal.** The genome is the repository's
 test record of the Dscam1 region of *Drosophila melanogaster* chromosome 2R
 (NCBI NT_033778.4, bases 7,312,924 to 7,386,899, numbered from the start of
-the region), loaded with the record's own sequence. (a) A gene's page:
+the region), loaded with the record's own sequence and served by the command
+of Figure 4a. (a) A gene's page:
 its three transcripts drawn to scale, with exons as boxes, coding sequence as
 taller boxes and introns as lines, and igv.js reading the assembly and the
 annotation that cgload wrote, served by the portal itself. The page goes on
@@ -1665,20 +1670,37 @@ and the input files with their checksums. `paper/screenshots.py` photographs
 the pages in Chromium and crops them; it removes the empty rows below the
 browser's tracks and a one-line key under the gene model.
 
-**Figure 4. Features changed or lost without a message, per genome and
+**Figure 4. One command from genome files to a portal with BLAST.** (a) What
+`cgload portal organism.toml --host 127.0.0.1` printed, run in a new folder
+that held the genome of Figure 3: its organism file, the GenBank record and
+its sequence. The command created the database, loaded the genome with the
+checks of Figure 1a, built the search index and checked it by counting, built
+the genome's two BLAST databases and checked them (one sequence, five
+proteins), and started the portal; `--host 127.0.0.1` keeps the portal to one
+computer. On a computer without BLAST+, the command first installs it, and
+says so. (b) The portal's BLAST page after a blastp search by residues 201 to
+320 of the protein of Dscam1 isoform BN (NP_001246173.1). The hits are the
+three Dscam1 isoforms of the record, each linked to its coding sequence's
+page: BN, which the stretch comes from, at 100% identity, and BV and CD at
+77.5% and 78.3%. Below them are the alignment of the first hit, which the page
+opens, and those of the other two, closed. `paper/screenshots.py` runs the
+command, makes the search in Chromium and crops the page from its heading to
+the last alignment.
+
+**Figure 5. Features changed or lost without a message, per genome and
 loader.** Each cell gives the percentage of the genome's features (for
 txdbmaker, transcripts) that the loader changed or lost without a message.
 Dark grey cells mark genomes a loader did not load. cgload's results were
 identical on SQLite and PostgreSQL. † cgload loaded these genomes with
 `--repair-envelopes` and declared every repair.
 
-**Figure 5. The cost of loading the 30 genomes with cgload.** Against the
+**Figure 6. The cost of loading the 30 genomes with cgload.** Against the
 number of GFF3 rows: (a) load time, (b) time of `cgload verify`, (c) peak
 memory of the load and (d) size of the database. Each point is one genome on
 one database system. Both axes are logarithmic. The values for human, the
 largest genome, are labelled.
 
-**Figure 6. Time to answer four everyday tasks on four genomes.** Median time
+**Figure 7. Time to answer four everyday tasks on four genomes.** Median time
 of repeated asks, on genomes from 0.1 to 4.9 million rows. Top: one new process
 per answer, as a user typing a command waits. Bottom: one process asking T1 to
 T3 in turn, as a script waits. T4 is shown for the largest sequence of each

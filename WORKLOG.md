@@ -787,3 +787,18 @@ The paper takes its last numbers from `paper/data/blast-v0.4.1/`: the Results
 paragraph of run 2, Table 9, Table S6 (Additional file 8), Table 2's rows for
 both runs, and the abstract, which says that every BLAST search that finished
 found its query's own protein or place among its hits (348 words).
+
+## 27 November 2026, later: BLAST in the figures, and the public portal
+
+The authors asked for BLAST in the figures. `paper/screenshots.py` now runs
+the one command, `cgload portal organism.toml --host 127.0.0.1`, on the Dscam1
+test record in a new folder. From it come Figure 3, as before (its menu now
+has BLAST), and a new Figure 4: (a) what the command printed, from creating
+the database to the check of the BLAST databases and the running portal; (b)
+the BLAST page after a blastp search by residues 201 to 320 of isoform BN,
+which finds BN at 100% identity and isoforms BV and CD at 77.5% and 78.3%.
+Figures 4 to 6 became 5 to 7.
+
+The portal of the 30 genomes is public at http://cgload.eumicrobedb.org,
+behind the lab's nginx, as the service that `setup_v040.sh` wrote. The
+paper's Results and Availability, the cover letter and the README name it.
