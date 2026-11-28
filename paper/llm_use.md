@@ -8,7 +8,7 @@ come from the repository's git history and can be checked there.
 
 ## Which model, and how it was used
 
-Claude (Anthropic), from 20 August to 27 November 2026, mainly the model
+Claude (Anthropic), from 20 August to 28 November 2026, mainly the model
 Claude Opus 5.5. The model worked on a copy of the repository and could not
 reach the lab server: every benchmark run was started by the authors on that
 server, and the authors sent the results back to the model. Every commit the
@@ -27,9 +27,9 @@ before the trailer was used; the model versions used for them were not
 recorded. The other two are small edits by the authors on 10 and 12 November
 2026 (the full text of the MIT licence, and the removal of internal review
 notes). The commits that the model wrote after `v0.2.2` carry the trailer too:
-up to the version submitted with the paper (0.5.0, with the portal, BLAST and
-`cgload portal`), 104 of the 117 commits carry one, 101 of them naming Claude
-Opus 5.5.
+up to the version submitted with the paper (0.6.0, with the portal, BLAST,
+`cgload portal` and the genome summaries), 106 of the 119 commits carry one,
+103 of them naming Claude Opus 5.5.
 
 ## What the model did
 
@@ -55,7 +55,11 @@ Opus 5.5.
   genome (version 0.4.1, D-117). The same day, at the authors' request, it
   wrote `cgload portal`, which takes genomes from their files to a running
   portal with BLAST in one command and installs BLAST+ when the computer has
-  none (version 0.5.0, D-118), with its tests.
+  none (version 0.5.0, D-118), with its tests. On 28 November, after a
+  co-author had reviewed the public portal, the authors asked it for what he
+  suggested: it added a summary with charts to each genome's page, named
+  organisms as NCBI writes them, and changed the BLAST form (version 0.6.0,
+  D-119 and D-120), with their tests.
 - **The census and the benchmark.** It helped write the census scripts
   (`survey/`). It drafted the benchmark protocol (`benchmark/PROTOCOL.md`) with
   the authors, wrote the benchmark scripts and their tests (`benchmark/`), wrote
@@ -107,7 +111,7 @@ the repository, and every result in the paper comes from those runs
 (`paper/data/benchmark-run-2.2/`, `paper/data/columns-v0.2.2/`,
 `paper/data/portal-v0.3.0/`, `paper/data/blast-v0.4.0/` and
 `paper/data/blast-v0.4.1/`). The test suite
-(722 tests, and 27 more for the
+(739 tests, and 27 more for the
 benchmark) runs in continuous integration on every push, on Linux, macOS and
 Windows. The authors reviewed the code, the
 results and the text, and are responsible for them.

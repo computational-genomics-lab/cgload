@@ -86,7 +86,7 @@ def prepare(folder: Path) -> None:
     write_fasta(FIXTURE, folder / "region.fa")
     (folder / "organism.toml").write_text(
         '[organism]\ngenus = "Drosophila"\nspecies = "melanogaster"\n'
-        'strain = "reference"\nncbi_taxon_id = 7227\n\n'
+        'ncbi_taxon_id = 7227\n\n'
         '[assembly]\nname = "Release 6, Dscam1 region"\naccession = "NT_033778.4"\n'
         'fasta = "region.fa"\n\n'
         f'[[files.annotation]]\npath = "{FIXTURE.name}"\n')
