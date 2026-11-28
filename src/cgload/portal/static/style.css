@@ -77,9 +77,34 @@ form.blast .choices { display: flex; flex-wrap: wrap; gap: 12px; }
 form.blast label { display: flex; flex-direction: column; gap: 3px; font-size: 0.9rem; }
 form.blast select { padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; }
 form.blast button { justify-self: start; }
+form.blast label:has(select:disabled) { color: var(--muted); }
+form.blast select:disabled { background: var(--soft); }
 details.alignment { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px;
   margin: 8px 0; }
 details.alignment summary { cursor: pointer; }
 pre.aln { font-size: 0.8rem; overflow-x: auto; background: var(--soft); padding: 8px;
   border-radius: 6px; }
 .blast-links a { margin-right: 12px; }
+
+/* A genome's summary (D-120) */
+dl.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px 18px; margin: 4px 0 16px; }
+dl.figures div { border-left: 3px solid var(--accent-soft); padding-left: 9px; }
+dl.figures dt { color: var(--muted); font-size: 0.82rem; }
+dl.figures dd { margin: 0; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+dl.figures dd .more { display: block; color: var(--muted); font-size: 0.82rem; }
+.card h3 { font-size: 1rem; margin: 0 0 6px; }
+.card.wide { margin: 18px 0; }
+.small { font-size: 0.85rem; }
+svg.bars { max-width: 100%; height: auto; display: block; margin: 4px 0; }
+svg.bars .label { font-size: 12px; fill: var(--ink); }
+svg.bars a .label { fill: var(--accent); }
+svg.bars a:hover .label { text-decoration: underline; }
+svg.bars .value { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+svg.bars .bar { fill: #9aa9b8; }
+svg.bars .bar.inner { fill: var(--cds); }
+svg.bars .bar.function, .swatch.function { fill: #1f6f8b; background: #1f6f8b; }
+svg.bars .bar.process, .swatch.process { fill: #4f7d3a; background: #4f7d3a; }
+svg.bars .bar.component, .swatch.component { fill: #a8742a; background: #a8742a; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+  margin: 0 4px 0 10px; vertical-align: -1px; background: #9aa9b8; }

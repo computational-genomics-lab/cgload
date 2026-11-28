@@ -802,3 +802,30 @@ Figures 4 to 6 became 5 to 7.
 The portal of the 30 genomes is public at http://cgload.eumicrobedb.org,
 behind the lab's nginx, as the service that `setup_v040.sh` wrote. The
 paper's Results and Availability, the cover letter and the README name it.
+
+## 28 November 2026: 0.6.0, what a reader of the public portal asked for
+
+A co-author reviewed the public portal. His points, and what came of each:
+
+- No HTTPS, so browsers warn. Not cgload's: the lab's nginx serves the site
+  over HTTP only. Let's Encrypt on that nginx (`certbot --nginx`) is the fix;
+  moving the site to GitHub Pages, as suggested, cannot work, since the pages,
+  search and BLAST are made by the server.
+- The Strain column held "reference", "familiaris" and "Japonica Group". Right:
+  "reference" is cgload's default when an organism file names no strain, and
+  the benchmark's organism files took what NCBI writes after the species as
+  the strain, a subspecies for the dog and a cultivar group for rice. The
+  portal now names organisms whole, as NCBI does, with no strain column (D-119).
+- More about each genome. A genome's page now has a summary (D-120): total
+  length, N50 and L50, N90 and L90, sequence and gene length classes with
+  charts, protein-coding genes, and the GO terms most of them carry. None of
+  the RefSeq fixtures here has a GO term, so on the 30 RefSeq genomes the GO
+  chart will mostly say how to add terms (eggNOG-mapper or InterProScan
+  results) rather than show any.
+
+From the authors: the blastn task menu works only when the program is blastn,
+and the genome menu on the BLAST page is now labelled Database, with a line
+saying which database each program searches.
+
+Tests: 16 more (`tests/test_portal_summary.py`, two in
+`tests/test_portal_blast.py`, one of them in a browser under `-m slow`).

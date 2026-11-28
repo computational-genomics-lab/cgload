@@ -2,6 +2,33 @@
 
 Decisions referred to as D-0xx are in [docs/decisions.md](docs/decisions.md).
 
+## 0.6.0 (28 November 2026)
+
+What a reader of the public portal asked for. Loading, checking, BLAST and
+`cgload portal` are those of 0.5.0.
+
+### Added
+
+- A genome's page summarizes it (D-120): total length, N50 and L50, N90 and
+  L90, the longest and shortest sequences, and a chart of sequences by length;
+  genes, how many are protein-coding, their median length and a chart of their
+  lengths; and the GO terms of the protein-coding genes, from the annotation
+  or from eggNOG-mapper and InterProScan results, with a chart of the terms
+  most genes carry. The server makes the summaries in the background after it
+  starts. `/api/v1/genomes/<id>/summary` gives them as JSON.
+
+### Changed
+
+- Organisms are named whole, as NCBI writes them (D-119): *Canis lupus
+  familiaris*, *Oryza sativa* Japonica Group, *Candida albicans* SC5314. The
+  genome table no longer has a strain column, and a genome whose organism
+  file names no strain shows none instead of "reference". The API adds
+  `name`, the whole name. The command line likewise names such an assembly
+  `Drosophila melanogaster / Release 6`, without `/ reference /`.
+- On the BLAST page, the blastn task can be chosen only when the program is
+  blastn, and the genome menu is labelled Database, with a line saying which
+  database each program searches.
+
 ## 0.5.0 (27 November 2026)
 
 One command from genome files to a running portal with BLAST (D-118). Loading,

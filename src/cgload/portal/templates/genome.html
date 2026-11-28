@@ -1,10 +1,52 @@
 {% extends "base.html" %}
-{% block title %}{{ genome.organism }} · {{ portal_title }}{% endblock %}
+{% block title %}{{ genome.full_name }} · {{ portal_title }}{% endblock %}
 {% block body %}
-<h1><em>{{ genome.organism }}</em></h1>
-<p class="sub">{{ genome.strain }} · {{ genome.name }}{% if genome.version %} {{ genome.version }}{% endif %}{% if genome.accession %} · {{ genome.accession }}{% endif %} · loaded by cgload {{ genome.cgload_version }}{% if genome.loaded_at %} on {{ genome.loaded_at.strftime('%Y-%m-%d') }}{% endif %}</p>
+<h1>{{ genome.name_html }}</h1>
+<p class="sub">{{ genome.name }}{% if genome.version %} {{ genome.version }}{% endif %}{% if genome.accession %} · {{ genome.accession }}{% endif %} · loaded by cgload {{ genome.cgload_version }}{% if genome.loaded_at %} on {{ genome.loaded_at.strftime('%Y-%m-%d') }}{% endif %}</p>
 {% set query = '' %}{% include "_forms.html" %}
 {% if not genome.indexed %}<p class="note">Names are not searchable yet: only exact IDs and functional terms are. <code>cgload index</code> builds the name index.</p>{% endif %}
+
+<h2>Summary</h2>
+{% if summary is none %}
+<p class="muted">The portal summarizes every genome after it starts, the smallest first, and this one's summary is not ready yet. Reload the page in a minute.</p>
+{% elif summary.error %}
+<p class="note">No summary of this genome: {{ summary.error }}.</p>
+{% else %}{% set s = summary.sequences %}{% set g = summary.genes %}{% set go = summary.go %}
+<dl class="figures">
+  <div><dt>Total length</dt><dd>{{ bp(s.total) }}</dd></div>
+  <div><dt>Sequences</dt><dd>{{ '{:,}'.format(s.count) }}{% if s.by_type %}<span class="more">{% for kind, n in s.by_type.items() %}{{ '{:,}'.format(n) }} {{ kind }}{{ 's' if n != 1 }}{{ ', ' if not loop.last }}{% endfor %}</span>{% endif %}</dd></div>
+  <div><dt>N50</dt><dd>{{ bp(s.n50) }}<span class="more">L50: {{ '{:,}'.format(s.l50) }} sequence{{ 's' if s.l50 != 1 }}</span></dd></div>
+  <div><dt>N90</dt><dd>{{ bp(s.n90) }}<span class="more">L90: {{ '{:,}'.format(s.l90) }} sequence{{ 's' if s.l90 != 1 }}</span></dd></div>
+  <div><dt>Longest sequence</dt><dd>{{ bp(s.longest) }}<span class="more">shortest: {{ bp(s.shortest) }}</span></dd></div>
+  <div><dt>Genes</dt><dd>{{ '{:,}'.format(g.count) }}<span class="more">{{ '{:,}'.format(g.protein_coding) }} protein-coding</span></dd></div>
+  <div><dt>Gene length, median</dt><dd>{{ bp(g.median) }}{% if g.protein_coding %}<span class="more">protein-coding: {{ bp(g.protein_coding_median) }}</span>{% endif %}</dd></div>
+  <div><dt>Genes with GO terms</dt><dd>{{ '{:,}'.format(go.genes_with_terms) }}<span class="more">of {{ '{:,}'.format(go.protein_coding) }} protein-coding</span></dd></div>
+</dl>
+<div class="grid">
+  <section class="card">
+    <h3>Sequence lengths</h3>
+    {{ charts.sequences }}
+    <p class="muted small">How many sequences fall in each length class, and the share of the genome's length they hold. N50 is the length of the shortest of the longest sequences that together hold half the genome; L50 is how many those are.</p>
+  </section>
+  <section class="card">
+    <h3>Gene lengths</h3>
+    {% if g.count %}{{ charts.genes }}
+    <p class="muted small">Features of type gene by length, first base to last; the darker part of each bar is the protein-coding genes, those with a CDS.</p>
+    {% else %}<p class="muted">The annotation has no features of type gene.</p>{% endif %}
+  </section>
+</div>
+<section class="card wide">
+  <h3>GO terms of protein-coding genes</h3>
+  {% if go.genes_with_terms %}
+  <p class="muted small">{{ '{:,}'.format(go.genes_with_terms) }} of {{ '{:,}'.format(go.protein_coding) }} protein-coding genes ({{ '%.0f'|format(100 * go.genes_with_terms / go.protein_coding) }}%) carry at least one of {{ '{:,}'.format(go.terms) }} GO terms, from {{ source_words(go.sources) }}. {% if go.terms > top_terms %}The {{ top_terms }} terms most genes carry{% else %}The terms, by how many genes carry them{% endif %}:
+  <span class="swatch function"></span>molecular function <span class="swatch process"></span>biological process <span class="swatch component"></span>cellular component <span class="swatch"></span>not stated in the file</p>
+  {{ charts.go }}
+  <p class="muted small">A term leads to the genes that carry it where this portal can search for it, and otherwise to its definition at QuickGO.</p>
+  {% else %}
+  <p class="muted">This genome's annotation gives its protein-coding genes no GO terms. Loading eggNOG-mapper or InterProScan results with the genome (<code>[[files.functional]]</code> in its organism file) adds them.</p>
+  {% endif %}
+</section>
+{% endif %}
 
 <div class="grid">
   <section class="card">
@@ -15,7 +57,7 @@
   </section>
   <section class="card">
     <h2>Sequences</h2>
-    <p class="muted">{{ '{:,}'.format(genome.sequences) }} sequences{% if sequences|length < genome.sequences %}; the {{ sequences|length }} longest:{% endif %}</p>
+    <p class="muted">{{ '{:,}'.format(genome.sequences) }} sequence{{ 's' if genome.sequences != 1 }}{% if sequences|length < genome.sequences %}; the {{ sequences|length }} longest:{% endif %}</p>
     <table><thead><tr><th>Name</th><th class="num">Length (bp)</th></tr></thead><tbody>
     {% for name, length in sequences %}<tr><td><a href="{{ url_for('region_page', assembly_id=genome.assembly_id, r=name ~ ':1-' ~ ([length, 100000]|min)) }}">{{ name }}</a></td><td class="num">{{ '{:,}'.format(length) }}</td></tr>{% endfor %}
     </tbody></table>

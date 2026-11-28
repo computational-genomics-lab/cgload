@@ -9,7 +9,7 @@ from pathlib import Path
 import click
 
 from cgload.assembly import AssemblyExistsError
-from cgload.config import ConfigError, load_config
+from cgload.config import ConfigError, assembly_name, load_config
 from cgload.db.engine import (
     CredentialInArgumentError,
     DatabaseNotFoundError,
@@ -115,8 +115,8 @@ def load_command(
         sys.exit(2)
 
     click.echo(
-        f"Loaded {config.genus} {config.species} / {config.strain} / "
-        f"{config.assembly_name} (assembly_id={report.assembly_id})"
+        f"Loaded {assembly_name(config.genus, config.species, config.strain, config.assembly_name)}"
+        f" (assembly_id={report.assembly_id})"
     )
     click.echo(f"  {report.region_count:,} sequence regions, {report.total_length:,} bp")
 

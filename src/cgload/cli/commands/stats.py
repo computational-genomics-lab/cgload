@@ -8,6 +8,7 @@ import sys
 import click
 from sqlalchemy import func, select
 
+from cgload.config import assembly_name
 from cgload.db.counts import counts_by
 from cgload.db.engine import (
     CredentialInArgumentError,
@@ -89,7 +90,7 @@ def stats_command(db_url: str | None, by: str) -> None:
         for row in rows:
             version = f" {row.version}" if row.version else ""
             click.echo(
-                f"{row.genus} {row.species} / {row.strain} / {row.assembly}{version}\n"
+                f"{assembly_name(row.genus, row.species, row.strain, row.assembly)}{version}\n"
                 f"  {row.regions:,} sequence regions, {row.bases:,} bp"
             )
             _feature_counts(conn, row.assembly_id, by)

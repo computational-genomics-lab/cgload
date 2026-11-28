@@ -132,9 +132,21 @@ from there.
   genes there.
 - **Download** a gene's family as GFF3, sequences as FASTA, a region up to
   5 Mb, or the whole assembly and annotation.
+- **See a genome at a glance** (D-120): its total length, N50 and L50, N90
+  and L90, its longest and shortest sequences, and a chart of its sequences by
+  length; its genes, how many are protein-coding, and a chart of their
+  lengths; and the GO terms of its protein-coding genes, how many genes carry
+  one and the terms most genes carry, where its annotation or its eggNOG-mapper
+  or InterProScan results give them. The server makes each genome's summary
+  in the background after it starts, smallest genome first; until then the
+  page says so.
 - **See how a genome was loaded**: the load's receipt (`manifest.json`): which
   files, their checksums, the checks `load` ran and their outcome, and any
   coordinates cgload repaired.
+
+Organisms are named whole, as NCBI writes them (D-119): *Canis lupus
+familiaris*, *Oryza sativa* Japonica Group, *Candida albicans* SC5314. A genome
+whose organism file names no strain shows none.
 
 ## BLAST
 
@@ -161,7 +173,8 @@ older than the load they were built from (D-116). One build of an assembly
 runs at a time; a second is refused at once and changes nothing (D-117).
 
 The BLAST page, linked from every page, takes one sequence, as FASTA or bare,
-of 10 to 10,000 letters, and searches one genome or all of them:
+of 10 to 10,000 letters, and searches one genome or all of them, chosen under
+Database; the program decides which of a genome's two databases is searched:
 
 | Program | Query | Searches |
 |---|---|---|
@@ -170,8 +183,9 @@ of 10 to 10,000 letters, and searches one genome or all of them:
 | blastp | protein | the proteins |
 | blastx | nucleotide, translated | the proteins |
 
-Each hit links to its CDS's page (a protein) or to the region of the genome it
-lies in, and shows its alignments. A gene's page links its protein and coding
+The blastn task can be chosen only when the program is blastn. Each hit links
+to its CDS's page (a protein) or to the region of the genome it lies in, and
+shows its alignments. A gene's page links its protein and coding
 sequence to BLAST here, with the sequence filled in, and to BLAST at NCBI,
 which searches NCBI's own databases; the server sends nothing to NCBI, the
 visitor's browser opens NCBI's page.
@@ -192,6 +206,7 @@ benchmark's 30 genomes.
 |---|---|
 | `/api/v1/genomes` | every assembly, its counts and its file URLs |
 | `/api/v1/genomes/<id>/search?q=...&page=n` | matches, 50 a page, each with its family's top feature |
+| `/api/v1/genomes/<id>/summary` | the genome's summary: sequence and gene counts, lengths and length classes, its GO terms; 503 until the server has made it |
 | `/api/v1/genomes/<id>/features/<row>` | a feature, its whole family and its functional annotation |
 | `/api/v1/genomes/<id>/region?r=chr:start-end` | the top-level features in a region |
 | `/g/<id>/files/<name>` | `assembly.fa`, `assembly.fa.fai`, `annotation.gff3.gz`, `.tbi`, with byte ranges |

@@ -3096,3 +3096,82 @@ refusing a tampered download before it can run, the install's argument list
 and folder, and a failed install leaving the portal without BLAST; `-m
 network` installs BLAST+ for real.
 
+
+## D-119 — An organism is named whole, as NCBI writes it
+
+**Changes** what the portal shows, not what the database holds. An organism
+file has a genus, a species and an optional strain, and cgload stores
+`reference` when no strain is given (`cgload.config.NO_STRAIN`). The genome
+table had a Strain column, so on the portal of the paper's 30 genomes it read
+"reference" for 21 of them, and "familiaris" and "Japonica Group" for the dog
+and for rice: the benchmark's organism files took everything NCBI writes after
+the species as the strain, and for those two it is a subspecies and a cultivar
+group. A reader of the portal pointed it out; what follows a species is not
+always a strain.
+
+The portal now names an organism the way NCBI does, with what follows the
+species: *Canis lupus familiaris*, *Oryza sativa* Japonica Group, *Candida
+albicans* SC5314, and *Homo sapiens* where the file named no strain. One
+lower-case word after the species is a subspecies or variety and is set in
+italics with the binomial; anything else (a strain, an isolate, a cultivar
+group) is not. The genome table has no strain column. The JSON API still gives
+`genus`, `species` and `strain` as stored, and adds `name`, the whole name. The
+command line, which names an assembly as organism / strain / assembly, leaves
+out the default too: `Drosophila melanogaster / Release 6`, not `Drosophila
+melanogaster / reference / Release 6` (`cgload.config.assembly_name`).
+
+Why not correct the 30 organism files: they are the benchmark's inputs, fixed
+before it ran (PROTOCOL.md), and the names the portal now shows are NCBI's own,
+from those same fields. Tested in `tests/test_portal_summary.py`.
+
+## D-120 — A genome's page summarizes it
+
+**Adds**, at a reader's request, what a genome's page lacked: the numbers a
+biologist looks at first. From the database alone:
+
+- its sequences: how many, their total length, N50 and L50, N90 and L90, the
+  longest and the shortest, and a chart of how many fall in each length class
+  (under 1 kb, 1–10 kb, ..., 100 Mb or more) with the share of the genome's
+  length each class holds;
+- its genes, the features of type gene: how many, how many are protein-coding
+  (a CDS among their children or their children's children), the median
+  length, and a chart of their lengths, first base to last, with the
+  protein-coding part of each class;
+- the GO terms of its protein-coding genes: how many genes carry one, and a
+  chart of the terms most genes carry, coloured by aspect where the file
+  states it. Terms are read wherever annotations write them: `Ontology_term`
+  and GO cross-references in GFF3, NCBI's `go_function`, `go_process` and
+  `go_component` (name, identifier, evidence), GenBank's `GO_function`,
+  `GO_process` and `GO_component` qualifiers, and the GO terms of
+  eggNOG-mapper and InterProScan results loaded for its proteins. A term of a
+  gene without a CDS is not counted.
+
+cgload keeps no copy of the Gene Ontology, so a term shows the name its file
+gave, or its identifier alone, and is not mapped to a GO slim; a term leads to
+the genes that carry it where the portal can search for it (a functional
+file's terms, and cross-references the name index holds), and otherwise to its
+definition at QuickGO. The RefSeq GFF3 files of eukaryotes we have seen carry
+no GO terms (none of the five RefSeq fixtures here has one), so for such a
+genome the chart is replaced by a sentence saying how to add them:
+eggNOG-mapper or InterProScan results listed under `[[files.functional]]`.
+
+A summary reads every gene and every CDS of a genome. The server makes them in
+the background after it counts features, smallest genome first, and keeps them
+in memory; nothing is written, so a service with a read-only file system has
+them too. A page asked for before its summary is ready says so, and
+`/api/v1/genomes/<id>/summary` answers 503 with Retry-After until then. The
+charts are SVG made on the server, like the gene model: no script, and every
+label escaped, since a GO term's name is whatever its file said.
+
+On the BLAST page, from the same review: the blastn task menu can be chosen
+only when the program is blastn (a disabled menu sends nothing, and blastn's
+default task applies), and the genome menu is labelled Database, the word a
+BLAST user looks for, with a line saying which database each program searches:
+the genomes' sequences for blastn and tblastn, their proteins for blastp and
+blastx.
+
+Tested in `tests/test_portal_summary.py`: N50 and L50 by hand, class
+boundaries, GO terms in each written form, every count of a genome made for
+the purpose, the page and the API, a script as a term's name, and the page and
+API before a summary is ready; the BLAST form in `tests/test_portal_blast.py`,
+with a browser for the menu (`-m slow`).

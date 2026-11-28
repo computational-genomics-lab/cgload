@@ -38,6 +38,20 @@ class ConfigError(ValueError):
 #: actually being gzip (D-035).
 GENBANK_SUFFIXES = frozenset({".gb", ".gbk", ".gbff", ".genbank"})
 
+#: The strain stored when an organism file names none. Neither the portal nor
+#: the command line shows it as a strain (D-119).
+NO_STRAIN = "reference"
+
+
+def assembly_name(genus: str, species: str, strain: str | None, assembly: str) -> str:
+    """How the command line names an assembly: organism / strain / assembly,
+    without the strain when the organism file named none."""
+    parts = [f"{genus} {species}"]
+    if strain and strain != NO_STRAIN:
+        parts.append(strain)
+    parts.append(assembly)
+    return " / ".join(parts)
+
 
 @dataclass(frozen=True)
 class AnnotationFile:
@@ -124,7 +138,7 @@ def load_config(path: Path) -> OrganismConfig:
     return OrganismConfig(
         genus=str(_require(org, "genus", "organism")),
         species=str(_require(org, "species", "organism")),
-        strain=str(org.get("strain") or "reference"),
+        strain=str(org.get("strain") or NO_STRAIN),
         ncbi_taxon_id=taxon,
         assembly_name=str(_require(asm, "name", "assembly")),
         assembly_version=(str(asm["version"]) if "version" in asm else None),

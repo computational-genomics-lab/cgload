@@ -1,4 +1,5 @@
-/* cgload portal: starts the genome browser where a page has one.
+/* cgload portal: starts the genome browser where a page has one, and on the
+   BLAST page lets the blastn task be chosen only when the program is blastn.
    Loaded as a file of the portal itself: the pages carry no inline script. */
 (function () {
   "use strict";
@@ -32,9 +33,30 @@
       element.textContent = "The genome browser could not start: " + error;
     });
   }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start);
-  } else {
+  function blastForm() {
+    var form = document.querySelector("form.blast");
+    if (!form) {
+      return;
+    }
+    var program = form.querySelector("select[name=program]");
+    var task = form.querySelector("select[name=task]");
+    if (!program || !task) {
+      return;
+    }
+    // A disabled menu is not sent; the server uses blastn's default task then.
+    function follow() {
+      task.disabled = program.value !== "blastn";
+    }
+    program.addEventListener("change", follow);
+    follow();
+  }
+  function ready() {
     start();
+    blastForm();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", ready);
+  } else {
+    ready();
   }
 })();

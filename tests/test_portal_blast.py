@@ -397,6 +397,46 @@ def test_the_blast_page_offers_the_programs_and_the_genomes(made_up):
     assert '<a href="/blast">BLAST</a>' in made_up.client.get("/").get_data(as_text=True)
 
 
+def test_the_task_is_offered_for_blastn_only_and_the_genomes_are_the_database(made_up):
+    body = made_up.client.get("/blast").get_data(as_text=True)    # blastp by default
+    assert '<select name="task" disabled>' in body
+    assert "<label>Database" in body and "Against" not in body
+    assert ("blastn and tblastn search each genome's sequence; blastp and blastx search "
+            "its proteins") in body
+    assert '<script src="/static/portal.js"></script>' in body
+    cds = made_up.client.get(f"/blast?from=1:{made_up.dscam}:cds").get_data(as_text=True)
+    assert '<select name="task">' in cds and 'value="blastn" selected' in cds
+    # A disabled menu sends nothing; blastn then runs its default task.
+    answer = made_up.client.post("/api/v1/blast", json={"query": "ACGT" * 10,
+                                                        "program": "blastn"})
+    assert answer.get_json()["task"] == "megablast"
+
+
+@pytest.mark.slow
+def test_in_a_browser_the_task_follows_the_program(made_up):
+    """portal.js enables the task menu for blastn and disables it otherwise."""
+    playwright = pytest.importorskip("playwright.sync_api")
+    from werkzeug.serving import make_server
+
+    server = make_server("127.0.0.1", 0, made_up.app, threaded=True)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        with playwright.sync_playwright() as driver:
+            browser = driver.chromium.launch()
+            page = browser.new_page()
+            page.goto(f"http://127.0.0.1:{server.server_port}/blast")
+            task = page.locator("select[name=task]")
+            states = []
+            for program in ("blastp", "blastn", "tblastn", "blastn", "blastx"):
+                page.select_option("select[name=program]", program)
+                states.append(task.is_disabled())
+            browser.close()
+    finally:
+        server.shutdown()
+    assert states == [True, False, True, False, True]
+
+
 def test_hits_link_to_their_feature_or_region_and_their_titles_are_escaped(made_up):
     response = made_up.client.post("/blast", data={"query": PROTEIN, "program": "blastp"})
     assert response.status_code == 200

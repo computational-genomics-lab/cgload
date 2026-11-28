@@ -18,6 +18,7 @@ import sys
 import click
 from sqlalchemy import select
 
+from cgload.config import assembly_name
 from cgload.db.engine import (
     CredentialInArgumentError,
     DatabaseNotFoundError,
@@ -145,7 +146,7 @@ def _explain(connection, identifier: str, assembly_id: int | None) -> str | None
 
     lines.append(f"{first.source_type} {identifier}")
     lines.append(
-        f"  organism    {where.genus} {where.species} / {where.strain} / {where.assembly}"
+        f"  organism    {assembly_name(where.genus, where.species, where.strain, where.assembly)}"
     )
     strands = {s.strand for s in segments}
     strand = strands.pop() if len(strands) == 1 else "?"

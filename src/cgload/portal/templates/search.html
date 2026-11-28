@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block title %}{{ query }} · {{ genome.organism }} · {{ portal_title }}{% endblock %}
+{% block title %}{{ query }} · {{ genome.full_name }} · {{ portal_title }}{% endblock %}
 {% block body %}
-<h1>Search <em>{{ genome.organism }}</em></h1>
+<h1>Search {{ genome.name_html }}</h1>
 <p class="sub"><a href="{{ url_for('genome_page', assembly_id=genome.assembly_id) }}">{{ genome.label }}</a></p>
 {% include "_forms.html" %}
 <p>{% if total %}{{ '{:,}'.format(total) }}{% if result.truncated %}+{% endif %} feature{{ 's' if total != 1 }} match <strong>{{ query }}</strong>.{% else %}Nothing matches <strong>{{ query }}</strong>.{% endif %}

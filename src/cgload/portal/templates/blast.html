@@ -16,16 +16,17 @@ You can still BLAST a gene's protein at NCBI from its page.</p>
   <div class="choices">
     <label>Program
       <select name="program">{% for name in programs %}<option value="{{ name }}"{% if name == form.program %} selected{% endif %}>{{ name }}: {{ describe[name] }}</option>{% endfor %}</select></label>
-    <label>Against
+    <label>Database
       <select name="genome"><option value="all"{% if form.genome == 'all' %} selected{% endif %}>every genome here ({{ genomes|length }})</option>
       {% for genome in genomes %}<option value="{{ genome.assembly_id }}"{% if form.genome == genome.assembly_id|string %} selected{% endif %}>{{ genome.label }}</option>{% endfor %}</select></label>
     <label>blastn task
-      <select name="task">{% for task in tasks %}<option value="{{ task }}"{% if task == form.task %} selected{% endif %}>{{ task }}{{ ' (near-identical, fast)' if task == 'megablast' else ' (more distant, slower)' }}</option>{% endfor %}</select></label>
+      <select name="task"{% if form.program != 'blastn' %} disabled{% endif %}>{% for task in tasks %}<option value="{{ task }}"{% if task == form.task %} selected{% endif %}>{{ task }}{{ ' (near-identical, fast)' if task == 'megablast' else ' (more distant, slower)' }}</option>{% endfor %}</select></label>
     <label>E-value at most
       <select name="evalue">{% for value in evalues %}<option value="{{ value }}"{% if value == form.evalue %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
     <label>Hits
       <select name="max_hits">{% for value in hit_choices %}<option value="{{ value }}"{% if value|string == form.max_hits %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
   </div>
+  <p class="muted small">blastn and tblastn search each genome's sequence; blastp and blastx search its proteins. The task applies to blastn only.</p>
   <button type="submit">BLAST</button>
 </form>
 {% endif %}
@@ -38,7 +39,7 @@ You can still BLAST a gene's protein at NCBI from its page.</p>
 {% for entry in hits %}{% set hit = entry.hit %}{% set best = hit.best %}
 <tr>
   <td class="num">{{ loop.index }}</td>
-  <td>{% if entry.genome %}<em>{{ entry.genome.organism }}</em>{% endif %}</td>
+  <td>{% if entry.genome %}{{ entry.genome.name_html }}{% endif %}</td>
   <td><a href="{{ entry.url }}">{{ hit.name }}</a></td>
   <td>{% if hit.kind == 'proteins' %}{{ hit.product }}{% else %}{{ '{:,}'.format(hit.length) }} bp, {{ best.strand or '' }} strand{% endif %}</td>
   <td class="num">{{ '%.1f'|format(best.pident) }}%</td>
@@ -54,7 +55,7 @@ You can still BLAST a gene's protein at NCBI from its page.</p>
 {% for entry in hits %}{% set hit = entry.hit %}
 <details class="alignment"{% if loop.first %} open{% endif %}>
   <summary>{{ loop.index }}. <a href="{{ entry.url }}">{{ hit.name }}</a>{% if hit.product %} {{ hit.product }}{% endif %}
-  {% if entry.genome %}<span class="muted"><em>{{ entry.genome.organism }}</em>, {{ '{:,}'.format(hit.length) }} {{ 'aa' if hit.kind == 'proteins' else 'bp' }}</span>{% endif %}</summary>
+  {% if entry.genome %}<span class="muted">{{ entry.genome.name_html }}, {{ '{:,}'.format(hit.length) }} {{ 'aa' if hit.kind == 'proteins' else 'bp' }}</span>{% endif %}</summary>
   {% for hsp in hit.hsps %}
   <p class="muted">Identity {{ '%.1f'|format(hsp.pident) }}% over {{ '{:,}'.format(hsp.length) }}, {{ hsp.mismatches }} mismatches, {{ hsp.gap_opens }} gap openings, E-value {{ '%.2g'|format(hsp.evalue) }}, {{ '%.0f'|format(hsp.bitscore) }} bits{% if hsp.strand %}, {{ hsp.strand }} strand{% endif %}</p>
 <pre class="aln">{% for qs, q, m, s, ss, qe, se in hsp.blocks(result.request.program) %}Query  {{ '%9d'|format(qs) }}  {{ q }}  {{ qe }}
@@ -70,3 +71,4 @@ Sbjct  {{ '%9d'|format(ss) }}  {{ s }}  {{ se }}
 {% endif %}
 {% endif %}
 {% endblock %}
+{% block scripts %}{% if ready %}<script src="{{ url_for('static', filename='portal.js') }}"></script>{% endif %}{% endblock %}

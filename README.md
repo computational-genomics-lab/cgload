@@ -9,7 +9,8 @@ cgload counts what it stored and checks that count against the file it read,
 using code that shares nothing with its parser. `cgload portal` then makes the
 database a genome portal, in one command: search by gene name, product or GO
 term, a gene's model drawn to scale, a genome browser, sequences and proteins,
-BLAST, a JSON API.
+BLAST, a summary of each genome (N50, sequence and gene lengths, GO terms), a
+JSON API.
 
 See it with the 30 RefSeq genomes of the paper's benchmark at
 http://cgload.eumicrobedb.org.

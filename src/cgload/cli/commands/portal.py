@@ -36,6 +36,7 @@ from cgload.cli.commands.serve import (
     run_server,
     serving_options,
 )
+from cgload.config import assembly_name
 from cgload.db.engine import CredentialInArgumentError, DatabaseNotFoundError, build_engine
 from cgload.db.init import (
     SchemaMissingError,
@@ -99,7 +100,8 @@ def _load(engine, paths: tuple[Path, ...], data_dir: Path) -> None:
     for path in paths:
         try:
             config = load_config(path)
-            name = f"{config.genus} {config.species} / {config.strain} / {config.assembly_name}"
+            name = assembly_name(config.genus, config.species, config.strain,
+                                 config.assembly_name)
             existing = loaded_assembly(engine, config)
             if existing is not None:
                 _say(f"  load: {name} is loaded already (assembly {existing})")

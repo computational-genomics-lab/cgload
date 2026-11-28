@@ -15,16 +15,21 @@ the database it serves.
 from __future__ import annotations
 
 import json
+import logging
+import re
 import threading
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+from markupsafe import Markup
 from sqlalchemy import Connection, Engine, and_, create_engine, event, func, select
 from sqlalchemy.engine import make_url
+from sqlalchemy.exc import SQLAlchemyError
 
 from cgload.assembly import ASSEMBLY_FILENAME
+from cgload.config import NO_STRAIN
 from cgload.db.counts import feature_count_expression
 from cgload.db.engine import validated_url
 from cgload.db.export_source import StoredFeature, features_where
@@ -39,6 +44,7 @@ from cgload.db.schema import (
     strain,
 )
 from cgload.portal import search as search_index
+from cgload.portal import summary as genome_summary
 from cgload.portal.sequence import (
     GENETIC_CODES,
     AssemblySequence,
@@ -96,6 +102,9 @@ def read_only_engine(db_url: str, *, from_environment: bool = False) -> Engine:
     raise ValueError(f"the portal serves SQLite and PostgreSQL databases, not {backend}")
 
 
+log = logging.getLogger(__name__)
+
+
 @dataclass
 class Genome:
     """One loaded assembly, and where its files are."""
@@ -122,12 +131,34 @@ class Genome:
         return f"{self.genus} {self.species}"
 
     @property
+    def strain_given(self) -> str | None:
+        """The strain the organism file named; None when it named none and
+        cgload stored its default."""
+        return self.strain if self.strain and self.strain != NO_STRAIN else None
+
+    @property
+    def full_name(self) -> str:
+        """The organism as NCBI writes it, with what follows the species:
+        *Canis lupus familiaris*, *Oryza sativa* Japonica Group, *Candida
+        albicans* SC5314 (D-119). A table of genomes shows this, not a strain
+        column, because what follows the species is not always a strain."""
+        return " ".join(part for part in (self.organism, self.strain_given) if part)
+
+    @property
+    def name_html(self) -> Markup:
+        """``full_name`` with its Latin part in italics. One lower-case word
+        after the species is a subspecies or variety, italic like the
+        binomial; anything else (a strain, a cultivar group) is not."""
+        rest = self.strain_given
+        if rest and re.fullmatch(r"[a-z]+", rest):
+            return Markup("<em>{}</em>").format(f"{self.organism} {rest}")
+        if rest:
+            return Markup("<em>{}</em> {}").format(self.organism, rest)
+        return Markup("<em>{}</em>").format(self.organism)
+
+    @property
     def label(self) -> str:
-        parts = [self.organism]
-        if self.strain and self.strain != "reference":
-            parts.append(self.strain)
-        parts.append(self.name)
-        return " · ".join(parts)
+        return f"{self.full_name} · {self.name}"
 
     def path(self, name: str) -> Path | None:
         """A file of this assembly's directory that the portal serves, if present."""
@@ -192,6 +223,9 @@ class PortalData:
         self._lock = threading.Lock()
         self._counts: dict[int, tuple[int, int]] = {}
         self._genomes: dict[int, Genome] = {}
+        self._summaries: dict[int, dict] = {}
+        # One summary at a time: each reads a whole genome's genes and CDS.
+        self._summary_lock = threading.Lock()
         self.refresh()
 
     # -- genomes -----------------------------------------------------------
@@ -256,6 +290,30 @@ class PortalData:
                 genome = self._genomes.get(row.assembly_id)
                 if genome is not None:
                     genome.features, genome.rows = row.features, row.rows
+
+    def summary(self, genome: Genome, *, compute: bool = True) -> dict | None:
+        """The genome's summary (summary.py): kept once made. With ``compute``
+        false, None until the background has made it."""
+        made = self._summaries.get(genome.assembly_id)
+        if made is not None or not compute:
+            return made
+        with self._summary_lock:
+            made = self._summaries.get(genome.assembly_id)
+            if made is None:
+                try:
+                    with self.engine.connect() as connection:
+                        made = genome_summary.summarize(connection, genome.assembly_id)
+                except SQLAlchemyError as exc:
+                    log.warning("no summary of %s: %s", genome.label, exc)
+                    made = {"error": "the database could not be read for it"}
+                self._summaries[genome.assembly_id] = made
+        return made
+
+    def summarize_all(self) -> None:
+        """Every genome's summary, smallest first, so most pages have theirs soon."""
+        for genome in sorted(self.genomes(), key=lambda item: (item.rows or 0,
+                                                               item.assembly_id)):
+            self.summary(genome)
 
     def genomes(self) -> list[Genome]:
         return list(self._genomes.values())

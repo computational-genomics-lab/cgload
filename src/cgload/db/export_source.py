@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 
 from sqlalchemy import Connection, and_, select
 
+from cgload.config import assembly_name
 from cgload.db.schema import (
     assembly,
     feature,
@@ -136,7 +137,7 @@ def load_context(connection: Connection, assembly_id: int) -> AssemblyContext:
         )
     )
     return AssemblyContext(
-        label=f"{row.genus} {row.species} / {row.strain} / {row.assembly}",
+        label=assembly_name(row.genus, row.species, row.strain, row.assembly),
         accession=row.accession,
         vocabulary_hash=row.vocabulary_hash,
         cgload_version=row.cgload_version,

@@ -41,6 +41,7 @@ from cgload import __version__
 from cgload.db.export_source import StoredFeature, load_context
 from cgload.export import export_gff3
 from cgload.portal import blast as blasting
+from cgload.portal import summary as genome_summary
 from cgload.portal.data import (
     ANNOTATION_FILENAME,
     REGION_LIMIT,
@@ -181,6 +182,8 @@ def genome_json(genome: Genome) -> dict:
         "id": genome.assembly_id,
         "organism": genome.organism,
         "strain": genome.strain,
+        "name": genome.full_name,
+        "summary": url_for("api_summary", assembly_id=genome.assembly_id),
         "assembly": genome.name,
         "accession": genome.accession,
         "sequences": genome.sequences,
@@ -241,7 +244,9 @@ def create_app(portal: PortalData, *, title: str = "cgload portal",
         return {"portal_title": title, "version": __version__, "feature_name": feature_name,
                 "feature_note": feature_note, "xref_link": xref_link, "term_link": term_link,
                 "rank_labels": RANK_LABELS, "max_query": MAX_QUERY_LENGTH,
-                "genomes_all": portal.genomes, "blast_on": blast_on()}
+                "genomes_all": portal.genomes, "blast_on": blast_on(), "bp": genome_summary.bp,
+                "source_words": genome_summary.source_words,
+                "top_terms": genome_summary.TOP_TERMS}
 
     @app.after_request
     def _headers(response: Response) -> Response:
@@ -328,14 +333,36 @@ def create_app(portal: PortalData, *, title: str = "cgload portal",
                     groups.append((genome, rows, total, result.truncated))
         return render_template("search_all.html", query=query, groups=groups)
 
+    def go_link(genome: Genome):
+        """Where a GO term of a genome's summary leads: the genome's own search
+        when it can find the term (a functional file's, or a cross-reference the
+        name index holds), else the term at QuickGO."""
+        def link(term: dict) -> str:
+            sources = set(term["sources"])
+            if (sources - set(genome_summary.GO_KEYS)) or (
+                    genome.indexed and sources & {"Ontology_term", "Dbxref", "db_xref"}):
+                return url_for("search_page", assembly_id=genome.assembly_id, q=term["id"])
+            return "https://www.ebi.ac.uk/QuickGO/term/" + quote(term["id"], safe=":")
+        return link
+
     @app.get("/g/<int:assembly_id>/")
     def genome_page(assembly_id: int):
         genome = genome_or_404(assembly_id)
+        summary = portal.summary(genome, compute=not count_in_background)
+        charts = {}
+        if summary and "error" not in summary:
+            # Each chart escapes every label itself (summary.py), and a test
+            # feeds it a GO term whose name is a script.
+            charts = {name: Markup(drawing)  # noqa: S704  # nosec B704
+                      for name, drawing in (
+                          ("sequences", genome_summary.sequence_chart(summary)),
+                          ("genes", genome_summary.gene_chart(summary)),
+                          ("go", genome_summary.go_chart(summary, go_link(genome))))}
         return render_template(
             "genome.html", genome=genome, types=portal.counts_by_type(assembly_id),
             sequences=portal.longest_sequences(assembly_id),
             analyses=portal.analyses(assembly_id), files=portal.source_files(assembly_id),
-            receipt=genome.receipt())
+            receipt=genome.receipt(), summary=summary, charts=charts)
 
     @app.get("/g/<int:assembly_id>/search")
     def search_page(assembly_id: int):
@@ -491,6 +518,20 @@ def create_app(portal: PortalData, *, title: str = "cgload portal",
     @app.get("/api/v1/genomes")
     def api_genomes():
         return jsonify(genomes=[genome_json(genome) for genome in portal.genomes()])
+
+    @app.get("/api/v1/genomes/<int:assembly_id>/summary")
+    def api_summary(assembly_id: int):
+        genome = genome_or_404(assembly_id)
+        summary = portal.summary(genome, compute=not count_in_background)
+        if summary is None:
+            response = jsonify(error="the portal is still computing this genome's summary",
+                               status=503)
+            response.status_code = 503
+            response.headers["Retry-After"] = "30"
+            return response
+        if "error" in summary:
+            return jsonify(error=summary["error"], status=500), 500
+        return jsonify(genome=assembly_id, name=genome.full_name, **summary)
 
     @app.get("/api/v1/genomes/<int:assembly_id>/search")
     def api_search(assembly_id: int):
@@ -708,6 +749,10 @@ def _count(portal: PortalData) -> None:
         portal.count_features()
     except Exception:  # noqa: BLE001 - counting is a convenience; the pages work without it
         log.exception("counting features failed")
+    try:
+        portal.summarize_all()
+    except Exception:  # noqa: BLE001 - likewise the summaries
+        log.exception("summarizing the genomes failed")
 
 
 def _safe(name: str) -> str:
