@@ -28,8 +28,8 @@ recorded. The other two are small edits by the authors on 10 and 12 November
 2026 (the full text of the MIT licence, and the removal of internal review
 notes). The commits that the model wrote after `v0.2.2` carry the trailer too:
 up to the version submitted with the paper (0.7.0, with the portal, BLAST,
-`cgload portal`, the genome summaries and `cgload gene2go`), 108 of the 121
-commits carry one, 105 of them naming Claude Opus 5.5.
+`cgload portal`, the genome summaries and `cgload gene2go`), 109 of the 122
+commits carry one, 106 of them naming Claude Opus 5.5.
 
 ## What the model did
 
@@ -104,7 +104,11 @@ the text, to the row-by-row comparison of GFF3 columns 2, 6 and 8
 In the public repository, https://github.com/computational-genomics-lab/cgload:
 the code it wrote is in the repository's history; its draft of the manuscript
 is `paper/manuscript.md`, with every earlier version in the history; and the
-figures and tables are the output of `paper/figures.py`.
+figures and tables are the output of `paper/figures.py`. On 30 November 2026
+it also built, from tag `v0.7.0`, the two archives that the authors deposited
+at Zenodo, and drafted their descriptions. The first archive is the source of
+release 0.7.0 (https://doi.org/10.5281/zenodo.24683469); the second holds the
+paper's results (https://doi.org/10.5281/zenodo.24683721).
 
 ## How the authors checked the work
 

@@ -330,6 +330,15 @@ with the evidence that produced it, usually a real file that broke an
 assumption. It is long, and it is the honest record of why the code looks the
 way it does.
 
+## Citing cgload
+
+Please cite the version you used. Release 0.7.0 is archived at Zenodo,
+https://doi.org/10.5281/zenodo.24683469, and at Software Heritage,
+swh:1:rel:fd41bfa40462d1146332d28d60ea303bd1a93f9e;
+[CITATION.cff](CITATION.cff) gives the details. The results of the paper's
+benchmark, with the census of its 30 genomes, are archived at Zenodo,
+https://doi.org/10.5281/zenodo.24683721.
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).

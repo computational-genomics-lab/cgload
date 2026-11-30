@@ -557,6 +557,9 @@ BLAST, and its procedure became section 14, also before it was run:
   sequence find itself, how long does a search take, and does anything sent
   to BLAST make the portal fail?
 
+The results of every run reported here are in the repository, under
+`paper/data/`, and are archived at Zenodo [@cgloadresults].
+
 ### Genomes and input files
 
 The panel is 30 RefSeq genomes: 8 vertebrates, 7 insects, 7 plants and 8 fungi
@@ -883,8 +886,8 @@ The authors ran every benchmark step on their own server, from the scripts in
 the repository, and every result in this paper comes from those runs. The
 authors reviewed the code, the results and this text, and are fully responsible
 for all of them. Claude's work is public in the repository's history: from 14
-October 2026 each commit it wrote names it in the commit message (108 of the
-121 commits up to the version submitted), and its draft of this manuscript is
+October 2026 each commit it wrote names it in the commit message (109 of the
+122 commits up to the version submitted), and its draft of this manuscript is
 `paper/manuscript.md`. Additional file 5 gives the details.
 
 # Results
@@ -1488,9 +1491,12 @@ other loaders and other files.
 - Version described: 0.7.0 (tag `v0.7.0`; source archive in Additional file 7)
 - RRID:SCR_029282
 - bio.tools ID: biotools:cgload
-- Archived version: Software Heritage, swh:1:rel:fd41bfa40462d1146332d28d60ea303bd1a93f9e (release v0.7.0),
+- Archived version: Zenodo, https://doi.org/10.5281/zenodo.24683469 [@cgloadsoftware],
+  and Software Heritage, swh:1:rel:fd41bfa40462d1146332d28d60ea303bd1a93f9e (release v0.7.0),
   https://archive.softwareheritage.org/swh:1:rel:fd41bfa40462d1146332d28d60ea303bd1a93f9e;origin=https://github.com/computational-genomics-lab/cgload.
-  The portal's measurement rests on release v0.3.0,
+  The portal's measurement rests on release v0.3.0, which differs from the
+  commit it was measured at (`6e4c5b5`) only in what `cgload serve` prints
+  when it starts,
   swh:1:rel:26af2fd022ceebaff1a602bf15c036c107713aad,
   https://archive.softwareheritage.org/swh:1:rel:26af2fd022ceebaff1a602bf15c036c107713aad;origin=https://github.com/computational-genomics-lab/cgload;visit=swh:1:snp:27cff3403cd99aae747935485618353d8bd7de79,
   and the loading results on release v0.2.2,
@@ -1551,15 +1557,22 @@ the benchmark, as its scripts left it, is `paper/data/benchmark-run-2.2/`, the
 check of columns 2, 6 and 8 is `paper/data/columns-v0.2.2/`, the portal's
 measurement is `paper/data/portal-v0.3.0/`, and BLAST's two runs are
 `paper/data/blast-v0.4.0/` and `paper/data/blast-v0.4.1/`. The census scripts and their
-results are in `survey/`. The reference readings are not
-included, because `benchmark/truth.py` rebuilds them from the input files. All
+results are in `survey/`. These results and the census are also archived at
+Zenodo, https://doi.org/10.5281/zenodo.24683721 [@cgloadresults], with the
+benchmark's results folder as its scripts left it on the server, which also
+holds the superseded results of the repeated steps and the PostgreSQL server
+log. The reference readings are not
+included, because `benchmark/truth.py` rebuilds them from the input files.
+The source of release v0.7.0 is archived at Zenodo,
+https://doi.org/10.5281/zenodo.24683469 [@cgloadsoftware]. All
 input files are public RefSeq annotations, identified by accession, annotation
 release and MD5 in Additional file 1. Release v0.2.2 of the repository, which
 holds the software, the benchmark results and the census, is archived at
 Software Heritage as swh:1:rel:e0db1e5b682047ae65d4e9e21b25749e886a8962
 (https://archive.softwareheritage.org/swh:1:rel:e0db1e5b682047ae65d4e9e21b25749e886a8962;origin=https://github.com/computational-genomics-lab/cgload;visit=swh:1:snp:ce34fb036eb8063458ec04aa5f64c3c8231d176a);
 the check of columns 2, 6 and 8 was added to the repository after that release.
-Release v0.3.0, with which the portal was measured, is archived as
+Release v0.3.0, which differs from the commit the portal was measured at
+(`6e4c5b5`) only in what `cgload serve` prints when it starts, is archived as
 swh:1:rel:26af2fd022ceebaff1a602bf15c036c107713aad
 (https://archive.softwareheritage.org/swh:1:rel:26af2fd022ceebaff1a602bf15c036c107713aad;origin=https://github.com/computational-genomics-lab/cgload;visit=swh:1:snp:27cff3403cd99aae747935485618353d8bd7de79),
 release v0.4.0, with which BLAST was first measured, as
@@ -1630,7 +1643,7 @@ Not applicable.
 [@pychado]: Galaxy Genome Annotation. python-chado: a Python library for interacting with Chado. Version 2.3.9. https://github.com/galaxy-genome-annotation/python-chado. Accessed 10 Nov 2026.
 [@so]: Eilbeck K, Lewis SE, Mungall CJ, et al. The Sequence Ontology: a tool for the unification of genome annotations. Genome Biol. 2005;6:R44. https://doi.org/10.1186/gb-2005-6-5-r44.
 [@biopython]: Cock PJA, Antao T, Chang JT, et al. Biopython: freely available Python tools for computational molecular biology and bioinformatics. Bioinformatics. 2009;25:1422–3. https://doi.org/10.1093/bioinformatics/btp163.
-[@claude]: Anthropic. Claude [large language model]. https://www.anthropic.com/claude. Used 20 Aug to 26 Nov 2026.
+[@claude]: Anthropic. Claude [large language model]. https://www.anthropic.com/claude. Used 20 Aug to 30 Nov 2026.
 [@pyfaidx]: Shirley MD, Ma Z, Pedersen BS, Wheelan SJ. Efficient "pythonic" access to FASTA files using pyfaidx. PeerJ PrePrints. 2015;3:e970v1. https://doi.org/10.7287/peerj.preprints.970v1.
 [@rcore]: R Core Team. R: a language and environment for statistical computing. Version 4.5.3. Vienna: R Foundation for Statistical Computing; 2026. https://www.R-project.org/.
 [@bioperl]: Stajich JE, Block D, Boulez K, Brenner SE, Chervitz SA, Dagdigian C, et al. The Bioperl toolkit: Perl modules for the life sciences. Genome Res. 2002;12:1611–8. https://doi.org/10.1101/gr.361602.
@@ -1653,6 +1666,8 @@ Not applicable.
 [@sequenceserver]: Priyam A, Woodcroft BJ, Rai V, et al. Sequenceserver: a modern graphical user interface for custom BLAST databases. Mol Biol Evol. 2019;36:2922–4. https://doi.org/10.1093/molbev/msz185.
 [@ncbigene]: Brown GR, Hem V, Katz KS, et al. Gene: a gene-centered information resource at NCBI. Nucleic Acids Res. 2015;43:D36–42. https://doi.org/10.1093/nar/gku1055.
 [@geneontology]: Gene Ontology Consortium, Aleksander SA, Balhoff J, et al. The Gene Ontology knowledgebase in 2023. Genetics. 2023;224:iyad031. https://doi.org/10.1093/genetics/iyad031.
+[@cgloadresults]: Upadhyay A, Tripathy S. Benchmark of cgload, three other GFF3 loaders, the cgload portal and BLAST on 30 RefSeq genomes: results. Version 2026-11-30. Zenodo. 2026. https://doi.org/10.5281/zenodo.24683721.
+[@cgloadsoftware]: Upadhyay A, Tripathy S, Panda A. cgload 0.7.0. Zenodo. 2026. https://doi.org/10.5281/zenodo.24683469.
 [@drupal]: Drupal Security Team. Drupal core – highly critical – remote code execution – SA-CORE-2018-002. 28 Mar 2018. https://www.drupal.org/sa-core-2018-002. Accessed 25 Nov 2026.
 
 # Figure legends

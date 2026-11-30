@@ -10,6 +10,17 @@ type: software
 license: MIT
 version: "0.7.0"
 date-released: 2026-11-30
+doi: 10.5281/zenodo.24683469
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24683469
+    description: "The source of release 0.7.0, at Zenodo"
+  - type: swh
+    value: "swh:1:rel:fd41bfa40462d1146332d28d60ea303bd1a93f9e"
+    description: "Release 0.7.0, at Software Heritage"
+  - type: doi
+    value: 10.5281/zenodo.24683721
+    description: "The results of the paper's benchmark, at Zenodo"
 repository-code: "https://github.com/computational-genomics-lab/cgload"
 authors:
   - family-names: Upadhyay

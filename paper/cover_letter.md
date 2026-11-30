@@ -48,7 +48,10 @@ https://github.com/computational-genomics-lab/cgload, and reviewers can
 install it and run the portal on their own computer anonymously from there.
 The portal of the benchmark's 30 genomes, with BLAST, is public at
 http://cgload.eumicrobedb.org and needs no account. The source code, with the benchmark protocol, scripts and results, is also
-supplied as Additional file 7.
+supplied as Additional file 7. The source of version 0.7.0 and the
+benchmark's results are also archived at Zenodo, at
+https://doi.org/10.5281/zenodo.24683469 and
+https://doi.org/10.5281/zenodo.24683721.
 
 On journal policy: we used large language models, as the Methods section "Use
 of large language models" and Additional file 5 describe. Claude (Anthropic)

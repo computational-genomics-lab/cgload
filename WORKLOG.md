@@ -845,3 +845,26 @@ real one, about 95 million lines, should take about three minutes.
 Tests: 10 more (`tests/test_gene2go.py`), on a gene2go file made from the test
 genomes' GeneIDs.
 
+
+## 30 November 2026, later: the Zenodo records
+
+The authors deposited two Zenodo records, as new versions of the ones from 10
+and 11 November:
+
+- https://doi.org/10.5281/zenodo.24683469 holds the source of tag `v0.7.0`
+  (`git archive`).
+- https://doi.org/10.5281/zenodo.24683721 holds the paper's results. It keeps
+  the two archives of its earlier version: the benchmark's results folder as
+  `run.sh` left it, with the superseded results and the PostgreSQL server
+  log, and the census at `v0.2.0`. It adds `paper/data/` and `survey/results/`
+  of `v0.7.0`, byte for byte, with a README giving each run's commit and date.
+
+The paper cites both records in the Methods, in Availability and in the data
+statement, as two new references. The README and CITATION.cff cite them too.
+
+Writing that README showed one imprecision in the paper. The portal was
+measured at commit 6e4c5b5, and release v0.3.0 follows it with one change to
+the code: what `cgload serve` prints when it starts (b9d7840). The paper said
+only "release v0.3.0"; it now says this. BLAST's two runs were at ede7466 and
+9f3dfbf, whose code is that of v0.4.0 and v0.4.1. The reference for Claude
+now runs to 30 November, as the paper's statement does.
