@@ -41,9 +41,9 @@
   <p class="muted small">{{ '{:,}'.format(go.genes_with_terms) }} of {{ '{:,}'.format(go.protein_coding) }} protein-coding genes ({{ '%.0f'|format(100 * go.genes_with_terms / go.protein_coding) }}%) carry at least one of {{ '{:,}'.format(go.terms) }} GO terms, from {{ source_words(go.sources) }}. {% if go.terms > top_terms %}The {{ top_terms }} terms most genes carry{% else %}The terms, by how many genes carry them{% endif %}:
   <span class="swatch function"></span>molecular function <span class="swatch process"></span>biological process <span class="swatch component"></span>cellular component <span class="swatch"></span>not stated in the file</p>
   {{ charts.go }}
-  <p class="muted small">A term leads to the genes that carry it where this portal can search for it, and otherwise to its definition at QuickGO.</p>
+  <p class="muted small">A term leads to the genes that carry it where this portal can search for it, and otherwise to its definition at QuickGO.{% if 'gene2go' in go.sources %} NCBI Gene's gene2go gathers the Gene Ontology's annotations of genes (CC BY 4.0).{% endif %}</p>
   {% else %}
-  <p class="muted">This genome's annotation gives its protein-coding genes no GO terms. Loading eggNOG-mapper or InterProScan results with the genome (<code>[[files.functional]]</code> in its organism file) adds them.</p>
+  <p class="muted">This genome's annotation gives its protein-coding genes no GO terms. Loading eggNOG-mapper or InterProScan results with the genome (<code>[[files.functional]]</code> in its organism file) adds them, and so does <code>cgload gene2go</code> for genes that carry an NCBI GeneID.</p>
   {% endif %}
 </section>
 {% endif %}
@@ -81,9 +81,10 @@
 </tbody></table>
 {% if analyses %}
 <h2>Functional annotation</h2>
-<table><thead><tr><th>Tool</th><th>Version</th><th class="num">Proteins in file</th><th class="num">Matched</th><th class="num">Not matched</th></tr></thead><tbody>
+<table><thead><tr><th>Tool</th><th>Version</th><th class="num">Looked up</th><th class="num">Matched</th><th class="num">Not matched</th></tr></thead><tbody>
 {% for a in analyses %}<tr><td>{{ a.tool }}</td><td>{{ a.tool_version or '' }}</td><td class="num">{{ '{:,}'.format(a.query_count) }}</td><td class="num">{{ '{:,}'.format(a.matched_count) }}</td><td class="num">{{ '{:,}'.format(a.unmatched_count) }}</td></tr>{% endfor %}
 </tbody></table>
+<p class="muted small">eggNOG-mapper and InterProScan look up the proteins their file names; NCBI's gene2go, the genome's GeneIDs, and a GeneID it gives no GO term is not matched.</p>
 {% endif %}
 
 <h2>Files</h2>

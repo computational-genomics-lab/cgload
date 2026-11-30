@@ -16,6 +16,7 @@ import click
 from cgload import __version__
 from cgload.cli.commands.explain import explain_command
 from cgload.cli.commands.export import export_command
+from cgload.cli.commands.gene2go import gene2go_command
 from cgload.cli.commands.init import init_command
 from cgload.cli.commands.load import load_command
 from cgload.cli.commands.portal import portal_command
@@ -75,6 +76,7 @@ cli.add_command(query_command)
 cli.add_command(remove_command)
 cli.add_command(index_command)
 cli.add_command(blastdb_command)
+cli.add_command(gene2go_command)
 cli.add_command(portal_command)
 cli.add_command(serve_command)
 

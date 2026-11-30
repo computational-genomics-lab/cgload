@@ -2,6 +2,20 @@
 
 Decisions referred to as D-0xx are in [docs/decisions.md](docs/decisions.md).
 
+## 0.7.0 (30 November 2026)
+
+GO terms for genomes NCBI annotated. Everything else is that of 0.6.0.
+
+### Added
+
+- `cgload gene2go PATH` (D-121): the GO terms NCBI's Gene database gives each
+  gene, from its gene2go file, matched by the GeneID the gene carries as a
+  cross-reference, as RefSeq's genes do. Each gene gets each term once, with
+  its name and aspect; NOT lines are skipped; run again, it replaces the terms
+  it added before. The run's counts say how many of the genome's GeneIDs got
+  a term, and the stored rows are checked by counting. The portal shows the
+  terms on the gene's page, in the genome's summary, by aspect, and in search.
+
 ## 0.6.0 (28 November 2026)
 
 What a reader of the public portal asked for. Loading, checking, BLAST and

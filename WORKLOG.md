@@ -829,3 +829,19 @@ saying which database each program searches.
 
 Tests: 16 more (`tests/test_portal_summary.py`, two in
 `tests/test_portal_blast.py`, one of them in a browser under `-m slow`).
+
+## 30 November 2026: 0.7.0, GO terms from NCBI Gene's gene2go
+
+0.6.0's GO chart had nothing to show on the 30 public genomes: RefSeq's GFF3
+carries no GO terms. NCBI's Gene database does give them, for every organism,
+in one file, gene2go, keyed by GeneID, and RefSeq's genes carry their GeneID
+as a cross-reference. `cgload gene2go` (D-121) reads the file once for every
+genome, gives each gene each of its terms once with its name and aspect, skips
+NOT lines, records the file's checksum and how many of the genome's GeneIDs
+got a term, and checks the rows by counting. Run again, it replaces its
+earlier terms. Reading a made-up file of 10 million lines took 19 s, so the
+real one, about 95 million lines, should take about three minutes.
+
+Tests: 10 more (`tests/test_gene2go.py`), on a gene2go file made from the test
+genomes' GeneIDs.
+

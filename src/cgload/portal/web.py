@@ -114,6 +114,10 @@ XREF_LINKS: dict[str, tuple[str, str]] = {
 #: Functional annotation: analysis -> (accession form, URL).
 TERM_LINKS: dict[str, tuple[str, str]] = {
     "GO": (r"GO:\d{7}", "https://www.ebi.ac.uk/QuickGO/term/{}"),
+    # NCBI's gene2go, stored with the term's aspect (D-121)
+    "GO_function": (r"GO:\d{7}", "https://www.ebi.ac.uk/QuickGO/term/{}"),
+    "GO_process": (r"GO:\d{7}", "https://www.ebi.ac.uk/QuickGO/term/{}"),
+    "GO_component": (r"GO:\d{7}", "https://www.ebi.ac.uk/QuickGO/term/{}"),
     "Pfam": (r"PF\d{5}", "https://www.ebi.ac.uk/interpro/entry/pfam/{}"),
     "InterPro": (r"IPR\d{6}", "https://www.ebi.ac.uk/interpro/entry/InterPro/{}"),
     "KEGG_ko": (r"(?:ko:)?(?P<acc>K\d{5})", "https://www.kegg.jp/entry/{}"),

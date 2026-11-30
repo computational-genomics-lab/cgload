@@ -61,6 +61,9 @@ GO_KEYS: dict[str, str | None] = {
     "GO_function": "function", "GO_process": "process", "GO_component": "component",
     "Ontology_term": None, "Dbxref": None, "db_xref": None,
 }
+#: Functional analyses that are GO terms: eggNOG-mapper's and InterProScan's
+#: ("GO", no aspect), and NCBI's gene2go, stored by aspect (D-121).
+GO_ANALYSES = ("GO", "GO_function", "GO_process", "GO_component")
 #: Keys whose value is a cross-reference list; only their GO parts count.
 _XREF_KEYS = ("Dbxref", "db_xref")
 #: Feature types a GO term is written on: the gene, its transcripts, its CDS.
@@ -75,7 +78,7 @@ SOURCE_WORDS = {
     "go_process": "NCBI's go_ attributes", "go_component": "NCBI's go_ attributes",
     "GO_function": "GenBank's GO qualifiers", "GO_process": "GenBank's GO qualifiers",
     "GO_component": "GenBank's GO qualifiers", "eggnog": "eggNOG-mapper",
-    "interproscan": "InterProScan",
+    "interproscan": "InterProScan", "gene2go": "NCBI Gene's gene2go",
 }
 
 
@@ -258,17 +261,18 @@ def _go(connection: Connection, assembly_id: int, coding: set[int],
                    or_(attribute.c.key.not_in(_XREF_KEYS), attribute.c.value.like("%GO:%")))):
         for go_id, name in go_terms(key, value):
             take(row_id, go_id, name, GO_KEYS[key], key)
-    for row_id, accession, description, tool in connection.execute(
-            select(protein_annotation.c.feature_id, protein_annotation.c.accession,
-                   protein_annotation.c.description, annotation_run.c.tool)
+    for row_id, analysis, accession, description, tool in connection.execute(
+            select(protein_annotation.c.feature_id, protein_annotation.c.analysis,
+                   protein_annotation.c.accession, protein_annotation.c.description,
+                   annotation_run.c.tool)
             .select_from(protein_annotation.join(
                 annotation_run,
                 annotation_run.c.annotation_run_id == protein_annotation.c.annotation_run_id))
             .where(annotation_run.c.assembly_id == assembly_id,
-                   protein_annotation.c.analysis == "GO")):
+                   protein_annotation.c.analysis.in_(GO_ANALYSES))):
         match = _GO_ID.search(accession)
         if match:
-            take(row_id, f"GO:{match.group(1)}", description, None, tool)
+            take(row_id, f"GO:{match.group(1)}", description, GO_KEYS.get(analysis), tool)
     genes_per_term: dict[str, int] = defaultdict(int)
     for terms in terms_of.values():
         for go_id in terms:

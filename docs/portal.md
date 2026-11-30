@@ -136,8 +136,9 @@ from there.
   and L90, its longest and shortest sequences, and a chart of its sequences by
   length; its genes, how many are protein-coding, and a chart of their
   lengths; and the GO terms of its protein-coding genes, how many genes carry
-  one and the terms most genes carry, where its annotation or its eggNOG-mapper
-  or InterProScan results give them. The server makes each genome's summary
+  one and the terms most genes carry, where its annotation, its eggNOG-mapper
+  or InterProScan results, or NCBI's gene2go (`cgload gene2go`, D-121) give
+  them. The server makes each genome's summary
   in the background after it starts, smallest genome first; until then the
   page says so.
 - **See how a genome was loaded**: the load's receipt (`manifest.json`): which

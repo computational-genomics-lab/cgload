@@ -3175,3 +3175,54 @@ boundaries, GO terms in each written form, every count of a genome made for
 the purpose, the page and the API, a script as a term's name, and the page and
 API before a summary is ready; the BLAST form in `tests/test_portal_blast.py`,
 with a browser for the menu (`-m slow`).
+
+## D-121 — GO terms from NCBI Gene's gene2go, matched by GeneID
+
+**Adds** `cgload gene2go`, so a genome that NCBI annotated has GO terms
+without eggNOG-mapper or InterProScan. The RefSeq GFF3 files of eukaryotes we
+have seen carry no GO terms (D-120), so on the public portal of the paper's 30
+RefSeq genomes the GO chart of D-120 said only how to add them. NCBI's Gene
+database assigns GO terms to genes, from the Gene Ontology's annotations, and
+publishes them for every organism in one file, gene2go
+(`https://ftp.ncbi.nlm.nih.gov/gene/DATA/gene2go.gz`; about 95 million lines):
+
+    tax_id  GeneID  GO_ID  Evidence  Qualifier  GO_term  PubMed  Category
+
+**Matching.** A gene NCBI annotated carries its GeneID as a cross-reference
+(`Dbxref=GeneID:...` in GFF3, `/db_xref="GeneID:..."` in GenBank). A GeneID is
+unique across organisms, so no taxon is needed, and the 30 genomes' organism
+files name none. The file is read once for every genome asked about, keeping
+only the lines of their GeneIDs: about three minutes for the whole file.
+
+**What is kept.** Per assembly, one annotation run with tool `gene2go`, the
+file's path and its SHA-256. Per gene, each GO term once, with its name, as a
+row of `protein_annotation` whose analysis is `GO_function`, `GO_process` or
+`GO_component`, the file's Category: the table that holds eggNOG-mapper's and
+InterProScan's terms, so the gene's page lists them, a search for the term
+finds the gene, and the genome's summary counts them, now with their aspect
+and name. The rows sit on the gene, not on a protein, because gene2go is about
+genes. A line whose qualifier starts with NOT says the gene does not have the
+term: it is skipped, and counted in the command's report. Evidence codes and
+PubMed IDs are not kept; the file, named by its checksum, is the record.
+
+**Counting.** The run's counts are those of D-039, seen from the genome:
+query_count is the genome's GeneIDs, matched_count those the file gives a term
+to, unmatched_count the rest. The file holds every organism, so its other
+GeneIDs are no loss to this genome and are not counted against it. After the
+insert the run's rows are counted, and an assembly whose rows are not exactly
+the ones meant keeps nothing. A file whose first line is not gene2go's header,
+or with a line of the wrong shape, a Category other than Function, Process or
+Component, or a malformed GO identifier, adds nothing to any genome.
+
+**Again.** Run again, with a newer file, the command replaces each assembly's
+earlier gene2go run and leaves eggNOG-mapper's and InterProScan's alone. The
+portal keeps summaries in memory (D-120), so it shows new terms once restarted.
+On SQLite, run it while no portal reads the database: a write waits only
+briefly for readers, and a database that stays busy is said in a sentence, for
+that genome, which keeps nothing.
+
+Tested in `tests/test_gene2go.py`, on a gene2go file made from the test
+genomes' GeneIDs: each term once with name and aspect, NOT lines skipped,
+other organisms ignored, the counts and checksum, a plain file, replacing,
+four kinds of bad file adding nothing, and the gene's page, the summary and the
+search afterwards, with a script as a term's name.

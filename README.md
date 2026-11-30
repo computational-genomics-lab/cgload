@@ -77,6 +77,15 @@ cgload blastdb                       # the BLAST databases (BLAST+ needed)
 cgload serve                         # the portal, read-only
 ```
 
+**GO terms for genomes NCBI annotated.** RefSeq's annotation files carry no GO
+terms, but NCBI's Gene database gives them, for every organism, in one file.
+`cgload gene2go` matches them to genes by the GeneID each gene carries:
+
+```console
+curl -O https://ftp.ncbi.nlm.nih.gov/gene/DATA/gene2go.gz   # every organism, one file
+cgload gene2go gene2go.gz                                    # every genome loaded
+```
+
 ### If something goes wrong
 
 | What you see | What to do |
