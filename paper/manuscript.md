@@ -864,7 +864,7 @@ code of version 0.3.0, before the portal was run on the 30 genomes.
 ## Use of large language models
 
 We used Claude, a large language model made by Anthropic [@claude], mainly the
-model Claude Opus 5.5, from 20 August to 30 November 2026. Under the authors'
+model Claude Opus 5.5, from 20 August to 1 December 2026. Under the authors'
 direction it wrote and changed code, tests and documentation of cgload,
 including its portal, and of the census; drafted the benchmark protocol with
 us and wrote the benchmark scripts; analysed the results of each run; wrote
@@ -872,7 +872,7 @@ the scripts that make every figure and table of this paper from the results;
 searched the literature for related tools; drafted the text of this
 manuscript; and checked drafts and the submission files for errors. No figure
 or number was made by asking the model for it directly. Figures and tables are
-the output of `paper/figures.py`, and Figures 3 and 4 of
+the output of `paper/figures.py`, and Figures 3, 4 and 8 of
 `paper/screenshots.py`, which runs the portal, photographs its pages in a
 browser and crops them as their legends say; no image was edited by hand.
 
@@ -886,8 +886,8 @@ The authors ran every benchmark step on their own server, from the scripts in
 the repository, and every result in this paper comes from those runs. The
 authors reviewed the code, the results and this text, and are fully responsible
 for all of them. Claude's work is public in the repository's history: from 14
-October 2026 each commit it wrote names it in the commit message (109 of the
-122 commits up to the version submitted), and its draft of this manuscript is
+October 2026 each commit it wrote names it in the commit message (110 of the
+123 commits up to the version submitted), and its draft of this manuscript is
 `paper/manuscript.md`. Additional file 5 gives the details.
 
 # Results
@@ -1198,7 +1198,9 @@ response carried the security headers, and none returned a script it was sent.
 The database file was unchanged: its SHA-256 checksum was the same before the
 portal started and after its last read. The same database, with the BLAST
 databases of the next section and, added afterwards, the GO terms of NCBI's
-gene2go, is public at http://cgload.eumicrobedb.org.
+gene2go, is public at http://cgload.eumicrobedb.org. Figure 8 shows how the
+portal summarizes one of these genomes, *S. cerevisiae*, with the GO terms
+from gene2go.
 
 **Table 8. How long the portal took to answer.**
 
@@ -1643,7 +1645,7 @@ Not applicable.
 [@pychado]: Galaxy Genome Annotation. python-chado: a Python library for interacting with Chado. Version 2.3.9. https://github.com/galaxy-genome-annotation/python-chado. Accessed 10 Nov 2026.
 [@so]: Eilbeck K, Lewis SE, Mungall CJ, et al. The Sequence Ontology: a tool for the unification of genome annotations. Genome Biol. 2005;6:R44. https://doi.org/10.1186/gb-2005-6-5-r44.
 [@biopython]: Cock PJA, Antao T, Chang JT, et al. Biopython: freely available Python tools for computational molecular biology and bioinformatics. Bioinformatics. 2009;25:1422–3. https://doi.org/10.1093/bioinformatics/btp163.
-[@claude]: Anthropic. Claude [large language model]. https://www.anthropic.com/claude. Used 20 Aug to 30 Nov 2026.
+[@claude]: Anthropic. Claude [large language model]. https://www.anthropic.com/claude. Used 20 Aug to 1 Dec 2026.
 [@pyfaidx]: Shirley MD, Ma Z, Pedersen BS, Wheelan SJ. Efficient "pythonic" access to FASTA files using pyfaidx. PeerJ PrePrints. 2015;3:e970v1. https://doi.org/10.7287/peerj.preprints.970v1.
 [@rcore]: R Core Team. R: a language and environment for statistical computing. Version 4.5.3. Vienna: R Foundation for Statistical Computing; 2026. https://www.R-project.org/.
 [@bioperl]: Stajich JE, Block D, Boulez K, Brenner SE, Chervitz SA, Dagdigian C, et al. The Bioperl toolkit: Perl modules for the life sciences. Genome Res. 2002;12:1611–8. https://doi.org/10.1101/gr.361602.
@@ -1744,6 +1746,24 @@ per answer, as a user typing a command waits. Bottom: one process asking T1 to
 T3 in turn, as a script waits. T4 is shown for the largest sequence of each
 genome. tabix answers T2 and T4 from cgload's compressed annotation, and T3 by
 a full scan. Medians at or under 1 ms are drawn at 1 ms. The page cache was not dropped.
+
+**Figure 8. A genome's summary in the portal.** The page of *S. cerevisiae*
+S288C (RefSeq GCF_000146045.2, the annotation file the benchmark read), one of
+the 30 genomes, from the genome's name to the end of its summary: the total
+length, the number of sequences, N50 and L50, N90 and L90, and the longest and
+shortest sequence; the genes, how many of them are protein-coding, and their
+median lengths; the sequences in length classes, with the share of the
+genome's length each class holds, and the genes in length classes, the
+protein-coding ones darker; and the 15 GO terms that most protein-coding genes
+carry, coloured by aspect, each a link to the genes that carry it. The terms
+are those that NCBI Gene's gene2go file, downloaded on 30 November 2026, gives
+the genes' GeneIDs, added with `cgload gene2go`. `paper/screenshots.py` loads
+the genome with `cgload portal`, adds the terms, serves the genome and
+photographs its page in Chromium; it leaves out the search form between the
+genome's name and its summary. The three root terms, molecular_function,
+biological_process and cellular_component, are annotations with the evidence
+code ND, which curators give a gene when they found nothing to annotate it
+with.
 
 # Additional files
 

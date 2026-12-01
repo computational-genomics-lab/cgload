@@ -8,7 +8,7 @@ come from the repository's git history and can be checked there.
 
 ## Which model, and how it was used
 
-Claude (Anthropic), from 20 August to 30 November 2026, mainly the model
+Claude (Anthropic), from 20 August to 1 December 2026, mainly the model
 Claude Opus 5.5. The model worked on a copy of the repository and could not
 reach the lab server: every benchmark run was started by the authors on that
 server, and the authors sent the results back to the model. Every commit the
@@ -28,8 +28,8 @@ recorded. The other two are small edits by the authors on 10 and 12 November
 2026 (the full text of the MIT licence, and the removal of internal review
 notes). The commits that the model wrote after `v0.2.2` carry the trailer too:
 up to the version submitted with the paper (0.7.0, with the portal, BLAST,
-`cgload portal`, the genome summaries and `cgload gene2go`), 109 of the 122
-commits carry one, 106 of them naming Claude Opus 5.5.
+`cgload portal`, the genome summaries and `cgload gene2go`), 110 of the 123
+commits carry one, 107 of them naming Claude Opus 5.5.
 
 ## What the model did
 
@@ -76,8 +76,14 @@ commits carry one, 106 of them naming Claude Opus 5.5.
   portal in a browser, the last after a BLAST search, and crops them. Figure 4a
   is the text the command printed. The cropping removes the empty rows below
   the genome browser's tracks and the one-line key under the gene model, which
-  the legend gives instead, and changes nothing else. No figure or number was
-  made by asking the model for it directly, and no image was edited by hand.
+  the legend gives instead, and changes nothing else. On 30 November and
+  1 December, at the authors' request, it added Figure 8 to the same script. Its inputs are
+  *S. cerevisiae*'s RefSeq files, as the benchmark read them, and the lines of
+  NCBI's gene2go file for its genes; the authors took them from the lab
+  server. The script loads the genome with `cgload portal`, adds the GO terms
+  with `cgload gene2go`, serves the genome and photographs its summary,
+  leaving out the search form above it. No figure or number was made by
+  asking the model for it directly, and no image was edited by hand.
   It also wrote `paper/build.py`.
 - **The manuscript.** It drafted the text of the manuscript, from the results
   and under the authors' direction. The authors read the draft against the code

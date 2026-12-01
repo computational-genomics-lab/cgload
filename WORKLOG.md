@@ -868,3 +868,33 @@ the code: what `cgload serve` prints when it starts (b9d7840). The paper said
 only "release v0.3.0"; it now says this. BLAST's two runs were at ede7466 and
 9f3dfbf, whose code is that of v0.4.0 and v0.4.1. The reference for Claude
 now runs to 30 November, as the paper's statement does.
+
+## 1 December 2026: Figure 8, a genome's summary
+
+On 30 November the authors asked for a figure of the genome summary (D-120).
+The test record of Figures 3 and 4 has two genes on one sequence and no GO
+terms, so the figure shows *S. cerevisiae* S288C instead, one of the 30
+genomes.
+
+`paper/screenshots.py --summary DIR` makes Figure 8 only. It needs three
+inputs, which `pack_yeast_summary.sh` took from the lab server on 1 December:
+the GFF3 the benchmark read (MD5 93830ef7…, checked against survey.tsv), the
+assembly, and the 97,959 lines of gene2go for yeast's 6,459 GeneIDs. That
+gene2go file was downloaded on 30 November: 1,398,860,821 bytes, SHA-256
+de367f1c….
+
+In a new folder the script runs `cgload portal --prepare-only --no-blast`,
+then `cgload gene2go`, then serves the genome and photographs its page from
+the name to the end of the summary. It leaves out the search form in between.
+`cgload gene2go` read 97,959 lines and skipped 30 NOT lines; 6,402 of the
+6,459 GeneIDs got terms (63,778 gene–term pairs, 6,086 terms): PASS. The
+summary shows 12.2 Mb in 17 sequences, N50 924 kb (L50 6), 6,459 genes of
+which 6,021 are protein-coding, and 6,009 of those with GO terms. Before the
+real run, the step was rehearsed on a synthetic stand-in, which was not kept.
+
+The paper cites Figure 8 in Results, at the public portal, so Figures 5 to 7
+keep their numbers. The legend says where the terms come from, and that the
+three root terms are ND annotations.
+
+For the next release: the GO line rounds 6,009 of 6,021 (99.8%) to "100%";
+it should not show 100% unless every gene has a term.
