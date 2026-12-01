@@ -26,38 +26,38 @@ Corresponding author e-mail address: tsucheta@gmail.com
 
 # Abstract
 
-**Background:** Genome annotations in GFF3 are loaded into databases,
-which most users reach through a web portal. A loader can drop or alter features, and the database
-still answers queries, so the loss reaches the portal unseen. We know of no
+**Background:** GFF3 genome annotations are loaded into databases, which most
+users reach through a web portal. A loader can drop or alter features, and the
+database still answers, so the loss reaches the portal unseen. We know of no
 study measuring this with real files.
 
-**Results:** We developed cgload, a Python tool that loads an assembly and its
-annotation into SQLite or PostgreSQL in one transaction, compares what it
-stored with a count of the input by separate code, and rolls back a load
-that falls short. One command, `cgload portal`, serves it as a read-only
-web portal with search, gene pages, a genome browser, sequences and BLAST.
-Under a protocol fixed
-beforehand, we compared cgload with three other loaders on 30 RefSeq genomes
-(18.0 million features), against
-a reference reading sharing no code with any loader. cgload stored
-18,017,606 features unchanged in every field compared, declared the 12 it
-repaired and lost none. gffutils with `create_unique` stored 1,072,125
-multi-row features as separate records without a message. txdbmaker stopped on six plant genomes. python-chado did not
-finish nine genomes and, in the other 21, lost 5.0% of the features, four in
-five without a message. gffbase, tested afterwards, kept every feature of 22
-genomes unchanged and refused the other eight with a message. cgload reported
-all 57 planted faults that change a count and, as predicted, none of the 24
-that did not. One portal
-served all 30 genomes: searches by name found all {{portal:genes}} genes
-sampled, a gene page took a median of {{portal:gene_page_median}} ms, every
-BLAST search that finished returned its query's own protein or place among its
-hits, top-ranked and exact in {{blast:first}} of {{blast:finished}}, and none of {{portal:probe_requests}} injection attempts and random
-requests caused a server error or changed the database.
+**Results:** cgload, a Python tool, loads an assembly and its annotation into
+SQLite or PostgreSQL in one transaction, compares what it stored with an
+independent count of the input, and rolls back a load that falls short.
+`cgload portal` serves it as a read-only web portal with search,
+gene pages, a genome browser and BLAST. Under a protocol fixed beforehand, we
+compared cgload with three loaders on 30 RefSeq genomes, against a reference
+reading sharing no code with any loader. cgload stored 18,017,606 features
+unchanged in every field compared, declared its 12 repairs and lost none.
+gffutils with `create_unique` stored 1,072,125 multi-row features as separate
+records without a message. txdbmaker stopped on six plant genomes.
+python-chado did not finish nine genomes and, in the other 21, lost 5.0% of
+the features, four in five without a message. gffbase, tested afterwards, kept
+every feature of 22 genomes unchanged and refused eight with a message. As
+predicted, cgload reported the 57 planted faults that change a count, the
+stored assembly or the input file, not the 24 that change only values, IDs or
+parents. One portal served all 30 genomes: name searches found
+all {{portal:genes}} sampled genes, gene pages took a median of
+{{portal:gene_page_median}} ms, every finished BLAST search returned its
+query's own protein or place, top-ranked and exact in {{blast:first}} of
+{{blast:finished}} ({{blast:tied}} tied), and none of
+{{portal:probe_requests}} injection attempts and random requests caused a
+server error or changed the database.
 
-**Conclusions:** Each of the other three loaders changed or lost features
-without a message. A count of the input by independent code catches such loss
-at load time, though not a changed value or name, and a read-only portal puts
-the checked database before its users. cgload is open source (MIT
+**Conclusions:** gffutils, txdbmaker and python-chado each changed or lost
+features without a message. An independent count of the input catches such
+loss at load time, though not a changed value or name, and a read-only portal
+puts the checked database before its users. cgload is open source (MIT
 license):
 https://github.com/computational-genomics-lab/cgload.
 
@@ -549,8 +549,8 @@ The authors ran every benchmark step on their own server, from the scripts in
 the repository, and every result in this paper comes from those runs. The
 authors reviewed the code, the results and this text, and are fully responsible
 for all of them. Claude's work is public in the repository's history: from 14
-October 2026 each commit it wrote names it in the commit message (113 of the
-126 commits up to the version submitted), and its draft of this manuscript is
+October 2026 each commit it wrote names it in the commit message (114 of the
+127 commits up to the version submitted), and its draft of this manuscript is
 `paper/manuscript.md`. Additional file 1 gives the details.
 
 # Results
@@ -938,7 +938,7 @@ but not everything: the 16 findings without a documented exception remain.
 ## cgload loaded every genome and kept every feature
 
 cgload loaded all 30 genomes on both SQLite and PostgreSQL (Q1; Additional
-file 1). Twenty-three loaded as they are. Seven were refused at first, each over
+file 2). Twenty-three loaded as they are. Seven were refused at first, each over
 features lying outside the parent that claims them, or a start after its end,
 and loaded with `--repair-envelopes`, which repaired 12 features in all and
 listed each one. After every one of the 60 loads, `verify` passed the
@@ -1143,7 +1143,9 @@ loaded file and checks this.
 Each fault was planted in *Fusarium graminearum*, *A. thaliana* and human.
 "Reported" counts the trials in which cgload reported the fault, and "Exit 2"
 those in which its command also exited with a failing status. "Caught by"
-names the check that reported it.
+names the check that reported it. The exit statuses are those of the version
+benchmarked; since version 0.7.1, F16 makes `verify` exit with status 3 (see
+text).
 
 ## A killed load leaves the database unchanged
 

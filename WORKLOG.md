@@ -1001,8 +1001,9 @@ The paper reports this as a test made after the benchmark:
   loaded";
 - a paragraph of Discussion on what its rules do and do not cover;
 - Limitations, which no longer say it was not tested;
-- Additional file 9 (Table S7, from `figures.py`, with cgload's outcome per
-  genome beside it);
+- Additional file 3 (Table S2, from `figures.py`, with cgload's outcome per
+  genome beside it; the additional files are now numbered in the order the
+  text first cites them);
 - one sentence in the abstract, which stays at 350 words with headings.
 
 The logs in `paper/data/gffbase-v0.7.1/environment/` have the server's
@@ -1010,3 +1011,26 @@ folders shortened to WORK and REPO.
 
 Zenodo still holds release 0.7.0 and the results of 30 November; the gffbase
 test is in the repository and Additional file 9, and the paper says so.
+
+## 1 December 2026, night: corrections before submission
+
+- Figure 1b still said that `verify` exits with status 0 when a tier is
+  skipped. It now gives the statuses of 0.7.1 (2, 3 and 0) and the last line's
+  PASS, FAIL or INCOMPLETE. The figure is 0.1 in taller to fit them.
+- Results cited Additional file 1 for the 30 loads. The renumbering missed it
+  because the citation was broken across two lines. It now cites Additional
+  file 2, and every other citation was checked against the list.
+- The abstract said that cgload reported "all 57 planted faults that change a
+  count". Twelve of the 57 trials damage or move the stored assembly, which the
+  stored-assembly tier caught. Three (F16) add a comment line to the input file,
+  which changes no count; the file's SHA-256 caught them. The abstract now uses
+  the protocol's own groups: faults that change a count, the stored assembly or
+  the input file, against the 24 that change only values, IDs or parents.
+- The BLAST clause of the abstract and of the cover letter says that 9 of its
+  1,021 are ties.
+- The abstract is 335 words with headings, 332 without, down from 350, to
+  leave room for word counters that split hyphens or the link.
+- Table 6's legend says that its exit statuses are those of the version
+  benchmarked, and that F16 makes `verify` exit with status 3 since 0.7.1.
+- The LLM statement counts 114 of 127 commits with a trailer, 111 naming
+  Claude Opus 5.5.

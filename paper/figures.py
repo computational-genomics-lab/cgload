@@ -224,7 +224,7 @@ def arrow(axis, start, end, colour=MUTED):
 def figure_design(out: Path) -> None:
     """Figure 1: every step of a load and of `verify`, with what stops each and
     what each writes. The step numbers 1 to 9 are those of the paper's list."""
-    width, height = FULL_WIDTH, 7.75
+    width, height = FULL_WIDTH, 7.85
     figure = plt.figure(figsize=(width, height))
     axis = figure.add_axes((0, 0, 1, 1))
     axis.set_xlim(0, width)
@@ -466,8 +466,12 @@ def figure_design(out: Path) -> None:
               "which: a renamed feature, a wrong parent or a changed value keeps every "
               "count.", ha="left", va="top", fontsize=SMALL, color=INK2)
     y -= line
-    axis.text(left, y, "Each tier prints PASS, FAIL, or why it could not run; verify exits "
-              "with status 2 if a tier fails, and 0 otherwise, also when a tier is skipped.",
+    axis.text(left, y, "Each tier prints PASS, FAIL, or why it could not run, and the last line "
+              "says PASS, FAIL or INCOMPLETE.", ha="left", va="top", fontsize=SMALL,
+              color=INK2)
+    y -= line
+    axis.text(left, y, "verify exits with status 2 if a tier fails, 3 if none fails but a tier "
+              "that applies could not run, and 0 only if every tier that applies passed.",
               ha="left", va="top", fontsize=SMALL, color=INK2)
     print(f"Figure 1: {y - line - 0.05:.2f} in to spare")
     save(figure, out, "fig1")

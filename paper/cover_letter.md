@@ -33,7 +33,7 @@ not a renamed one or a changed value. One portal then served all 30 genomes
 from a single database, with a median of {{portal:gene_page_median}} ms for a
 gene's page, and every BLAST search that finished returned its query's own
 protein or place among its hits, top-ranked and exact in {{blast:first}} of
-{{blast:finished}}. It was built against the problems genome
+{{blast:finished}} ({{blast:tied}} of them tied). It was built against the problems genome
 portals are known for: it opens the database read-only, binds every value a
 visitor sends, starts no program but BLAST+, with arguments it chooses, and
 loads no script from another site, and we tested it with injection strings

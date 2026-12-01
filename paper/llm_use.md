@@ -31,7 +31,7 @@ recorded. The other two are small edits by the authors on 10 and 12 November
 notes). The commits that the model wrote after `v0.2.2` carry the trailer too:
 up to the version submitted with the paper (0.7.1, with the portal, BLAST,
 `cgload portal`, the genome summaries, `cgload gene2go` and the exit status of
-`verify`), 113 of the 126 commits carry one, 110 of them naming Claude Opus
+`verify`), 114 of the 127 commits carry one, 111 of them naming Claude Opus
 5.5.
 
 ## What the model did
