@@ -1,4 +1,4 @@
-| Search | Queries | Found itself | Tied | Not found | Stopped | Median, s | 95th pct., s | Slowest, s |
+| Search | Queries | Found itself | Tied | Not top-ranked / not exact | Stopped | Median, s | 95th pct., s | Slowest, s |
 | :---------- | ----: | ----: | --: | ----: | ----: | ----: | ----: | ----: |
 | blastp, every genome | 600 | 566 | 8 | 25 | 1 | 3.3 | 15.7 | 35.3 |
 | blastn, every genome | 300 | 300 | 0 | 0 | 0 | 0.84 | 1.1 | 3.0 |

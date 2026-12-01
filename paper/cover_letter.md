@@ -5,8 +5,9 @@ The Editor, *BMC Bioinformatics*
 Dear Editor,
 
 We submit "cgload: genome annotations loaded with a completeness check and
-served through a read-only web portal" for consideration as a Research article
-in *BMC Bioinformatics*.
+served through a read-only web portal" for consideration as a Software article
+in *BMC Bioinformatics*. It describes a tool and compares it directly with the
+loaders it would replace, as the journal asks of Software articles.
 
 Most biologists meet a genome annotation through a web portal built on a
 database, and the database is filled by a loader that can drop or alter
@@ -27,8 +28,9 @@ not at all, without a message. We are explicit about what cgload's own check
 cannot see: it compares counts, so it catches a lost or invented feature but
 not a renamed one or a changed value. One portal then served all 30 genomes
 from a single database, with a median of {{portal:gene_page_median}} ms for a
-gene's page, and every BLAST search that finished found its query's own
-protein or place among its hits. It was built against the problems genome
+gene's page, and every BLAST search that finished returned its query's own
+protein or place among its hits, top-ranked and exact in {{blast:first}} of
+{{blast:finished}}. It was built against the problems genome
 portals are known for: it opens the database read-only, binds every value a
 visitor sends, starts no program but BLAST+, with arguments it chooses, and
 loads no script from another site, and we tested it with injection strings
@@ -53,8 +55,9 @@ benchmark's results are also archived at Zenodo, at
 https://doi.org/10.5281/zenodo.24683469 and
 https://doi.org/10.5281/zenodo.24683721.
 
-On journal policy: we used large language models, as the Methods section "Use
-of large language models" and Additional file 5 describe. Claude (Anthropic)
+On journal policy: we used large language models, as the section "Use of
+large language models" in Implementation, which takes the place of a Methods
+section in a Software article, and Additional file 5 describe. Claude (Anthropic)
 wrote code, including the portal, benchmark scripts and a draft of the text
 under our direction, and checked drafts and the submission files for errors;
 ChatGPT (OpenAI) also reviewed drafts for errors. All authors have reviewed

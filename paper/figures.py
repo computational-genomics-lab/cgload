@@ -1573,7 +1573,8 @@ class Blast:
 
 
 def blast_outcomes(rows: list[dict]) -> dict[str, int]:
-    """Found itself; tied with another hit; not found with nothing tied (a failure,
+    """Found itself; tied with another hit; among the hits but not top-ranked or,
+    for tblastn, not at 100% identity, with nothing tied ("missed": a failure,
     section 14, when the query has no stop or X inside); not answered."""
     answered = [r for r in rows if r["status"] == "200"]
     found = [r for r in answered if r["found"] == "True"]
@@ -1596,8 +1597,8 @@ def s_(value: float) -> str:
 
 def table_blast(blast: Blast | None) -> str:
     """Table 9: each kind of search, whether its queries found themselves, and the time."""
-    header = ["Search", "Queries", "Found itself", "Tied", "Not found", "Stopped",
-              "Median, s", "95th pct., s", "Slowest, s"]
+    header = ["Search", "Queries", "Found itself", "Tied", "Not top-ranked / not exact",
+              "Stopped", "Median, s", "95th pct., s", "Slowest, s"]
     rows = []
     for program, scope, label in BLAST_KINDS:
         if blast is None:
@@ -1688,6 +1689,8 @@ def blast_numbers(blast: Blast) -> dict[str, str]:
     out["found"] = n(outcome["found"])
     out["tied"] = n(outcome["tied"])
     out["missed"] = n(outcome["missed"])
+    # Ranked first, alone or tied with an identical hit, as section 14 defines it.
+    out["first"] = n(outcome["found"] + outcome["tied"])
     out["missed_plain"] = n(outcome["missed_plain"])
     out["unanswered"] = n(outcome["unanswered"])
     for program, scope, _ in BLAST_KINDS:

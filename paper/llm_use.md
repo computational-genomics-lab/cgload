@@ -2,9 +2,11 @@
 
 Springer Nature's policy, which BMC Bioinformatics follows, does not accept a
 large language model as an author and asks that its use be documented in the
-Methods section of the paper. This note is the detailed record behind the
-section "Use of large language models" in the Methods of the paper. Its counts
-come from the repository's git history and can be checked there.
+Methods section of the paper or, where there is none, in a suitable other part.
+The paper is a Software article, whose Implementation takes the place of
+Methods. This note is the detailed record behind the section "Use of large
+language models" in the Implementation of the paper. Its counts come from the
+repository's git history and can be checked there.
 
 ## Which model, and how it was used
 
@@ -27,9 +29,10 @@ before the trailer was used; the model versions used for them were not
 recorded. The other two are small edits by the authors on 10 and 12 November
 2026 (the full text of the MIT licence, and the removal of internal review
 notes). The commits that the model wrote after `v0.2.2` carry the trailer too:
-up to the version submitted with the paper (0.7.0, with the portal, BLAST,
-`cgload portal`, the genome summaries and `cgload gene2go`), 110 of the 123
-commits carry one, 107 of them naming Claude Opus 5.5.
+up to the version submitted with the paper (0.7.1, with the portal, BLAST,
+`cgload portal`, the genome summaries, `cgload gene2go` and the exit status of
+`verify`), 112 of the 125 commits carry one, 109 of them naming Claude Opus
+5.5.
 
 ## What the model did
 
@@ -61,7 +64,11 @@ commits carry one, 107 of them naming Claude Opus 5.5.
   organisms as NCBI writes them, and changed the BLAST form (version 0.6.0,
   D-119 and D-120), with their tests. On 30 November, at the authors'
   request, it wrote `cgload gene2go`, which gives genes the GO terms of NCBI
-  Gene's gene2go file (version 0.7.0, D-121), with its tests.
+  Gene's gene2go file (version 0.7.0, D-121), with its tests. On 1 December,
+  after a co-author's review, it made `verify` exit with status 3 when a check
+  that applies did not run (version 0.7.1, D-122), with its tests, and wrote
+  the comparison with gffbase (`benchmark/run_gffbase.py`,
+  `benchmark/run_gffbase.sh`, section 15 of the protocol) and its tests.
 - **The census and the benchmark.** It helped write the census scripts
   (`survey/`). It drafted the benchmark protocol (`benchmark/PROTOCOL.md`) with
   the authors, wrote the benchmark scripts and their tests (`benchmark/`), wrote
@@ -123,7 +130,7 @@ the repository, and every result in the paper comes from those runs
 (`paper/data/benchmark-run-2.2/`, `paper/data/columns-v0.2.2/`,
 `paper/data/portal-v0.3.0/`, `paper/data/blast-v0.4.0/` and
 `paper/data/blast-v0.4.1/`). The test suite
-(749 tests, and 27 more for the
+(751 tests, and 33 more for the
 benchmark) runs in continuous integration on every push, on Linux, macOS and
 Windows. The authors reviewed the code, the
 results and the text, and are responsible for them.

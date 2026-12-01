@@ -933,3 +933,41 @@ kept every feature of each, with every field and link; on yeast that was
 26,776 features and 19,356 links. The default refused each RefSeq file at its
 first repeated CDS ID, as gffutils' default does. Three killed yeast loads
 left no database and about 16 kB beside it. The 30 genomes run on the server.
+
+## 1 December 2026, later still: the paper as a Software article
+
+The co-author's other two points concern the paper.
+
+**A Software article.** BMC Bioinformatics' Software articles have
+Background, Implementation, Results, Discussion, Conclusions, and Availability
+and requirements, and no Methods. Methods became Implementation: the
+software's sections, each one level up, and the use of language models, which
+Springer Nature asks for in Methods or, where there is none, a suitable other
+part. The benchmark's design moved, unchanged, to the start of Results. The
+cover letter asks for a Software article, and Additional file 5 says where the
+language-model statement now is.
+
+A check of the order in which figures are first cited found Figure 8
+mentioned in the language-model statement, before Figures 5 to 7. That
+mention had come in with Figure 8 that morning. The statement now names the
+two scripts without figure numbers. Figures and tables are again first cited
+in order.
+
+**Table 9 and the abstract.** Table 9's "Not found" column held searches whose
+own protein or place was among the hits but not first, or for tblastn not at
+100%, as its footnote said. The abstract said every search found its own
+sequence among its hits, so the label read as a contradiction. The column is
+now "Not top-ranked / not exact", and the abstract says the searches returned
+their own protein or place, "top-ranked and exact in 1,021 of 1,081"
+(`blast:first`, found plus tied). Three words came out of the abstract to keep
+it at 349 words with its headings.
+
+**0.7.1 in the paper.** The paper describes 0.7.1, archived at Software
+Heritage as swh:1:rel:20c552e…. The F16 paragraph says how the exit status
+changed, and Limitations no longer lists it. Figures 3, 4 and 8 were made
+again with 0.7.1. Figure 8 now shows 99.8%. Figure 3 came out byte for byte
+the same. Figure 4a now shows `cgload portal` installing BLAST+, as the
+script's docstring says it should, because this computer had none; the
+legend says so. Zenodo still holds 0.7.0, and the paper says so; 0.7.1 goes there
+with the gffbase results. A note to the authors marks the paragraph that
+those results will fill.
