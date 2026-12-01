@@ -1,0 +1,11 @@
+accession	tool	trial	full_load_s	kill_at_s	finished_first	state	opens	assemblies	records_left	records_complete	links_left	links_complete	verify_after	reload_ok	leftover_bytes	orphan_directory	leftover_after_reload	note
+GCF_000240135.3	gffbase	1	10.549	8.850	False	no_file	False	NA	NA	78715	NA	64970	NA	NA	52185136	NA	NA	NA
+GCF_000240135.3	gffbase	2	10.549	4.440	False	no_file	False	NA	NA	78715	NA	64970	NA	NA	25178112	NA	NA	NA
+GCF_000240135.3	gffbase	3	10.549	1.970	False	no_file	False	NA	NA	78715	NA	64970	NA	NA	53212930	NA	NA	NA
+GCF_000240135.3	gffbase	4	10.549	8.280	False	no_file	False	NA	NA	78715	NA	64970	NA	NA	48836865	NA	NA	NA
+GCF_000240135.3	gffbase	5	10.549	8.760	False	no_file	False	NA	NA	78715	NA	64970	NA	NA	52183266	NA	NA	NA
+GCF_000240135.3	gffbase	6	10.549	1.630	False	no_file	False	NA	NA	78715	NA	64970	NA	NA	39306070	NA	NA	NA
+GCF_000240135.3	gffbase	7	10.549	5.420	False	no_file	False	NA	NA	78715	NA	64970	NA	NA	44685804	NA	NA	NA
+GCF_000240135.3	gffbase	8	10.549	4.880	False	no_file	False	NA	NA	78715	NA	64970	NA	NA	44685800	NA	NA	NA
+GCF_000240135.3	gffbase	9	10.549	5.160	False	no_file	False	NA	NA	78715	NA	64970	NA	NA	44685799	NA	NA	NA
+GCF_000240135.3	gffbase	10	10.549	9.500	False	no_file	False	NA	NA	78715	NA	64970	NA	NA	52185139	NA	NA	NA

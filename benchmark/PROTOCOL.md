@@ -686,3 +686,12 @@ a message is a refusal, not a silent loss.
 **Reported.** As a supplementary comparison, labelled as added after the
 benchmark, in an additional file and a paragraph of the paper. These results
 are never pooled with the registered ones.
+
+**Run, 1 December 2026.** `run_gffbase.sh` ran from commit 4442b9e, whose
+benchmark scripts are those of `v0.7.1`, from 10:16 to 10:27 UTC. The 30
+files matched the census's MD5. The default refused all 30. Strict mode loaded
+22, with nothing lost, changed or added, and refused 8 over trans-spliced
+genes. The ten kill trials of *F. graminearum* ran. Those of *A. thaliana* did
+not: strict mode refuses its file, so there was no complete load to time and
+judge them against. That consequence of a refusal was not foreseen above.
+Results: `paper/data/gffbase-v0.7.1/`.

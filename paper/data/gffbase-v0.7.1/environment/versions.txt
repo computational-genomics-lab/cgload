@@ -1,0 +1,11 @@
+commit 4442b9ed026a8722926f90728087fd3c3f3d8068
+describe v0.7.1-1-g4442b9e
+started 2026-12-01T10:16:20Z
+host Linux 6.5.0-35-generic x86_64, 80 cpus
+jobs 4
+timeout_s 43200
+gffbase 0.3.0
+duckdb 2.0.1
+pyarrow 26.0.1
+python 3.12.15
+finished 2026-12-01T10:27:03Z

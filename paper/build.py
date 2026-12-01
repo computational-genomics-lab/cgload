@@ -95,7 +95,7 @@ def number_citations(text: str) -> str:
     return text.replace(marker, listed) + "\n"
 
 
-MEASURED = ("portal", "blast", "blast1")
+MEASURED = ("portal", "blast", "blast1", "gffbase")
 
 
 def measured_numbers(text: str) -> str:
@@ -400,13 +400,16 @@ def main() -> int:
                    check=True)
     journal_layout(out / "manuscript.docx")
     # The additional files, under the names the manuscript gives them.
-    extras = {"tables/tableS1_genomes.csv": "additional_file_1_table_S1.csv",
-              "tables/tableS2_faults.csv": "additional_file_2_table_S2.csv",
-              "tables/tableS3_timing.csv": "additional_file_3_table_S3.csv",
-              "tables/tableS4_sequences.csv": "additional_file_4_table_S4.csv",
-              "llm_use.md": "additional_file_5_llm_use.md",
-              "tables/tableS5_portal.csv": "additional_file_6_table_S5.csv",
-              "tables/tableS6_blast.csv": "additional_file_8_table_S6.csv"}
+    # Numbered in the order the text first cites them, as the journal asks;
+    # Additional file 9 is the repository as submitted, made outside build.py.
+    extras = {"llm_use.md": "additional_file_1_llm_use.md",
+              "tables/tableS1_genomes.csv": "additional_file_2_table_S1.csv",
+              "tables/tableS2_gffbase.csv": "additional_file_3_table_S2.csv",
+              "tables/tableS3_faults.csv": "additional_file_4_table_S3.csv",
+              "tables/tableS4_timing.csv": "additional_file_5_table_S4.csv",
+              "tables/tableS5_sequences.csv": "additional_file_6_table_S5.csv",
+              "tables/tableS6_portal.csv": "additional_file_7_table_S6.csv",
+              "tables/tableS7_blast.csv": "additional_file_8_table_S7.csv"}
     for source, name in extras.items():
         if source.endswith(".md"):
             # Notes to the authors are HTML comments; the submitted file leaves them

@@ -1381,7 +1381,7 @@ def table_portal(portal: Portal | None) -> str:
 
 
 def table_portal_genomes(results: Results, portal: Portal | None) -> str:
-    """Table S5: the portal per genome, in the order of Table S1."""
+    """Table S6: the portal per genome, in the order of Table S1."""
     header = ["Organism", "Accession", "Loaded", "Index terms", "Index s", "Index check",
               *[label.split(",")[0] + ", median ms" for _, label in REQUEST_KINDS[:4]],
               "Genes searched", "Found", "Found on page 1", "CDS translated",
@@ -1616,7 +1616,7 @@ def table_blast(blast: Blast | None) -> str:
 
 
 def table_blast_genomes(results: Results, blast: Blast | None) -> str:
-    """Table S6: BLAST per genome, in the order of Table S1."""
+    """Table S7: BLAST per genome, in the order of Table S1."""
     header = ["Organism", "Accession", "Build check", "Sequences", "Proteins", "Build s",
               "Size, MB", *[f"{program} {scope}, found of queries"
                             for program, scope, _ in BLAST_KINDS[:4]],
@@ -1857,12 +1857,112 @@ def table_timing(results: Results) -> str:
     return md_table(header, rows, "lllllrr")
 
 
+class Gffbase:
+    """gffbase, compared after the benchmark (PROTOCOL.md, section 15)."""
+
+    def __init__(self, folder: Path):
+        rows = read_tsv(folder / "compare_loaders.tsv")
+        self.default = {r["accession"]: r for r in rows if r["tool"] == "gffbase-default"}
+        self.strict = {r["accession"]: r for r in rows if r["tool"] == "gffbase"}
+        self.kills = [r for r in read_tsv(folder / "kills.tsv") if r["tool"] == "gffbase"]
+
+    def loaded(self) -> list[dict]:
+        return [r for r in self.strict.values() if r["outcome"] == "loaded"]
+
+
+def gffbase_refusal(row: dict) -> str:
+    """Why strict mode refused a file, in the words of its message."""
+    error = row.get("error") or ""
+    found = re.search(r"line (\d+): end < start", error)
+    if found:
+        return f"line {int(found.group(1)):,}: end before start"
+    found = re.search(r"sharing ID '([^']+)'.*?strand differs", error)
+    if found:
+        return f"{found.group(1)}: rows on both strands"
+    return error[:80]
+
+
+def gffbase_numbers(gb: Gffbase, results: Results) -> dict[str, str]:
+    """gffbase's numbers the text quotes, as the text writes them."""
+    loaded, out = gb.loaded(), {}
+    refused = [r for r in gb.strict.values() if r["outcome"] != "loaded"]
+    out["genomes"] = n(len(gb.strict))
+    out["default_refused"] = n(sum(r["outcome"] != "loaded" for r in gb.default.values()))
+    out["loaded"] = n(len(loaded))
+    out["refused"] = n(len(refused))
+    out["refused_inverted"] = n(sum("end < start" in (r["error"] or "") for r in refused))
+    out["refused_strands"] = n(sum("strand differs" in (r["error"] or "") for r in refused))
+    for key in ("truth", "kept", "changed", "lost", "extra", "truth_links", "kept_links",
+                "lost_silent", "changed_silent"):
+        out[key] = n(sum(number(r[key]) for r in loaded))
+    out["features_million"] = f"{sum(number(r['truth']) for r in loaded) / 1e6:.1f}"
+    walls = [float(r["wall_s"]) for r in loaded]
+    out["load_median_s"] = f"{statistics.median(walls):.0f}"
+    human = gb.strict.get("GCF_000001405.40")
+    if human and human["outcome"] == "loaded":
+        cgload = results.scale[("GCF_000001405.40", "sqlite")]
+        out["human_s"] = f"{float(human['wall_s']):.0f}"
+        out["human_gib"] = f"{float(human['peak_mb']) / 1024:.1f}"
+        out["cgload_human_s"] = f"{float(cgload['load_wall_s']):.0f}"
+        out["cgload_human_gib"] = f"{float(cgload['load_peak_mb']) / 1024:.1f}"
+    times, memory = [], []
+    for r in loaded:
+        cgload = results.scale[(r["accession"], "sqlite")]
+        times.append(float(cgload["load_wall_s"]) / float(r["wall_s"]))
+        memory.append(float(cgload["load_peak_mb"]) / float(r["peak_mb"]))
+    out["time_ratio_median"] = f"{statistics.median(times):.1f}"
+    out["memory_ratio_median"] = f"{statistics.median(memory):.1f}"
+    out["memory_ratio_min"] = f"{min(memory):.1f}"
+    out["memory_ratio_max"] = f"{max(memory):.1f}"
+    out["kills_trials"] = n(len(gb.kills))
+    out["kills_no_file"] = n(sum(r["state"] == "no_file" for r in gb.kills))
+    left = [number(r["leftover_bytes"]) / 1024 ** 2 for r in gb.kills]
+    out["kills_left_min_mib"] = f"{min(left):.0f}" if left else "–"
+    out["kills_left_max_mib"] = f"{max(left):.0f}" if left else "–"
+    return out
+
+
+def table_gffbase(results: Results, gb: Gffbase | None) -> str:
+    """Table S2: gffbase on each of the 30 genomes, in the order of Table S1, with
+    what cgload did with the same file."""
+    header = ["Organism", "Accession", "Default", "Strict mode", "Refused at",
+              "Features in file", "Kept", "Changed", "Lost", "Added", "Parent links in file",
+              "Links kept", "Load s", "Peak MiB", "cgload"]
+    rows = []
+    for g in results.order:
+        accession = g["accession"]
+        if gb is None:
+            rows.append([name_md(g["organism"]), accession] + [PENDING] * (len(header) - 2))
+            continue
+        default, strict = gb.default.get(accession, {}), gb.strict.get(accession, {})
+        loaded = strict.get("outcome") == "loaded"
+        cgload = results.scale[(accession, "sqlite")]["outcome"]
+        cells = ["refused" if default.get("outcome") != "loaded" else "loaded",
+                 "loaded" if loaded else "refused",
+                 "–" if loaded else gffbase_refusal(strict)]
+        if loaded:
+            cells += [n(number(strict[k])) for k in ("truth", "kept", "changed", "lost",
+                                                      "extra", "truth_links", "kept_links")]
+            cells += [f"{float(strict['wall_s']):.1f}", f"{float(strict['peak_mb']):,.0f}"]
+        else:
+            cells += ["–"] * 9
+        cells.append("loaded with --repair-envelopes" if cgload == "loaded_with_repair"
+                     else cgload)
+        rows.append([name_md(g["organism"]), accession, *cells])
+    return md_table(header, rows, "lllll" + "r" * 9 + "l")
+
+
 def write_tables(results: Results, portal: Portal | None, out: Path,
-                 blast: Blast | None = None, blast1: Blast | None = None) -> None:
+                 blast: Blast | None = None, blast1: Blast | None = None,
+                 gffbase: Gffbase | None = None) -> None:
     out.mkdir(parents=True, exist_ok=True)
+    # gffbase, compared after the benchmark (section 15): {{gffbase:KEY}} and Table S2.
+    numbers = gffbase_numbers(gffbase, results) if gffbase else {}
+    (out / "gffbase_numbers.json").write_text(json.dumps(numbers, indent=1, sort_keys=True)
+                                              + "\n")
     numbers = portal_numbers(portal) if portal else {}
     (out / "portal_numbers.json").write_text(json.dumps(numbers, indent=1, sort_keys=True) + "\n")
-    # BLAST's run 2 (v0.4.1) fills Table 9, Table S6 and {{blast:KEY}}; run 1
+    # BLAST's run 2 (v0.4.1) fills Table 9, Table S7 and {{blast:KEY}}; run 1
     # (v0.4.0), whose failures section 9 of the protocol reports, {{blast1:KEY}}.
     for name, run in (("blast", blast), ("blast1", blast1)):
         numbers = blast_numbers(run) if run else {}
@@ -1870,9 +1970,10 @@ def write_tables(results: Results, portal: Portal | None, out: Path,
                                                  + "\n")
     tables = {
         "table7_portal.md": table_portal(portal),
-        "tableS5_portal.md": table_portal_genomes(results, portal),
+        "tableS6_portal.md": table_portal_genomes(results, portal),
         "table9_blast.md": table_blast(blast),
-        "tableS6_blast.md": table_blast_genomes(results, blast),
+        "tableS7_blast.md": table_blast_genomes(results, blast),
+        "tableS2_gffbase.md": table_gffbase(results, gffbase),
         "table0_example.md": table_example(),
         "table1_loaders.md": table_loaders(results),
         "table2_cases.md": table_cases(results),
@@ -1880,9 +1981,9 @@ def write_tables(results: Results, portal: Portal | None, out: Path,
         "table4_kills.md": table_kills(results),
         "table5_agreement.md": table_agreement(results),
         "tableS1_genomes.md": table_genomes(results),
-        "tableS2_faults.md": table_faults_full(results),
-        "tableS3_timing.md": table_timing(results),
-        "tableS4_sequences.md": table_sequences(results),
+        "tableS3_faults.md": table_faults_full(results),
+        "tableS4_timing.md": table_timing(results),
+        "tableS5_sequences.md": table_sequences(results),
         "table6_versions.md": table_versions(results, portal, blast, blast1),
     }
     for name, text in tables.items():
@@ -1901,6 +2002,8 @@ def main(argv=None) -> int:
                         help="BLAST's run 2 (PROTOCOL.md section 14)")
     parser.add_argument("--blast1", type=Path, default=HERE / "data" / "blast-v0.4.0",
                         help="BLAST's run 1, whose failures section 9 reports")
+    parser.add_argument("--gffbase", type=Path, default=HERE / "data" / "gffbase-v0.7.1",
+                        help="gffbase, compared after the benchmark (PROTOCOL.md section 15)")
     parser.add_argument("--out", type=Path, default=HERE)
     args = parser.parse_args(argv)
     results = Results(args.results)
@@ -1916,7 +2019,9 @@ def main(argv=None) -> int:
     figure_scale(results, args.out / "figures")
     figure_loaders(results, args.out / "figures")
     figure_queries(results, args.out / "figures")
-    write_tables(results, portal, args.out / "tables", blast, blast1)
+    gffbase = (Gffbase(args.gffbase) if (args.gffbase / "compare_loaders.tsv").exists()
+               else None)
+    write_tables(results, portal, args.out / "tables", blast, blast1, gffbase)
     print(f"figures in {args.out / 'figures'}, tables in {args.out / 'tables'}")
     return 0
 

@@ -27,25 +27,27 @@ Corresponding author e-mail address: tsucheta@gmail.com
 # Abstract
 
 **Background:** Genome annotations in GFF3 are loaded into databases,
-which most users reach through a web portal. A loader can drop or alter features as it reads, and the database
+which most users reach through a web portal. A loader can drop or alter features, and the database
 still answers queries, so the loss reaches the portal unseen. We know of no
 study measuring this with real files.
 
 **Results:** We developed cgload, a Python tool that loads an assembly and its
 annotation into SQLite or PostgreSQL in one transaction, compares what it
-stored with a count of the input made by separate code, and rolls back a load
+stored with a count of the input by separate code, and rolls back a load
 that falls short. One command, `cgload portal`, serves it as a read-only
-web portal: search by name, product or functional term, gene pages with a
-genome browser, sequences and BLAST. Under a protocol fixed
+web portal with search, gene pages, a genome browser, sequences and BLAST.
+Under a protocol fixed
 beforehand, we compared cgload with three other loaders on 30 RefSeq genomes
-(18.0 million features), checking each result against
+(18.0 million features), against
 a reference reading sharing no code with any loader. cgload stored
 18,017,606 features unchanged in every field compared, declared the 12 it
 repaired and lost none. gffutils with `create_unique` stored 1,072,125
 multi-row features as separate records without a message. txdbmaker stopped on six plant genomes. python-chado did not
 finish nine genomes and, in the other 21, lost 5.0% of the features, four in
-five without a message. cgload reported all 57 planted faults it was expected
-to catch and, as predicted, none of the 24 that kept every count. One portal
+five without a message. gffbase, tested afterwards, kept every feature of 22
+genomes unchanged and refused the other eight with a message. cgload reported
+all 57 planted faults that change a count and, as predicted, none of the 24
+that did not. One portal
 served all 30 genomes: searches by name found all {{portal:genes}} genes
 sampled, a gene page took a median of {{portal:gene_page_median}} ms, every
 BLAST search that finished returned its query's own protein or place among its
@@ -55,7 +57,7 @@ requests caused a server error or changed the database.
 **Conclusions:** Each of the other three loaders changed or lost features
 without a message. A count of the input by independent code catches such loss
 at load time, though not a changed value or name, and a read-only portal puts
-the checked database in front of its users. cgload is open source (MIT
+the checked database before its users. cgload is open source (MIT
 license):
 https://github.com/computational-genomics-lab/cgload.
 
@@ -547,9 +549,9 @@ The authors ran every benchmark step on their own server, from the scripts in
 the repository, and every result in this paper comes from those runs. The
 authors reviewed the code, the results and this text, and are fully responsible
 for all of them. Claude's work is public in the repository's history: from 14
-October 2026 each commit it wrote names it in the commit message (112 of the
-125 commits up to the version submitted), and its draft of this manuscript is
-`paper/manuscript.md`. Additional file 5 gives the details.
+October 2026 each commit it wrote names it in the commit message (113 of the
+126 commits up to the version submitted), and its draft of this manuscript is
+`paper/manuscript.md`. Additional file 1 gives the details.
 
 # Results
 
@@ -598,7 +600,7 @@ The results of every run reported here are in the repository, under
 ### Genomes and input files
 
 The panel is 30 RefSeq genomes: 8 vertebrates, 7 insects, 7 plants and 8 fungi
-(Additional file 1). They were chosen to span clades, assembly sizes and
+(Additional file 2). They were chosen to span clades, assembly sizes and
 annotation ages, and the list was fixed in a tagged commit (`survey-panel-v1`,
 6 October 2026) before any of them was read. Together the annotations have
 28,211,625 GFF3 rows, 18,017,618 features and 16,566,107 parent links. A
@@ -734,6 +736,14 @@ pages are otherwise those of 0.7.0.
 The query code changed between the two commits (see "Changes after the first
 run"), and the timing was measured after that change.
 
+After the benchmark, at a co-author's request, we tested gffbase 0.3.0
+[@gffbase], the loader closest to cgload, under section 15 of the protocol,
+which we wrote before it ran. It was run with its default, and in strict
+mode, which holds a feature written on several rows as one feature; its
+database was read back with SQL and compared with the reference reading as
+gffutils' was, and ten of its loads of *F. graminearum* were killed part way.
+Its results are reported apart from those of the protocol (Additional file 3).
+
 **Table 2. Software versions used in the benchmark.**
 
 <!-- include tables/table6_versions.md -->
@@ -754,7 +764,7 @@ to P08 damage the load itself, through a wrapper around cgload's tokenizer that
 drops, adds or alters rows. The protocol states each fault's expected outcome.
 A fault that changes a count, the stored assembly or the input file should be
 detected, and one that changes only a value, an ID or a parent, such as a strand
-or a coordinate, should not (Additional file 2).
+or a coordinate, should not (Additional file 4).
 
 For Q5 we killed loads with SIGKILL, sent to the whole process group at a time
 drawn uniformly between 5% and 95% of the duration of an uninterrupted load,
@@ -781,7 +791,7 @@ through its Python interface (`children`, `region`, `count_features_of_type`),
 and tabix on cgload's compressed annotation for T2 and T4, with T3 as a full
 scan. From one process, cgload was asked through the functions behind those
 commands. We report the median of the repeated asks; the first asks are in
-Additional file 3, and the sequences drawn for T4 in Additional file 4. The server did not let us drop the page cache, so no
+Additional file 5, and the sequences drawn for T4 in Additional file 6. The server did not let us drop the page cache, so no
 ask started from a cold disk.
 
 For Q7 we took every row the census flagged, with the class the census gave
@@ -1071,11 +1081,43 @@ such, the 3 transcripts written with start after end, and 2 coding sequences
 with one or two rows written beyond the end. Its 3 features past the end are 3
 exons written wholly beyond it.
 
+## gffbase, tested afterwards, changed nothing it loaded
+
+gffbase's default refused all {{gffbase:genomes}} files at the first coding
+sequence written on several rows, as gffutils' default does. In strict mode it
+loaded {{gffbase:loaded}} genomes and refused {{gffbase:refused}}, each with a
+message that named the row and the rule (Additional file 3). In the
+{{gffbase:loaded}} genomes it loaded, it kept all {{gffbase:kept}} features
+unchanged in every field compared, and all {{gffbase:kept_links}} parent links.
+It lost, changed or added none. The eight refusals are all over trans-spliced
+genes. In maize, *A. thaliana* and soybean it stopped at the inverted
+mitochondrial *nad1* transcript where cgload and txdbmaker also stop. In
+*D. melanogaster*, rice, sorghum, tomato and grapevine it stopped at a gene
+whose rows lie on both strands, which its rules do not allow for one feature.
+For these five, its message names an option that would keep such rows as
+separate features; the protocol did not use it. cgload loaded all eight: three
+as they are, and five with `--repair-envelopes`, as the protocol provides for
+cgload.
+
+gffbase loaded a genome in a median of {{gffbase:load_median_s}} s. That was
+{{gffbase:time_ratio_median}} times faster than cgload on SQLite, though gffbase
+ran four genomes at a time and cgload one. gffbase used a median of
+{{gffbase:memory_ratio_median}} times less memory. Human took
+{{gffbase:human_s}} s and {{gffbase:human_gib}} GiB, against cgload's
+{{gffbase:cgload_human_s}} s and {{gffbase:cgload_human_gib}} GiB.
+
+Each of the {{gffbase:kills_trials}} loads of *F. graminearum* killed part way
+left no database at its path. gffbase builds the database beside its path and
+moves it into place at the end, and each killed load left that half-built
+file, of {{gffbase:kills_left_min_mib}} to {{gffbase:kills_left_max_mib}} MiB,
+behind. *A. thaliana* could not be tested this way, because strict mode
+refuses its file.
+
 ## cgload reported every planted fault that changes a count
 
 We then damaged loads and loaded genomes on purpose, to see what cgload's
 checks notice (Q4). All 81 fault trials (27 faults in 3 genomes) ended as the protocol predicted
-(Table 6, Additional file 2). `verify` detected every fault that deleted,
+(Table 6, Additional file 4). `verify` detected every fault that deleted,
 duplicated or retyped a feature, removed a parent link, or damaged or moved
 the stored assembly. Every fault planted in the parser that dropped, added or
 retyped a row stopped the load: one by its structural check (a child whose
@@ -1142,7 +1184,7 @@ row (median 5.7 KiB on SQLite and 6.9 KiB on PostgreSQL), so human needed
 
 One gene with its parts took 0.26 to 0.30 s as a command on SQLite and 0.37
 to 0.41 s on PostgreSQL, against 0.13 to 0.24 s for gffutils (Figure 7,
-Additional file 3). Most of that time is
+Additional file 5). Most of that time is
 the start of a new Python process: asked from one running process, the same
 lookup took 4 to 5 ms on SQLite, 8 to 25 ms on PostgreSQL and 1 ms or less in
 gffutils. For a 1 Mb window, tabix answered in 8 to 36 ms, at least six times
@@ -1156,7 +1198,7 @@ For T4, writing out every feature on one sequence, the protocol takes the
 sequence with the most features in each genome and two others drawn at random
 from those with at least 1,000 features. In human the two drawn were small
 scaffolds, so a median over its three sequences would hide the cost. Figure 7
-therefore shows the largest sequence of each genome, and Additional file 4
+therefore shows the largest sequence of each genome, and Additional file 6
 all twelve. Writing human chromosome 1 (437,536 rows) took 25.0 s on SQLite,
 88.6 s on PostgreSQL, 14.4 s with gffutils and 0.5 s with tabix.
 
@@ -1222,7 +1264,7 @@ Times run from the client's request to the end of the response, measured on
 the server itself, for 200 genes in each of the 30 genomes held in one SQLite
 database (`cgload serve`, 8 threads, one process), and for 200 human genes on
 PostgreSQL. A gene with no coding sequence has no protein to ask for.
-Percentiles are nearest-rank. Additional file 6 gives the medians per genome.
+Percentiles are nearest-rank. Additional file 7 gives the medians per genome.
 
 ## BLAST on the 30 genomes
 
@@ -1325,6 +1367,17 @@ their exons along with them. txdbmaker was the most careful of the three: it
 stopped on the files it could not model, three of them files that cgload also
 refuses by default, and it named nearly every transcript it changed or dropped.
 
+gffbase, which we tested after the benchmark, did what none of the three did.
+In strict mode it changed nothing in the {{gffbase:loaded}} genomes it loaded,
+and it refused the other {{gffbase:refused}}, each at a row it named. Its rules
+about the file sufficed for these files: one strand for the rows of a feature,
+parents that resolve. They are rules about the file, though, not a count of it
+by separate code. A feature that a fault in its own parser dropped would
+break none of them; cgload's count was made for that case, as the faults
+planted in cgload's parser show. gffbase is also much lighter, loading human
+in {{gffbase:human_s}} s with {{gffbase:human_gib}} GiB. For a group whose files
+meet its rules and who needs no portal, it is a good choice.
+
 The other tools do some things better. gffutils loaded the human annotation
 with 140 MiB of memory, where cgload needed 29.5 GiB, and it answered lookups
 faster. Each tool makes a choice about rows that share an ID, and the trouble
@@ -1406,13 +1459,11 @@ feature that names more than one parent, which GFF3 allows and RefSeq does not
 use. Our results therefore show what cgload does with RefSeq files of the kind
 tested, not with every valid GFF3 file.
 
-We did not benchmark gffbase or GFFx. Neither was in the protocol: we found
-them in a literature search after the runs were complete. gffbase in particular treats a multi-row feature as one feature, and belongs in
-any repeat of this benchmark.
-<!-- AUTHORS: section 15 of the protocol now adds gffbase, compared after the
-benchmark in the way the other loaders were. When run_gffbase.sh's results come
-back from the server, this paragraph and a short section of Results report
-them, and Additional file 9 gives them per genome. --> Nor did we test BioPerl's
+Neither gffbase nor GFFx was in the protocol: we found them in a literature
+search after the runs were complete. We tested gffbase afterwards in the way
+the other loaders were tested, but on files that cgload had already been
+corrected on, and without planted faults. GFFx indexes files for extraction
+and builds no database, so we did not test it. Nor did we test BioPerl's
 Bio::DB::SeqFeature::Store [@bioperl], an older loader that stores GFF3 in
 MySQL, PostgreSQL or SQLite for genome browsers such as GBrowse.
 
@@ -1505,7 +1556,7 @@ other loaders and other files.
   {{blast:blast_version}}), which `cgload portal` installs on Linux and macOS
 - License: MIT
 - Any restrictions to use by non-academics: none
-- Version described: 0.7.1 (tag `v0.7.1`; source archive in Additional file 7)
+- Version described: 0.7.1 (tag `v0.7.1`; source archive in Additional file 9)
 - RRID:SCR_029282
 - bio.tools ID: biotools:cgload
 - Archived version: Software Heritage, swh:1:rel:20c552e82c285515c77f691194dc9e84593f6bb3 (release v0.7.1),
@@ -1568,25 +1619,26 @@ Not applicable.
 ## Availability of data and materials
 
 The datasets supporting the conclusions of this article are included within
-the article and its additional files (Additional files 1 to 4, 6 and 8). They are
-available in full in Additional file 7, a copy of the cgload repository as
+the article and its additional files (Additional files 2 to 8). They are
+available in full in Additional file 9, a copy of the cgload repository as
 submitted, and in the repository itself,
 https://github.com/computational-genomics-lab/cgload: the results folder of
 the benchmark, as its scripts left it, is `paper/data/benchmark-run-2.2/`, the
 check of columns 2, 6 and 8 is `paper/data/columns-v0.2.2/`, the portal's
-measurement is `paper/data/portal-v0.3.0/`, and BLAST's two runs are
+measurement is `paper/data/portal-v0.3.0/`, BLAST's two runs are
 `paper/data/blast-v0.4.0/` and `paper/data/blast-v0.4.1/`. The census scripts and their
 results are in `survey/`. These results and the census are also archived at
 Zenodo, https://doi.org/10.5281/zenodo.24683721 [@cgloadresults], with the
 benchmark's results folder as its scripts left it on the server, which also
 holds the superseded results of the repeated steps and the PostgreSQL server
-log. The reference readings are not
+log. The test of gffbase, made afterwards, is `paper/data/gffbase-v0.7.1/` in
+the repository and Additional file 3. The reference readings are not
 included, because `benchmark/truth.py` rebuilds them from the input files.
 Release v0.7.1 is archived at Software Heritage as swh:1:rel:20c552e82c285515c77f691194dc9e84593f6bb3, and the source of
 release v0.7.0 at Zenodo, https://doi.org/10.5281/zenodo.24683469
 [@cgloadsoftware]. All
 input files are public RefSeq annotations, identified by accession, annotation
-release and MD5 in Additional file 1. Release v0.2.2 of the repository, which
+release and MD5 in Additional file 2. Release v0.2.2 of the repository, which
 holds the software, the benchmark results and the census, is archived at
 Software Heritage as swh:1:rel:e0db1e5b682047ae65d4e9e21b25749e886a8962
 (https://archive.softwareheritage.org/swh:1:rel:e0db1e5b682047ae65d4e9e21b25749e886a8962;origin=https://github.com/computational-genomics-lab/cgload;visit=swh:1:snp:ce34fb036eb8063458ec04aa5f64c3c8231d176a);
@@ -1785,33 +1837,40 @@ with.
 
 # Additional files
 
-**Additional file 1 (CSV).** Table S1. The 30 genomes, with the annotation
-release and MD5 of each input file, and cgload's load and verify times, peak
-memory and sizes on each database system.
-
-**Additional file 2 (CSV).** Table S2. Every planted fault, its expected
-outcome and what happened in the three genomes.
-
-**Additional file 3 (CSV).** Table S3. Query timing: median of the first asks
-and of the repeated asks, per genome, tool, task and view.
-
-**Additional file 4 (CSV).** Table S4. The sequences written for T4, and the
-time each tool took to write them.
-
-**Additional file 5 (Markdown).** Use of large language models
+**Additional file 1 (Markdown).** Use of large language models
 (`paper/llm_use.md` in the repository): which model, what it did, how the
 authors checked it, and where its output is kept.
 
-**Additional file 6 (CSV).** Table S5. The portal on each of the 30 genomes:
+**Additional file 2 (CSV).** Table S1. The 30 genomes, with the annotation
+release and MD5 of each input file, and cgload's load and verify times, peak
+memory and sizes on each database system.
+
+**Additional file 3 (CSV).** Table S2. gffbase on each of the 30 genomes,
+tested after the benchmark (section 15 of the protocol). For each genome:
+whether its default and its strict mode loaded the file, and why strict mode
+refused it; for a file it loaded, how many of the features and parent links it
+kept, changed, lost or added; the load's time and peak memory; and what cgload
+did with the same file.
+
+**Additional file 4 (CSV).** Table S3. Every planted fault, its expected
+outcome and what happened in the three genomes.
+
+**Additional file 5 (CSV).** Table S4. Query timing: median of the first asks
+and of the repeated asks, per genome, tool, task and view.
+
+**Additional file 6 (CSV).** Table S5. The sequences written for T4, and the
+time each tool took to write them.
+
+**Additional file 7 (CSV).** Table S6. The portal on each of the 30 genomes:
 the load, the search index and its check, the median time of each kind of
 request, how often a search by a gene's name found it, and the translation of
 its coding sequences.
 
-**Additional file 7 (ZIP).** Source code of cgload, version 0.7.1: the
+**Additional file 8 (CSV).** Table S7. BLAST on each of the 30 genomes: the
+build of its databases and their check, and how often its sampled proteins
+and stretches found themselves with each program, with the median time.
+
+**Additional file 9 (ZIP).** Source code of cgload, version 0.7.1: the
 repository at the time of submission, with its tests, the benchmark protocol
 and scripts, and the results of the benchmark and of the measurements of the
 portal and of BLAST.
-
-**Additional file 8 (CSV).** Table S6. BLAST on each of the 30 genomes: the
-build of its databases and their check, and how often its sampled proteins
-and stretches found themselves with each program, with the median time.

@@ -1,4 +1,4 @@
-# Additional file 5: use of large language models
+# Additional file 1: use of large language models
 
 Springer Nature's policy, which BMC Bioinformatics follows, does not accept a
 large language model as an author and asks that its use be documented in the
@@ -31,7 +31,7 @@ recorded. The other two are small edits by the authors on 10 and 12 November
 notes). The commits that the model wrote after `v0.2.2` carry the trailer too:
 up to the version submitted with the paper (0.7.1, with the portal, BLAST,
 `cgload portal`, the genome summaries, `cgload gene2go` and the exit status of
-`verify`), 112 of the 125 commits carry one, 109 of them naming Claude Opus
+`verify`), 113 of the 126 commits carry one, 110 of them naming Claude Opus
 5.5.
 
 ## What the model did
@@ -68,7 +68,9 @@ up to the version submitted with the paper (0.7.1, with the portal, BLAST,
   after a co-author's review, it made `verify` exit with status 3 when a check
   that applies did not run (version 0.7.1, D-122), with its tests, and wrote
   the comparison with gffbase (`benchmark/run_gffbase.py`,
-  `benchmark/run_gffbase.sh`, section 15 of the protocol) and its tests.
+  `benchmark/run_gffbase.sh`, section 15 of the protocol) and its tests. The
+  authors ran that comparison on the lab server the same day. The model then
+  analysed its results and wrote them into the paper and Additional file 3.
 - **The census and the benchmark.** It helped write the census scripts
   (`survey/`). It drafted the benchmark protocol (`benchmark/PROTOCOL.md`) with
   the authors, wrote the benchmark scripts and their tests (`benchmark/`), wrote
@@ -128,8 +130,8 @@ paper's results (https://doi.org/10.5281/zenodo.24683721).
 The authors ran every benchmark step on their own server, from the scripts in
 the repository, and every result in the paper comes from those runs
 (`paper/data/benchmark-run-2.2/`, `paper/data/columns-v0.2.2/`,
-`paper/data/portal-v0.3.0/`, `paper/data/blast-v0.4.0/` and
-`paper/data/blast-v0.4.1/`). The test suite
+`paper/data/portal-v0.3.0/`, `paper/data/blast-v0.4.0/`,
+`paper/data/blast-v0.4.1/` and, after the benchmark, `paper/data/gffbase-v0.7.1/`). The test suite
 (751 tests, and 33 more for the
 benchmark) runs in continuous integration on every push, on Linux, macOS and
 Windows. The authors reviewed the code, the

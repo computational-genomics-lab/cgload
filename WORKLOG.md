@@ -971,3 +971,42 @@ script's docstring says it should, because this computer had none; the
 legend says so. Zenodo still holds 0.7.0, and the paper says so; 0.7.1 goes there
 with the gffbase results. A note to the authors marks the paragraph that
 those results will fill.
+
+## 1 December 2026, evening: gffbase's results, and the paper finished
+
+The authors ran `run_gffbase.sh` on the server, and it took 11 minutes.
+
+- gffbase's default refused all 30 files at the first CDS written on several
+  rows, as gffutils' default does.
+- Strict mode loaded 22 genomes. In those it kept all 13,976,777 features
+  unchanged in every field compared, and all 12,840,765 parent links.
+- It refused 8 files, each with a message naming the row. All 8 refusals are
+  over trans-spliced genes. Three are the inverted mitochondrial *nad1*
+  transcripts of maize, *A. thaliana* and soybean, which cgload and txdbmaker
+  also stop at. Five are genes whose rows lie on both strands: *D.
+  melanogaster*'s CG32491 and genes in rice, sorghum, tomato and grapevine.
+  For those five, its message offers an option that splits the gene, which the
+  protocol did not use.
+- cgload loaded all eight: three as they are, five with `--repair-envelopes`.
+- gffbase was a median 1.9 times faster than cgload and used 3.5 times less
+  memory. Human took 183 s and 3.9 GiB, against cgload's 641 s and 29.5 GiB.
+- Ten killed loads of *F. graminearum* left no database at the path, and
+  24 to 51 MiB of half-built file beside it. *A. thaliana* had no kill trials,
+  because strict mode refuses its file. Section 15 now records this.
+
+The paper reports this as a test made after the benchmark:
+
+- a paragraph at the end of "Loaders and versions";
+- a section of Results, "gffbase, tested afterwards, changed nothing it
+  loaded";
+- a paragraph of Discussion on what its rules do and do not cover;
+- Limitations, which no longer say it was not tested;
+- Additional file 9 (Table S7, from `figures.py`, with cgload's outcome per
+  genome beside it);
+- one sentence in the abstract, which stays at 350 words with headings.
+
+The logs in `paper/data/gffbase-v0.7.1/environment/` have the server's
+folders shortened to WORK and REPO.
+
+Zenodo still holds release 0.7.0 and the results of 30 November; the gffbase
+test is in the repository and Additional file 9, and the paper says so.

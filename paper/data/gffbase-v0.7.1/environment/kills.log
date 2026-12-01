@@ -1,0 +1,11 @@
+the control load of GCF_000001735.4 with gffbase failed: Traceback (most recent call last): | File "REPO/benchmark/run_gffbase.py", line 225, in <module> | sys.exit(main())
+GCF_000240135.3 gffbase trial 1 at 8.9s: no_file
+GCF_000240135.3 gffbase trial 2 at 4.4s: no_file
+GCF_000240135.3 gffbase trial 3 at 2.0s: no_file
+GCF_000240135.3 gffbase trial 4 at 8.3s: no_file
+GCF_000240135.3 gffbase trial 5 at 8.8s: no_file
+GCF_000240135.3 gffbase trial 6 at 1.6s: no_file
+GCF_000240135.3 gffbase trial 7 at 5.4s: no_file
+GCF_000240135.3 gffbase trial 8 at 4.9s: no_file
+GCF_000240135.3 gffbase trial 9 at 5.2s: no_file
+GCF_000240135.3 gffbase trial 10 at 9.5s: no_file

@@ -24,7 +24,10 @@ We compared cgload with gffutils, txdbmaker and python-chado on 30 RefSeq
 genomes (18.0 million features), under a protocol fixed and tagged before the
 first run. cgload kept every feature in every field compared and declared its
 12 repairs; each of the other loaders stored some features in another form, or
-not at all, without a message. We are explicit about what cgload's own check
+not at all, without a message. After the benchmark we also tested gffbase,
+the loader closest to cgload: in strict mode it changed nothing in the 22
+genomes it loaded and refused the other eight with a message, and we report
+this beside the protocol's results. We are explicit about what cgload's own check
 cannot see: it compares counts, so it catches a lost or invented feature but
 not a renamed one or a changed value. One portal then served all 30 genomes
 from a single database, with a median of {{portal:gene_page_median}} ms for a
@@ -50,14 +53,14 @@ https://github.com/computational-genomics-lab/cgload, and reviewers can
 install it and run the portal on their own computer anonymously from there.
 The portal of the benchmark's 30 genomes, with BLAST, is public at
 http://cgload.eumicrobedb.org and needs no account. The source code, with the benchmark protocol, scripts and results, is also
-supplied as Additional file 7. The source of version 0.7.0 and the
+supplied as Additional file 9. The source of version 0.7.0 and the
 benchmark's results are also archived at Zenodo, at
 https://doi.org/10.5281/zenodo.24683469 and
 https://doi.org/10.5281/zenodo.24683721.
 
 On journal policy: we used large language models, as the section "Use of
 large language models" in Implementation, which takes the place of a Methods
-section in a Software article, and Additional file 5 describe. Claude (Anthropic)
+section in a Software article, and Additional file 1 describe. Claude (Anthropic)
 wrote code, including the portal, benchmark scripts and a draft of the text
 under our direction, and checked drafts and the submission files for errors;
 ChatGPT (OpenAI) also reviewed drafts for errors. All authors have reviewed

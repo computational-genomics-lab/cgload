@@ -1,0 +1,15 @@
+2026-12-01T10:16:09Z  # gffbase comparison, v0.7.1-1-g4442b9e (4442b9ed026a8722926f90728087fd3c3f3d8068)
+2026-12-01T10:16:09Z  # host: Linux 6.5.0-35-generic x86_64; cpus: 80; RAM 125 GB
+2026-12-01T10:16:09Z  installing gffbase 0.3.0 into WORK/env-gffbase
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3
+[notice] To update, run: WORK/env-gffbase/bin/python -m pip install --upgrade pip
+2026-12-01T10:16:20Z  checking the 30 files against the census's MD5
+all 30 files are the ones the benchmark read
+2026-12-01T10:16:39Z  === gffbase-default, 4 at a time
+2026-12-01T10:16:53Z  === gffbase-default: done
+2026-12-01T10:16:53Z  === gffbase, 4 at a time
+2026-12-01T10:25:41Z  === gffbase: done
+2026-12-01T10:25:41Z  === kills, GCF_000001735.4
+GCF_000001735.4: kills.py failed, see WORK/logs-gffbase/kills.log
+2026-12-01T10:25:52Z  === kills, GCF_000240135.3
