@@ -8,9 +8,8 @@ abstract: >-
   input files, and serves the database as a read-only web portal with BLAST.
 type: software
 license: MIT
-version: "0.7.0"
-date-released: 2026-11-30
-doi: 10.5281/zenodo.24683469
+version: "0.7.1"
+date-released: 2026-12-01
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24683469

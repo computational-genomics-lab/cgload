@@ -36,6 +36,7 @@ from cgload.verify import (
     naive_counts,
     parse_ncbi_feature_counts,
     render,
+    verdict,
 )
 
 DEFAULT_DB_URL = "sqlite:///cgload.db"
@@ -126,6 +127,7 @@ def verify_command(
         sys.exit(2)
 
     click.echo(render(results))
+    click.echo(verdict(results))
     sys.exit(exit_code(results))
 
 
@@ -240,6 +242,7 @@ def run_verification(
                 "file could not be counted (see the source count)",
                 result.expected,
                 result.actual,
+                applies=result.applies,
             )
         results.append(result)
 
@@ -259,6 +262,7 @@ def run_verification(
                 "cross-parser",
                 "no second format supplied; pass --against with a GenBank or GFF3 "
                 "file describing the same assembly",
+                applies=False,
             )
         )
 
@@ -296,16 +300,29 @@ def run_verification(
                 sequences_in_assembly=sequences_in_assembly,
             )
         )
+    elif reference_counts is not None:
+        # Asked for, but there is no count of the file to compare: it was
+        # missing or had changed (see the source count).
+        results.append(
+            _skipped(
+                "reference (NCBI)",
+                "the input file could not be counted (see the source count), so there "
+                "is nothing to compare with the published totals",
+            )
+        )
     else:
         results.append(
             _skipped(
                 "reference (NCBI)",
                 "no published counts supplied; pass --reference-counts and --accession",
+                applies=False,
             )
         )
 
     return results
 
 
-def _skipped(name: str, detail: str):
-    return TierResult(name=name, outcome=Outcome.SKIPPED, detail=detail)
+def _skipped(name: str, detail: str, *, applies: bool = True):
+    """A tier that did not run. ``applies=False`` for an optional check nobody
+    asked for; any other skip leaves the verification incomplete (D-122)."""
+    return TierResult(name=name, outcome=Outcome.SKIPPED, detail=detail, applies=applies)

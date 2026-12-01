@@ -355,7 +355,8 @@ def stored_assembly_tier(
         )
     ).one_or_none()
     if row is None or row.fasta_path is None:
-        return TierResult(name, Outcome.SKIPPED, "no stored assembly is recorded")
+        return TierResult(name, Outcome.SKIPPED, "no stored assembly is recorded",
+                          applies=False)
     root = data_dir if data_dir is not None else (Path(row.data_root) if row.data_root else None)
     if root is None:
         return TierResult(

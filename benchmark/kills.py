@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Interrupted loads: what does a loader leave behind when it is killed?
 
-    python3 benchmark/kills.py ACCESSION --tool cgload|cgload-force|gffutils|chado \\
+    python3 benchmark/kills.py ACCESSION --tool cgload|cgload-force|gffutils|chado|gffbase \\
         --inputs DIR --work DIR --results DIR [--trials 10]
 
 Each trial starts a load and kills it, with SIGKILL to its whole process group,
 at a time drawn uniformly between 5% and 95% of how long a full load of the
 same genome took, alone: from the scale step for cgload, from the control load
-(below) for gffutils and Chado. A seeded random generator picks the moments.
+(below) for gffutils, Chado and gffbase. A seeded random generator picks the
+moments.
 
 * ``cgload``: a load into a new database. Afterwards the database must hold no
   assembly and no feature, and the same load, run again, must succeed.
@@ -18,12 +19,17 @@ same genome took, alone: from the scale step for cgload, from the control load
   does it open, and how many records and parent links does it hold?
 * ``chado``: python-chado's ``load_gff`` into a new Chado database, killed. How
   many features and feature relationships does the database hold?
+* ``gffbase`` (section 15, after the benchmark): ``create_db`` with mode
+  "strict", killed. Is a database file left, does gffbase open it, and how
+  many records and parent links does it hold? gffbase builds the database
+  beside its path (``NAME.gffbase-building.PID``) and moves it into place at
+  the end, so what a killed build leaves there is counted as leftover bytes.
 
 What a killed load left is counted in the loader's own units (rows of its
 feature table, rows of its link table) and set against the same counts taken
 the same way from a load that was not killed: the earlier load for
-``cgload-force``, the repeated load for ``cgload``, and for gffutils and Chado
-one uninterrupted control load per genome (RESULTS/kills_complete.tsv). The
+``cgload-force``, the repeated load for ``cgload``, and for gffutils, Chado and
+gffbase one uninterrupted control load per genome (RESULTS/kills_complete.tsv). The
 state is then
 
 * ``empty``: nothing of the genome is stored;
@@ -32,7 +38,7 @@ state is then
 * ``partial``: some of it is there;
 * ``intact`` / ``damaged`` (``cgload-force``): the earlier load still passes
   ``verify``, or not;
-* ``no_file`` (gffutils): no database file was left.
+* ``no_file`` (gffutils, gffbase): no database file was left.
 
 One row per trial goes to RESULTS/kills.tsv.
 """
@@ -42,6 +48,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import json
 import os
 import random
 import shutil
@@ -239,6 +246,46 @@ def trial_gffutils(args, number: int, delay: float, complete: tuple) -> dict:
     return row
 
 
+def gffbase_load(args, db: Path) -> list[str]:
+    return [bc.gffbase_python(), str(bc.HERE / "run_gffbase.py"), "load",
+            str(args.inputs / args.accession / "genomic.gff"), str(db), "--mode", "strict"]
+
+
+def gffbase_counts(db: Path) -> dict:
+    """Records and parent links in what gffbase left, and whether it opens, read
+    by run_gffbase.py in gffbase's own environment."""
+    done = subprocess.run([bc.gffbase_python(), str(bc.HERE / "run_gffbase.py"), "count",
+                           str(db)], capture_output=True, text=True, check=False)
+    lines = [line for line in done.stdout.splitlines() if line.startswith("{")]
+    if done.returncode != 0 or not lines:
+        reason = f"unreadable: {bc.first_lines(done.stderr, 2)}"
+        return {"records": reason, "links": reason, "opens": False, "note": reason}
+    return json.loads(lines[-1])
+
+
+def trial_gffbase(args, number: int, delay: float, complete: tuple) -> dict:
+    work = args.work / "kills" / args.tool / args.accession / str(number)
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir(parents=True)
+    db = work / "gffbase.duckdb"
+    row = {"finished_first": start_and_kill(gffbase_load(args, db), delay, {},
+                                            work / "load.log"),
+           "records_complete": complete[0], "links_complete": complete[1]}
+    if not db.exists():
+        row.update(state="no_file", opens=False)
+    else:
+        found = gffbase_counts(db)
+        row.update(records_left=found["records"], links_left=found["links"],
+                   opens=found["opens"], note=found["note"])
+        row["state"] = state_of(row["records_left"], row["links_left"], complete)
+    # A half-built database beside the path, which nothing removes.
+    row["leftover_bytes"] = sum(path.stat().st_size for path in work.iterdir()
+                                if path.name.startswith(f"{db.name}.gffbase-building"))
+    if not args.keep:
+        shutil.rmtree(work, ignore_errors=True)
+    return row
+
+
 def chado_database(args, name: str):
     """A new Chado database with the schema and the Sequence Ontology; yields its DSN
     and drops it afterwards."""
@@ -301,7 +348,7 @@ def trial_chado(args, number: int, delay: float, complete: tuple) -> dict:
 
 def control(args) -> tuple[tuple[int, int], float]:
     """What an uninterrupted load of this genome stores, counted as the trials
-    count it (gffutils and Chado), and how long the load took. Run once per
+    count it (gffutils, Chado and gffbase), and how long the load took. Run once per
     genome, alone, and kept in RESULTS/kills_complete.tsv."""
     table = args.results / "kills_complete.tsv"
     if table.exists():
@@ -319,6 +366,14 @@ def control(args) -> tuple[tuple[int, int], float]:
                                check=False)
         wall = time.monotonic() - started
         counts = tuple(sqlite_count(db, query) for query in GFFUTILS_COUNTS)
+    elif args.tool == "gffbase":
+        db = work / "gffbase.duckdb"
+        started = time.monotonic()
+        done_ = subprocess.run(gffbase_load(args, db), capture_output=True, text=True,
+                               check=False)
+        wall = time.monotonic() - started
+        found = gffbase_counts(db)
+        counts = (found["records"], found["links"])
     else:
         database, dsn = chado_database(args, "complete")
         started = time.monotonic()
@@ -342,7 +397,7 @@ def main(argv=None) -> int:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("accession")
     parser.add_argument("--tool", required=True,
-                        choices=["cgload", "cgload-force", "gffutils", "chado"])
+                        choices=["cgload", "cgload-force", "gffutils", "chado", "gffbase"])
     parser.add_argument("--inputs", type=Path, required=True)
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--results", type=Path, required=True)
@@ -351,7 +406,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     os.environ.pop("CGLOAD_DB_URL", None)
     complete = None
-    if args.tool in ("gffutils", "chado"):
+    if args.tool in ("gffutils", "chado", "gffbase"):
         complete, full = control(args)
     else:
         full = full_duration(args)
@@ -369,6 +424,8 @@ def main(argv=None) -> int:
             found = trial_gffutils(args, number, delay, complete)
         elif args.tool == "chado":
             found = trial_chado(args, number, delay, complete)
+        elif args.tool == "gffbase":
+            found = trial_gffbase(args, number, delay, complete)
         else:
             found = trial_cgload(args, number, delay, force=args.tool == "cgload-force")
         row = dict.fromkeys(COLUMNS)

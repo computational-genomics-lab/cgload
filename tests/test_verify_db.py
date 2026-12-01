@@ -357,8 +357,10 @@ def test_verify_skips_the_reference_check_on_a_partial_assembly(engine, tmp_path
             "23",
         ],
     )
-    assert result.exit_code == 0
+    # Asked for and not run: incomplete (3), neither a failure nor a pass (D-122).
+    assert result.exit_code == 3
     assert "2 of 23" in result.output
+    assert "INCOMPLETE: reference (NCBI) did not run" in result.output
 
 
 def test_reference_counts_without_an_accession_is_refused(engine, tmp_path):
@@ -394,8 +396,10 @@ def test_verify_says_so_when_the_original_file_is_gone(engine, tmp_path):
         cli,
         ["verify", "--assembly-id", str(report.assembly_id), "--db-url", str(engine.url)],
     )
-    assert result.exit_code == 0
+    # Not a pass either: the database was not compared with the file (D-122).
+    assert result.exit_code == 3
     assert "no longer at" in result.output
+    assert "INCOMPLETE: source count" in result.output
 
 
 # -- the explain command ---------------------------------------------------
@@ -587,7 +591,7 @@ def test_a_partial_load_skips_the_reference_tier(engine, tmp_path):
          "--reference-counts", str(NCBI_COUNTS), "--accession", "GCF_000328475.2",
          "--sequences-in-assembly", "23"],
     )
-    assert result.exit_code == 0
+    assert result.exit_code == 3
     assert "2 of 23" in result.output
     assert "matches published totals" not in result.output
 
@@ -630,6 +634,36 @@ def test_an_input_edited_after_the_load_is_not_blamed_on_the_load(engine, tmp_pa
     assert "source count      PASS" in verify().output
     gff.write_text(gff.read_text().replace("\t12235\t", "\t12236\t", 1))
     edited = verify()
-    assert edited.exit_code == 0
+    # The file was not counted, so this is not a pass: until 0.7.1 it exited 0,
+    # and a script reading only the exit status missed the edit (D-122).
+    assert edited.exit_code == 3
     assert "has changed since it was loaded" in edited.output
     assert "lost or invented" not in edited.output
+    assert "INCOMPLETE: source count did not run" in edited.output
+
+
+def test_the_last_line_says_whether_the_database_was_fully_checked(engine, tmp_path):
+    """D-122: 0 only when every check that applies ran and passed. Checks nobody
+    asked for (cross-parser, reference) leave it at 0; a reference check asked
+    for against a file that has since changed cannot run, and says why."""
+    config = _prepare(tmp_path, MYCMAY_GFF)
+    report = load_organism(engine, load_config(config), tmp_path / "data")
+    gff = tmp_path / MYCMAY_GFF.name
+
+    def verify(*extra):
+        return CliRunner().invoke(
+            cli, ["verify", "--assembly-id", str(report.assembly_id), "--db-url",
+                  str(engine.url), *extra],
+        )
+
+    clean = verify()
+    assert clean.exit_code == 0, clean.output
+    assert clean.output.rstrip().endswith(
+        "PASS: every check that applies ran and passed (exit status 0)")
+    gff.write_text(gff.read_text().replace("\t12235\t", "\t12236\t", 1))
+    asked = verify("--reference-counts", str(NCBI_COUNTS), "--accession", "GCF_000328475.2",
+                   "--sequences-in-assembly", "2")
+    assert asked.exit_code == 3, asked.output
+    assert "the input file could not be counted" in asked.output
+    assert "no published counts supplied" not in asked.output
+    assert "INCOMPLETE: source count, reference (NCBI) did not run" in asked.output

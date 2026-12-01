@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Load one genome with one of the other loaders, and compare what it kept.
 
-    python3 benchmark/run_compare.py ACCESSION --tool gffutils|gffutils-default|txdbmaker|chado \\
+    python3 benchmark/run_compare.py ACCESSION --tool gffutils|gffutils-default|txdbmaker|chado|\\
+        gffbase|gffbase-default \\
         --inputs DIR --work DIR --results DIR
 
 The loaders and how each is run (PROTOCOL.md, section 6):
@@ -14,6 +15,10 @@ The loaders and how each is run (PROTOCOL.md, section 6):
   file marks circular.
 * ``chado``: python-chado's ``load_gff`` into a new Chado 1.31 database,
   through run_chado.py, in its own Python environment (BENCH_CHADO_PYTHON).
+* ``gffbase`` and ``gffbase-default``, added after the benchmark (section 15):
+  ``create_db`` with mode "strict", and with nothing changed, through
+  run_gffbase.py, in its own Python environment (BENCH_GFFBASE_PYTHON, by
+  default this one). Only the outcome of the default is recorded.
 
 The load is the measured step, with a time limit (--timeout, default 12 h). A
 finished load is read back and compared with the reference count
@@ -127,6 +132,34 @@ def run_gffutils(args, row, work, steps, strategy: str) -> None:
     stored.unlink(missing_ok=True)
 
 
+def run_gffbase(args, row, work, steps, mode: str) -> None:
+    gff = args.inputs / args.accession / "genomic.gff"
+    db = work / "gffbase.duckdb"
+    python = bc.gffbase_python()
+    load = bc.measured("load", [python, str(bc.HERE / "run_gffbase.py"), "load", str(gff),
+                                str(db), "--mode", mode], steps, timeout=args.timeout)
+    row.update(outcome=outcome_of(load), exit_code=load["exit_code"], wall_s=load["wall_s"],
+               cpu_s=load.get("cpu_s"), peak_mb=load["peak_rss_mb"])
+    said = [line for line in bc.text_of(steps, "load").splitlines() if line.startswith("{")]
+    version = json.loads(said[0]).get("version") if said else None
+    row["tool_version"] = f"gffbase {version or '(version not printed)'} mode={mode}"
+    if load["exit_code"] != 0:
+        row["error"] = error_of(steps, "load")
+        db.unlink(missing_ok=True)
+        return
+    if mode == "default":
+        db.unlink(missing_ok=True)
+        return
+    stored = work / "stored.sqlite"
+    bc.measured("extract", [python, str(bc.HERE / "run_gffbase.py"), "extract", str(db),
+                            str(stored)], steps)
+    compare_features(args, row, steps, stored, "gffbase", "seqid,type,strand,segs,parents,attrs",
+                     [steps / "load.out", steps / "load.err"])
+    if args.accession not in args.keep_db:
+        db.unlink(missing_ok=True)
+    stored.unlink(missing_ok=True)
+
+
 def run_txdbmaker(args, row, work, steps) -> None:
     gff = args.inputs / args.accession / "genomic.gff"
     out = work / "txdb"
@@ -232,7 +265,8 @@ def main(argv=None) -> int:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("accession")
     parser.add_argument("--tool", required=True,
-                        choices=["gffutils", "gffutils-default", "txdbmaker", "chado"])
+                        choices=["gffutils", "gffutils-default", "txdbmaker", "chado",
+                                 "gffbase", "gffbase-default"])
     parser.add_argument("--inputs", type=Path, required=True)
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--results", type=Path, required=True)
@@ -256,6 +290,10 @@ def main(argv=None) -> int:
         run_gffutils(args, row, work, steps, "create_unique")
     elif args.tool == "gffutils-default":
         run_gffutils(args, row, work, steps, "error")
+    elif args.tool == "gffbase":
+        run_gffbase(args, row, work, steps, "strict")
+    elif args.tool == "gffbase-default":
+        run_gffbase(args, row, work, steps, "default")
     elif args.tool == "txdbmaker":
         run_txdbmaker(args, row, work, steps)
     else:

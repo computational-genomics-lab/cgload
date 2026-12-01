@@ -3226,3 +3226,37 @@ genomes' GeneIDs: each term once with name and aspect, NOT lines skipped,
 other organisms ignored, the counts and checksum, a plain file, replacing,
 four kinds of bad file adding nothing, and the gene's page, the summary and the
 search afterwards, with a script as a term's name.
+
+## D-122 — `verify` exits 3 when a check that applies did not run
+
+**Found in review, before submission.** `verify` exited 0 whenever no tier
+failed, including when the source count had been skipped because the input
+file had changed since the load (D-086) or was gone. Its report said so, but a
+script that read only the exit status took an unchecked database for a
+checked one. The paper reported this as a caveat of fault F16.
+
+**Decided:** a skipped tier now says whether it applies. One that does not
+applies to nothing: an optional check nobody asked for (cross-parser without
+`--against`, reference without `--reference-counts`), parent edges in a file
+with no type that takes a parent, or an annotation loaded without an assembly.
+Any other skip leaves the verification incomplete. These include:
+
+- the source count of a file that changed or is gone;
+- a reference check asked for on a partial load (D-067), or on a file that
+  could not be counted;
+- a cross-parser check asked for whose files share no type;
+- a stored-assembly check whose data directory is unknown.
+
+`verify` exits 2 if a tier failed, 3 if none failed but one that applies was
+skipped, and 0 only if every tier that applies ran and passed. A last line
+says which, in words, and names the tiers that did not run. A reference check
+asked for on a file that could not be counted no longer says "no published
+counts supplied"; it says the file could not be counted.
+
+A script that treated any non-zero status as "do not trust this database"
+needs no change. One that tested for 2 only should test for non-zero.
+
+Tested in `tests/test_verify.py` (2, 3 and 0, and the last line) and
+`tests/test_verify_db.py`: a changed file, a missing one, a partial load
+against published counts, and a reference check asked for on a changed file.
+Each exits 3 and says which tier did not run. A clean load still exits 0.

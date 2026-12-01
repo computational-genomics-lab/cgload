@@ -299,6 +299,23 @@ def _trimmed(classes: list[dict]) -> list[dict]:
 # --------------------------------------------------------------------------
 
 
+def percent(part: int, whole: int) -> str:
+    """``part`` as a share of ``whole``, in whole percent, but never "100%" for
+    less than all, nor "0%" for more than none: 6,009 of 6,021 is "99.8%", where
+    plain rounding said "100%"."""
+    if not whole:
+        return "0%"
+    share = 100 * part / whole
+    shown = f"{share:.0f}"
+    if (shown == "100" and part < whole) or (shown == "0" and part > 0):
+        shown = f"{share:.1f}"
+        if shown == "100.0":
+            shown = ">99.9"
+        elif shown == "0.0":
+            shown = "<0.1"
+    return f"{shown}%"
+
+
 def bp(length: float) -> str:
     """A length as people say it: 950 bp, 12.3 kb, 45.6 Mb, 1.23 Gb."""
     for unit, size in (("Gb", 1e9), ("Mb", 1e6), ("kb", 1e3)):

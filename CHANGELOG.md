@@ -2,6 +2,34 @@
 
 Decisions referred to as D-0xx are in [docs/decisions.md](docs/decisions.md).
 
+## 0.7.1 (1 December 2026)
+
+`verify` no longer exits 0 when a check that applies did not run. Everything
+else is that of 0.7.0.
+
+### Changed
+
+- `cgload verify` exits 3 when no check failed but one that applies did not
+  run (D-122). Until now it exited 0 then, so a script that read only the exit
+  status took an unchecked database for a checked one. This happened when the
+  input file had changed since the load or was gone, or a reference or
+  cross-parser check that was asked for could not run. A check nobody asked
+  for does not count. Its last line now says PASS, FAIL or INCOMPLETE, and
+  names the checks that did not run. Exit 2 still means a check failed. A
+  script that tested for 2 only should test for non-zero.
+- A reference check asked for on a file that could not be counted says so,
+  instead of "no published counts supplied".
+- A genome's page no longer rounds a share of genes up to 100%, or down to
+  0%, unless it is that: 6,009 of 6,021 genes is 99.8%.
+
+### Added
+
+- `benchmark/run_gffbase.py`, `benchmark/run_gffbase.sh` and section 15 of
+  the benchmark protocol: gffbase 0.3.0, compared on the benchmark's 30
+  genomes after the benchmark, in the way the other loaders were compared,
+  and with interrupted loads. These files only add to the benchmark's
+  scripts.
+
 ## 0.7.0 (30 November 2026)
 
 GO terms for genomes NCBI annotated. Everything else is that of 0.6.0.

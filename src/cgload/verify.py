@@ -61,6 +61,11 @@ class TierResult:
     detail: str
     expected: dict[str, int] = field(default_factory=dict)
     actual: dict[str, int] = field(default_factory=dict)
+    #: Whether this check applies to the assembly. A skipped tier that applies
+    #: leaves the verification incomplete, and ``verify`` exits 3 (D-122). One
+    #: that does not -- an optional check nobody asked for, or a check with
+    #: nothing to look at -- leaves the exit status alone.
+    applies: bool = True
 
     @property
     def mismatches(self) -> dict[str, tuple[int, int]]:
@@ -457,6 +462,7 @@ def compare_across_formats(gff_path: Path, genbank_path: Path) -> TierResult:
     actual = {k: actual.get(k, 0) for k in shared}
 
     if not shared:
+        # Asked for, and could not compare: the verification is incomplete.
         return TierResult(
             "cross-parser", Outcome.SKIPPED,
             "the two files share no comparable feature type",
@@ -681,9 +687,37 @@ def render(results: list[TierResult]) -> str:
     return "\n".join(lines)
 
 
+#: verify's exit status when nothing failed but a check that applies did not
+#: run, so the database was not fully checked (D-122).
+INCOMPLETE = 3
+
+
 def exit_code(results: list[TierResult]) -> int:
-    """2 if any tier failed, 0 otherwise. A skipped tier is not a failure."""
-    return 2 if any(r.outcome is Outcome.FAIL for r in results) else 0
+    """2 if any tier failed; 3 if none failed but a tier that applies was
+    skipped; 0 if every tier that applies ran and passed.
+
+    A skipped tier is not a failure, but nor is it a pass: a script that reads
+    only the exit status must not take an unchecked database for a checked one
+    (D-122). Until 0.7.1 this returned 0 in that case.
+    """
+    if any(r.outcome is Outcome.FAIL for r in results):
+        return 2
+    if any(r.outcome is Outcome.SKIPPED and r.applies for r in results):
+        return INCOMPLETE
+    return 0
+
+
+def verdict(results: list[TierResult]) -> str:
+    """The report's last line: what the exit status means, in words."""
+    code = exit_code(results)
+    if code == 2:
+        return "FAIL: at least one check failed (exit status 2)"
+    if code == INCOMPLETE:
+        missed = ", ".join(r.name for r in results
+                           if r.outcome is Outcome.SKIPPED and r.applies)
+        return (f"INCOMPLETE: {missed} did not run, so this is not a pass "
+                f"(exit status {INCOMPLETE})")
+    return "PASS: every check that applies ran and passed (exit status 0)"
 
 
 # ---------------------------------------------------------------------------
@@ -723,6 +757,7 @@ def check_parent_edges(
         return TierResult(
             "parent edges", Outcome.SKIPPED,
             "no features of a type that takes a parent",
+            applies=False,
         )
 
     if dialect == "genbank" and per_method.get("explicit_parent"):

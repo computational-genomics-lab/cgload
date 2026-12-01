@@ -153,6 +153,7 @@ cgload verify --assembly-id 1
   stored assembly   PASS  ./data/demonstratus_minimalis/demo-1/demo_v1/assembly.fa and its index are present; SHA-256 matches the load
   cross-parser      ----  no second format supplied; pass --against with a GenBank or GFF3 file describing the same assembly
   reference (NCBI)  ----  no published counts supplied; pass --reference-counts and --accession
+PASS: every check that applies ran and passed (exit status 0)
 ```
 
 The first line is the guarantee. cgload read your file a second time, with a
@@ -198,6 +199,7 @@ cgload verify --assembly-id 1
   stored assembly   PASS  ./data/demonstratus_minimalis/demo-1/demo_v1/assembly.fa and its index are present; SHA-256 matches the load
   cross-parser      ----  no second format supplied; pass --against with a GenBank or GFF3 file describing the same assembly
   reference (NCBI)  ----  no published counts supplied; pass --reference-counts and --accession
+FAIL: at least one check failed (exit status 2)
 ```
 
 `verify` exits with status 2. Both tiers that count against the file see the
@@ -256,9 +258,14 @@ cgload verify --assembly-id 1
 
 ```
   source count      ----  ./annotation.gff3 has changed since it was loaded (its SHA-256 differs), so counting it would compare the database with a different file. Restore the original, or reload with --force
+  ...
+INCOMPLETE: source count did not run, so this is not a pass (exit status 3)
 ```
 
-The other tiers are as before. Restore the file:
+The other tiers are as before. Nothing failed, but the database was not
+compared with its file, so `verify` exits with status 3, not 0: a script that
+reads only the exit status cannot take this for a pass (D-122). Restore the
+file:
 
 ```console
 cp backup.gff3 annotation.gff3

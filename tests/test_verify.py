@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 from cgload.verify import (
     Outcome,
+    TierResult,
     VerifyError,
     compare_across_formats,
     compare_with_reference,
@@ -20,6 +21,7 @@ from cgload.verify import (
     exit_code,
     parse_ncbi_feature_counts,
     render,
+    verdict,
 )
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -167,11 +169,21 @@ def test_reference_check_passes_on_the_whole_real_assembly():
     assert result.outcome is Outcome.PASS
 
 
-def test_a_skipped_tier_is_not_a_failure():
+def test_a_skipped_tier_is_neither_a_failure_nor_a_pass():
+    """D-122: a check that applies and did not run makes the verification
+    incomplete (3), not failed (2); until 0.7.1 it exited 0, so a script that
+    read only the exit status took an unchecked database for a checked one."""
     skipped = compare_with_reference(
         Counter(), Counter(), sequences_loaded=1, sequences_in_assembly=9
     )
-    assert exit_code([skipped]) == 0
+    assert exit_code([skipped]) == 3
+    assert verdict([skipped]).startswith("INCOMPLETE: reference (NCBI) did not run")
+    not_asked = TierResult("cross-parser", Outcome.SKIPPED, "no second format", applies=False)
+    assert exit_code([not_asked]) == 0
+    assert verdict([not_asked]).startswith("PASS")
+    failed = TierResult("source count", Outcome.FAIL, "short", {"gene": 2}, {"gene": 1})
+    assert exit_code([skipped, failed]) == 2
+    assert verdict([skipped, failed]).startswith("FAIL")
 
 
 # ---------------------------------------------------------------------------

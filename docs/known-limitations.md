@@ -108,10 +108,11 @@ sequence in it.
 - **MySQL is untested at scale** and has no test at all. PostgreSQL 16 loaded
   and verified all 30 genomes of the benchmark, and runs a small end-to-end
   test in CI (`tests/test_postgresql.py`).
-- **`verify` exits 0 when it cannot count the source.** If the input file has
-  changed since the load, `verify` names it, says so and skips the source
-  count; a skipped tier is not a failure (D-086), so a script that reads only
-  the exit status does not see the change.
+- **Until 0.7.1, `verify` exited 0 when it could not count the source.** If
+  the input file had changed since the load, `verify` named it, said so and
+  skipped the source count (D-086), and a script that read only the exit status
+  did not see the change. Since 0.7.1 it exits 3 when a check that applies did
+  not run, and says so in its last line (D-122).
 - **The tabix index covers positions below 2^29.** A longer sequence gets its
   `annotation.gff3.gz` but no `.tbi`; the load says so, and
   `tabix --csi -p gff` indexes it (D-082).

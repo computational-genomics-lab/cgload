@@ -54,6 +54,12 @@ def measured(name: str, command: list[str], steps: Path, *, timeout: float | Non
     return json.loads(record.read_text())
 
 
+def gffbase_python() -> str:
+    """The Python with gffbase installed (section 15): its own environment, so
+    that the benchmark's stays as it was recorded."""
+    return os.environ.get("BENCH_GFFBASE_PYTHON") or sys.executable
+
+
 def text_of(steps: Path, name: str) -> str:
     parts = []
     for suffix in (".out", ".err"):

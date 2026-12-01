@@ -625,3 +625,64 @@ v0.4.1, from new databases, and both runs are reported. It also records, for
 each search that did not find itself, how near it came: its own hit's score,
 and for tblastn the best HSP in the CDS's span at any identity. Run 1's
 results are `paper/data/blast-v0.4.0/`, run 2's `paper/data/blast-v0.4.1/`.
+
+## 15. gffbase, after the benchmark (added 1 December 2026)
+
+Not part of `benchmark-protocol-v1`, and not chosen before the benchmark ran.
+We found gffbase in a literature search after the runs were complete. A
+co-author reviewing the paper asked for it to be compared, because it is the
+closest tool to cgload, and this section adds it as a supplementary
+comparison. It was written, with `run_gffbase.py` and `run_gffbase.sh`, before
+the measurement it describes, and nothing in it changes a result of the
+earlier sections.
+
+**Why gffbase.** Like cgload, it stores GFF3 files in a database. In strict
+mode it holds a feature written on several rows as one feature, and after a
+load it checks the database against its own structural rules. GFFx, found at
+the same time, indexes files for extraction and builds no database, so it is
+not compared.
+
+**Questions.**
+
+* G1. Does gffbase 0.3.0 load each of the 30 files, with its default and in
+  strict mode? How long does a load take, and how much memory does it use?
+* G2. Read back from its database, does it hold every feature of each file as
+  the reference count reads it? That covers each feature's sequence, type,
+  strand, rows, parents and attributes. What does it change, lose or add, and
+  does it say so?
+* G3. What does a load killed part way through leave behind?
+
+**Procedure.** `run_gffbase.sh` runs on the server of section 4, from a
+committed checkout. It uses gffbase 0.3.0 in its own environment
+(`WORK/env-gffbase`), so the benchmark's environment stays as recorded, and
+the 30 input files of section 5, each checked against its MD5. It reuses the
+benchmark's reference counts (`WORK/results/truth`), and `truth.py` rebuilds
+any that is missing.
+
+`run_compare.py` runs gffbase in two ways, as section 6 runs the other
+loaders:
+
+* `gffbase-default`: `create_db` with nothing changed. Only the outcome is
+  recorded, as for gffutils' default.
+* `gffbase`: `create_db(mode="strict")`. `run_gffbase.py` reads the database
+  back with SQL, and `compare.py` compares it on the fields used for gffutils:
+  sequence, type, strand, rows, parents and attributes.
+
+Four genomes load at a time, as the other loaders did, so the times are those
+of a busy machine.
+
+`kills.py` kills a strict load of each genome with the `kills` role ten times,
+at seeded moments between 5% and 95% of an uninterrupted load of the same
+genome. It then records what is left: whether a database is at the path,
+whether gffbase opens it, how many records and links it holds, and the size of
+the half-built file that gffbase leaves beside the path. The results go to
+`WORK/results-gffbase`.
+
+**What counts as a failure.** The same as for the other loaders: a feature
+lost, changed or added without a message, or a killed load that leaves at
+its path a database that opens and holds part of a genome. A load refused with
+a message is a refusal, not a silent loss.
+
+**Reported.** As a supplementary comparison, labelled as added after the
+benchmark, in an additional file and a paragraph of the paper. These results
+are never pooled with the registered ones.

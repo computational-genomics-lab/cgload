@@ -249,6 +249,7 @@ def create_app(portal: PortalData, *, title: str = "cgload portal",
                 "feature_note": feature_note, "xref_link": xref_link, "term_link": term_link,
                 "rank_labels": RANK_LABELS, "max_query": MAX_QUERY_LENGTH,
                 "genomes_all": portal.genomes, "blast_on": blast_on(), "bp": genome_summary.bp,
+                "percent": genome_summary.percent,
                 "source_words": genome_summary.source_words,
                 "top_terms": genome_summary.TOP_TERMS}
 

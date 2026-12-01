@@ -898,3 +898,38 @@ three root terms are ND annotations.
 
 For the next release: the GO line rounds 6,009 of 6,021 (99.8%) to "100%";
 it should not show 100% unless every gene has a term.
+
+## 1 December 2026, later: 0.7.1 and gffbase
+
+A co-author's review raised four points before submission. Two of them are
+software.
+
+**`verify`'s exit status (D-122).** `verify` exited 0 when it skipped the
+source count of a file that had changed since the load. The paper reported
+this under fault F16. It now exits 3 when a check that applies did not run,
+and 2 when one failed, and its last line says which. Four tests changed their
+expected status from 0 to 3, which is the point of the change. One new test
+covers the last line and the reference check on a changed file. The rounding
+noted on 1 December (6,009 of 6,021 shown as 100%) is fixed in the same
+release.
+
+**gffbase.** gffbase is the loader closest to cgload, and the paper said it
+belonged in any repeat. `run_gffbase.py` loads a file with it, with its
+default and with mode "strict", and reads the DuckDB database back with SQL
+for `compare.py`. It reads features, segments_all, attributes per segment and
+edges. A row without an ID is keyed as truth.py keys it, because gffbase makes
+up an ID for it ("stop_codon_1"). The first version keyed by that made-up ID
+and showed 175 rows of the AUGUSTUS test file as lost and added.
+
+`kills.py` kills a strict load. gffbase builds beside the path
+(`NAME.gffbase-building.PID`) and renames at the end, so a killed build leaves
+no database at the path but leaves that file, which is counted.
+`run_gffbase.sh` runs it all on the server, in its own environment, from
+the benchmark's inputs and reference counts. Section 15 of the protocol was
+written before the run.
+
+Rehearsed here on *S. cerevisiae* and the eight test GFF3 files. Strict mode
+kept every feature of each, with every field and link; on yeast that was
+26,776 features and 19,356 links. The default refused each RefSeq file at its
+first repeated CDS ID, as gffutils' default does. Three killed yeast loads
+left no database and about 16 kB beside it. The 30 genomes run on the server.

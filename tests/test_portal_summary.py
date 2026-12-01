@@ -33,7 +33,7 @@ pytest.importorskip("flask")
 from cgload.cli.main import cli  # noqa: E402
 from cgload.portal import summary as genome_summary  # noqa: E402
 from cgload.portal.data import PortalData, read_only_engine  # noqa: E402
-from cgload.portal.summary import bp, class_of, go_terms, n_statistic  # noqa: E402
+from cgload.portal.summary import bp, class_of, go_terms, n_statistic, percent  # noqa: E402
 from cgload.portal.web import create_app  # noqa: E402
 from click.testing import CliRunner  # noqa: E402
 
@@ -273,3 +273,13 @@ def test_the_genome_table_names_organisms_whole_without_a_strain_column(portal):
         as_text=True)
     assert "<th>Strain</th>" not in body and "<em>Testus summarius</em>" in body
     assert "<em>Bacterius simplex</em> K-12" in body and "reference" not in body
+
+
+def test_a_share_is_never_shown_as_all_or_none_when_it_is_not():
+    """6,009 of S. cerevisiae's 6,021 protein-coding genes carry GO terms: plain
+    rounding showed "100%" (Figure 8 of the paper, as first drawn with 0.7.0)."""
+    assert percent(6009, 6021) == "99.8%"
+    assert percent(6021, 6021) == "100%"
+    assert percent(1, 5000) == "<0.1%"
+    assert percent(1999999, 2000000) == ">99.9%"
+    assert percent(0, 10) == "0%" and percent(5, 10) == "50%" and percent(0, 0) == "0%"

@@ -25,6 +25,7 @@ the previous one is green in CI.
 | 14 | One command from genome files to a portal: `portal` (D-118) | Loads, indexes, installs BLAST+ if needed, builds BLAST databases and serves; run again, does only what is not done | **done** in 0.5.0 |
 | 15 | A genome's page summarizes it; organisms named whole (D-119, D-120) | Length, N50/L50, sequence and gene length classes and GO terms counted on a genome made for the purpose; hostile term names escaped | **done** in 0.6.0 |
 | 16 | NCBI Gene's GO terms: `gene2go` (D-121) | Each term once per gene, with name and aspect; NOT lines skipped; replacing; bad files add nothing; counted after the insert | **done** in 0.7.0 |
+| 17 | `verify` exits 3 when a check that applies did not run (D-122) | A changed or missing file, a reference check that cannot run, and a clean load, each with its exit status and last line | **done** in 0.7.1 |
 
 If schedule pressure appears, cut milestone 5 to v2.1 — deliberately, in
 writing here, not by attrition. Milestones 0–4 plus 8–11 is still a complete
