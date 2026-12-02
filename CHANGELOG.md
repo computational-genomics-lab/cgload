@@ -2,6 +2,48 @@
 
 Decisions referred to as D-0xx are in [docs/decisions.md](docs/decisions.md).
 
+## 0.8.0 (2 December 2026)
+
+After a co-author tested 0.7.1: tracks from a visitor's own files, more
+examples of organism files, a clearer page for a genome without GO terms, and
+code that nothing used, removed. Loading, checking and the database are those
+of 0.7.1.
+
+### Added
+
+- The genome browser takes tracks from the visitor's own files (D-123): BED,
+  GFF3, GTF, bedGraph, WIG, VCF, bigWig, bigBed, and BAM, CRAM or
+  tabix-indexed files with their index. igv.js reads them in the visitor's
+  browser; nothing is sent to the portal or kept, and the track lasts until
+  the visitor leaves the page.
+- Three more examples beside `examples/minimal`: `functional` (eggNOG-mapper
+  and InterProScan results, made up for the made-up genome), `genbank` (a
+  GenBank record of *Drosophila*) and `refseq` (*S. cerevisiae* S288C fetched
+  from NCBI by `get.sh`), with `examples/README.md`. A test loads the first
+  three and checks that every example's organism file reads cleanly.
+- `docs/organism-file.md`: every key of an organism file, what it does, and
+  where GO terms come from.
+- `cgload load` and `cgload portal` name any key of an organism file that
+  cgload does not know, so a misspelt optional key no longer passes unseen.
+
+### Changed
+
+- A genome page without GO terms no longer shows organism-file syntax to
+  visitors (D-123). If eggNOG-mapper, InterProScan or gene2go was added for the
+  genome and gave none, it says so; otherwise it says what whoever runs the
+  portal can add, with a link to how.
+
+### Removed
+
+- Code that nothing called: `cgload.export.is_cgload_export` (detection has
+  used the `cgload` profile instead), `cgload.parsers.tokenizer.iter_data_lines`,
+  `cgload.fasta.iter_regions`, `cgload.envelope.EnvelopeError`,
+  `cgload.db.schema.SEED_TABLES`, an unused `GENE2GO_URL`, the field `FunctionalReport.matched_by_key`,
+  which was never filled, and two unused properties. Comments that described
+  plans long since carried out or dropped now say what the code does.
+- `docs/RENAMING.md`, about choosing the package's name before its first
+  release.
+
 ## 0.7.1 (1 December 2026)
 
 `verify` no longer exits 0 when a check that applies did not run. Everything

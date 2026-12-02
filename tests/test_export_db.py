@@ -30,7 +30,7 @@ from cgload.db.export_source import load_context, load_features
 from cgload.db.init import create_schema
 from cgload.db.schema import feature
 from cgload.db.verification import count_database
-from cgload.export import EXPORT_PRAGMA, is_cgload_export
+from cgload.export import EXPORT_PRAGMA
 from cgload.loader import load_organism
 from cgload.parsers import profiles as profile_table
 from cgload.parsers.normalise import counts_by_source_type, normalise
@@ -148,7 +148,6 @@ def test_the_export_is_detected_as_cgload_not_as_its_source_dialect(engine, tmp_
     report = _load(engine, tmp_path, [(AUGUSTUS, None)])
     written = _export(engine, report.assembly_id, tmp_path / "out.gff3")
 
-    assert is_cgload_export(written.read_text())
     tokenized = tokenize(written)
     assert profile_table.detect(tokenized).profile.name == "cgload"
     assert "AUGUSTUS" in {item.source for item in tokenized.features}

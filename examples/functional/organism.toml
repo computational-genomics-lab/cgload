@@ -1,0 +1,34 @@
+# Functional annotation: the made-up genome of ../minimal, as a second strain,
+# with eggNOG-mapper and InterProScan results for its two proteins. From this
+# folder:
+#
+#     cgload init
+#     cgload load --config organism.toml
+#     cgload portal --no-blast        # its page now shows GO terms
+#
+# Like the genome itself, the two result files are made up to show the
+# formats: they are not the tools' output for any real protein. With real
+# results, give each tool the genome's proteins headed by their transcript or
+# protein IDs (funannotate's and NCBI's protein files are), and name its output
+# here. cgload matches each protein to a CDS or transcript of the genome, and
+# stops the load if any protein matches nothing (docs/organism-file.md).
+
+[organism]
+genus = "Demonstratus"
+species = "minimalis"
+strain = "DEMO-2"
+ncbi_taxon_id = 999999
+
+[assembly]
+name = "Demo_v1"
+version = "1.0"
+fasta = "../minimal/assembly.fa"
+
+[[files.annotation]]
+path = "../minimal/annotation.gff3"
+
+[[files.functional]]
+path = "eggnog.emapper.annotations"
+
+[[files.functional]]
+path = "interproscan.tsv"

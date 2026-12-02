@@ -1,0 +1,24 @@
+# A whole genome from NCBI RefSeq: Saccharomyces cerevisiae S288C, assembly
+# R64 (GCF_000146045.2), 12 Mb and about 6,400 genes, one of the paper's 30.
+# Fetch its files first, then load it, from this folder:
+#
+#     sh get.sh
+#     cgload portal organism.toml       # load, index, BLAST, and serve
+#     cgload gene2go gene2go.gz         # optional: GO terms from NCBI Gene
+#
+# Any RefSeq genome has the same shape: the FASTA and the GFF3 from the
+# assembly's folder on NCBI's FTP site, named after its accession and name.
+
+[organism]
+genus = "Saccharomyces"
+species = "cerevisiae"
+strain = "S288C"
+ncbi_taxon_id = 559292
+
+[assembly]
+name = "R64"
+accession = "GCF_000146045.2"
+fasta = "GCF_000146045.2_R64_genomic.fna"
+
+[[files.annotation]]
+path = "GCF_000146045.2_R64_genomic.gff.gz"

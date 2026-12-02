@@ -1034,3 +1034,43 @@ test is in the repository and Additional file 9, and the paper says so.
   benchmarked, and that F16 makes `verify` exit with status 3 since 0.7.1.
 - The LLM statement counts 114 of 127 commits with a trailer, 111 naming
   Claude Opus 5.5.
+
+## 2 December 2026: 0.8.0, after a co-author tested 0.7.1
+
+A co-author installed 0.7.1, loaded a genome in a few minutes and sent five
+points. What was done, and what was not:
+
+- **More example organism files.** `examples/` has three more beside
+  `minimal`. `functional` is the made-up genome with eggNOG-mapper and
+  InterProScan results, made up too and marked so. `genbank` is the Dscam1
+  GenBank record from the tests, with its FASTA. `refseq` is *S. cerevisiae*
+  S288C, whose `get.sh` fetches two files from NCBI. `examples/README.md`
+  lists them, and `docs/organism-file.md` explains every key. The RefSeq
+  example was run on the paper's copies of the yeast files and the gene2go of
+  30 November: 7 s to load, 26,776 features, `verify` PASS, gene2go terms for
+  6,402 of 6,459 GeneIDs. `tests/test_examples.py` loads the other three
+  together and checks every organism file. Writing the reference showed that
+  cgload ignored unknown keys silently; `load` and `portal` now name them.
+- **Custom tracks.** Below the genome browser, a visitor can add tracks from
+  files on their own computer (D-123). igv.js reads them in the browser, so the
+  portal still accepts no upload and keeps nothing. This was checked in
+  Chromium on a running portal: a BED file and a bedGraph became tracks, an
+  index chosen alone was refused in a sentence, and there was no console error.
+- **Redundant or outdated code.** vulture over `src/` found nine things that
+  nothing called. They are removed, among them `is_cgload_export`, which
+  detection had replaced with the `cgload` profile, and `iter_data_lines`,
+  whose docstring claimed the independent count used it. Comments that said
+  what milestone 3 or 5 would do now say what the code does.
+  `docs/RENAMING.md` is gone. What vulture still lists is used by tests, the
+  benchmark or templates, or is a declared enum value.
+- **The no-GO-terms message.** It showed `[[files.functional]]` to visitors,
+  and on the public portal it suggested `cgload gene2go` for genomes that
+  gene2go had been read for and had no terms. It now says what is true for
+  the genome (D-123).
+- **Not done: a static demo on GitHub Pages**, reading the SQLite file in the
+  browser. Search, gene pages, summaries and BLAST run on the server, BLAST
+  cannot run in a browser, and GitHub keeps files under 100 MB, against
+  20.6 GiB for the 30 genomes.
+
+The paper describes 0.7.1 and is unchanged. 738 tests pass, and 26 of the
+benchmark's.

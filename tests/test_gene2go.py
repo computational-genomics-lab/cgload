@@ -16,6 +16,10 @@ What these assert, stated before they were written:
 * The portal then shows the terms: on the gene's page, linked to QuickGO; in
   the genome's summary, by aspect, with gene2go named as their source; and a
   search for a term finds the gene. A term's name that is a script is text.
+* A genome with no GO terms says so in words a visitor can read, with no
+  organism-file syntax (D-123): when nothing that could give terms was added,
+  it says what whoever runs the portal can add and links to how; when gene2go
+  was added and gave none, it says that instead.
 """
 
 from __future__ import annotations
@@ -202,3 +206,36 @@ def test_the_portal_shows_the_terms(db, tmp_path):
         assert HOSTILE not in fusarium and "&lt;script&gt;alert(2)&lt;/script&gt;" in fusarium
     finally:
         portal.close()
+
+
+def _go_card(db: Path, assembly_id: int) -> tuple[list[str], str]:
+    portal = PortalData(read_only_engine(f"sqlite:///{db}"))
+    try:
+        portal.count_features()
+        tried = portal.summary(portal.genome(assembly_id))["go"]["tried"]
+        page = create_app(portal, count_in_background=False).test_client().get(
+            f"/g/{assembly_id}/").get_data(as_text=True)
+    finally:
+        portal.close()
+    card = page.split("GO terms of protein-coding genes", 1)[1].split("</section>", 1)[0]
+    return tried, card
+
+
+def test_a_genome_without_go_terms_says_what_can_add_them(db):
+    tried, card = _go_card(db, 1)
+    assert tried == []
+    assert "gives its protein-coding genes no GO terms" in card
+    assert "eggNOG-mapper or InterProScan results" in card and "gene2go" in card
+    assert 'docs/organism-file.md#go-terms">how</a>' in card
+    assert "[[" not in card and "<code>" not in card
+
+
+def test_a_genome_that_gene2go_gave_nothing_says_so(db, tmp_path):
+    # Only the human line: the fly's GeneIDs get nothing from this file.
+    human = [line for line in LINES if line[0] == "9606"]
+    assert run(db, str(gene2go_file(tmp_path, human)), "--assembly-id", "1").exit_code == 0
+    tried, card = _go_card(db, 1)
+    assert tried == ["gene2go"]
+    assert ("Its annotation gives them none, and NCBI Gene&#39;s gene2go, added for this "
+            "genome, gave none either.") in card
+    assert "Whoever runs this portal" not in card

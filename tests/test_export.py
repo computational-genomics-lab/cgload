@@ -17,7 +17,6 @@ from cgload.export import (
     EXPORT_PRAGMA,
     escape_attribute,
     export_gff3,
-    is_cgload_export,
     round_trip_counts,
 )
 from cgload.parsers import profiles as dialects
@@ -131,12 +130,11 @@ def test_export_declares_itself():
     text, _summary = export_gff3(features, version="2.0.0")
     assert text.startswith("##gff-version 3\n")
     assert text.splitlines()[1].startswith(EXPORT_PRAGMA)
-    assert is_cgload_export(text)
 
 
 def test_a_source_file_is_not_mistaken_for_an_export():
     for path in ALL_FIXTURES:
-        assert not is_cgload_export(path.read_text(errors="replace"))
+        assert dialects.detect(tokenize(path)).profile.name != "cgload", path.name
 
 
 def test_reimported_export_detects_as_cgload():

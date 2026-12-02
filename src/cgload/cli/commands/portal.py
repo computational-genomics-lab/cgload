@@ -94,12 +94,14 @@ def _database(resolved: str, from_environment: bool, *, create: bool):
 
 
 def _load(engine, paths: tuple[Path, ...], data_dir: Path) -> None:
-    from cgload.config import load_config
+    from cgload.config import ignored_words, load_config
     from cgload.loader import load_organism
 
     for path in paths:
         try:
             config = load_config(path)
+            if ignored_words(config):
+                _say(f"  warning: {ignored_words(config)}")
             name = assembly_name(config.genus, config.species, config.strain,
                                  config.assembly_name)
             existing = loaded_assembly(engine, config)

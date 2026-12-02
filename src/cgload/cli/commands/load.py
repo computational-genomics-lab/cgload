@@ -9,7 +9,7 @@ from pathlib import Path
 import click
 
 from cgload.assembly import AssemblyExistsError
-from cgload.config import ConfigError, assembly_name, load_config
+from cgload.config import ConfigError, assembly_name, ignored_words, load_config
 from cgload.db.engine import (
     CredentialInArgumentError,
     DatabaseNotFoundError,
@@ -100,6 +100,8 @@ def load_command(
 
     try:
         config = load_config(config_path)
+        if ignored_words(config):
+            click.echo(f"warning: {ignored_words(config)}", err=True)
         engine = build_engine(resolved, from_environment=from_environment, must_exist=True)
         report = load_organism(
             engine,

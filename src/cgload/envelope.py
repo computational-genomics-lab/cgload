@@ -37,10 +37,6 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 
 
-class EnvelopeError(ValueError):
-    """A parent envelope contradicts its children and was not repaired."""
-
-
 @dataclass(frozen=True)
 class Violation:
     """One child lying outside the parent that claims it."""

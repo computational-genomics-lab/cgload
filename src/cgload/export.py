@@ -339,22 +339,6 @@ def export_gff3(
     return text, summary
 
 
-def is_cgload_export(text: str) -> bool:
-    """Does this text declare itself as cgload output?
-
-    Detection must consult this **before** column 2. An export of an AUGUSTUS
-    load still carries `AUGUSTUS` in column 2, and the augustus profile would
-    otherwise claim it -- then apply AUGUSTUS's rules to a file that no longer
-    follows them.
-    """
-    for line in text.splitlines():
-        if line.startswith(EXPORT_PRAGMA):
-            return True
-        if not line.startswith("#"):
-            return False
-    return False
-
-
 def round_trip_counts(text: str) -> Counter:
     """Count features per source type from exported text, naively.
 

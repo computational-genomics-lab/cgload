@@ -64,6 +64,9 @@ GO_KEYS: dict[str, str | None] = {
 #: Functional analyses that are GO terms: eggNOG-mapper's and InterProScan's
 #: ("GO", no aspect), and NCBI's gene2go, stored by aspect (D-121).
 GO_ANALYSES = ("GO", "GO_function", "GO_process", "GO_component")
+#: The tools whose results can give genes GO terms. When a genome has none, its
+#: page names those that were added for it and gave none (D-123).
+GO_TOOLS = ("eggnog", "interproscan", "gene2go")
 #: Keys whose value is a cross-reference list; only their GO parts count.
 _XREF_KEYS = ("Dbxref", "db_xref")
 #: Feature types a GO term is written on: the gene, its transcripts, its CDS.
@@ -278,10 +281,16 @@ def _go(connection: Connection, assembly_id: int, coding: set[int],
         for go_id in terms:
             genes_per_term[go_id] += 1
     ranked = sorted(genes_per_term.items(), key=lambda item: (-item[1], item[0]))
+    tried = connection.execute(
+        select(annotation_run.c.tool).distinct()
+        .where(annotation_run.c.assembly_id == assembly_id,
+               annotation_run.c.tool.in_(GO_TOOLS))).scalars().all()
     return {
         "protein_coding": len(coding), "genes_with_terms": len(terms_of),
         "terms": len(genes_per_term),
         "sources": sorted(set().union(*sources.values())) if sources else [],
+        # What was added for the genome that could have given terms, gave any or not.
+        "tried": sorted(tried, key=GO_TOOLS.index),
         "top": [{"id": go_id, "name": names.get(go_id), "aspect": aspects.get(go_id),
                  "genes": count, "sources": sorted(sources[go_id])}
                 for go_id, count in ranked[:API_TERMS]],

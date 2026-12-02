@@ -335,6 +335,25 @@ def test_annotation_files_are_read_as_a_list(tmp_path):
     cfg = load_config(tmp_path / "c.toml")
     assert len(cfg.annotation) == 2
     assert cfg.annotation[1].id_prefix == "FUN_"
+    assert cfg.ignored == ()
+
+
+def test_keys_cgload_does_not_know_are_named_and_said(tmp_path):
+    from cgload.config import ignored_words
+
+    fasta = write_fasta(tmp_path / "t.fa")
+    (tmp_path / "c.toml").write_text(
+        f'title = "x"\n[organism]\ngenus="G"\nspecies="s"\nstrian="K-12"\n'
+        f'[assembly]\nname="A"\nfasta="{fasta.name}"\n'
+        '[[files.annotation]]\npath="a.gff3"\n'
+        '[[files.functional]]\npath="e.tsv"\nminimum_match_rat=0.5\n')
+    cfg = load_config(tmp_path / "c.toml")
+    assert cfg.ignored == ("title", "[[files.functional]] minimum_match_rat",
+                           "[organism] strian")
+    assert cfg.strain == "reference" and cfg.functional[0].minimum_match_rate == 1.0
+    said = ignored_words(cfg)
+    assert said.startswith("c.toml: cgload does not know these keys and ignored them: title, ")
+    assert "docs/organism-file.md" in said
 
 
 # -- stats -----------------------------------------------------------------

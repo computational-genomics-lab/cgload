@@ -89,6 +89,10 @@ SECURITY_HEADERS = {
     "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
 }
 
+#: cgload's documentation, which a page links to where it says what whoever runs
+#: the portal can add (D-123).
+DOCS_URL = "https://github.com/computational-genomics-lab/cgload/blob/main/docs"
+
 #: Where a cross-reference prefix leads. Only accessions of the expected form
 #: become links, and each is quoted into the URL.
 XREF_LINKS: dict[str, tuple[str, str]] = {
@@ -251,7 +255,7 @@ def create_app(portal: PortalData, *, title: str = "cgload portal",
                 "genomes_all": portal.genomes, "blast_on": blast_on(), "bp": genome_summary.bp,
                 "percent": genome_summary.percent,
                 "source_words": genome_summary.source_words,
-                "top_terms": genome_summary.TOP_TERMS}
+                "top_terms": genome_summary.TOP_TERMS, "docs_url": DOCS_URL}
 
     @app.after_request
     def _headers(response: Response) -> Response:
@@ -305,6 +309,7 @@ def create_app(portal: PortalData, *, title: str = "cgload portal",
             "fai": url_for("data_file", assembly_id=genome.assembly_id,
                            name="assembly.fa.fai"),
             "locus": f"{seqid}:{max(start - pad, 1)}-{end + pad}",
+            "seqid": seqid,
             "locate": url_for("locate", assembly_id=genome.assembly_id) + "?q=$FEATURE$",
         }
         if files[ANNOTATION_FILENAME] and files[ANNOTATION_FILENAME + ".tbi"]:

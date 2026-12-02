@@ -371,5 +371,3 @@ Index("ix_protein_annotation_accession", protein_annotation.c.accession)
 Index("ix_protein_annotation_feature", protein_annotation.c.feature_id)
 
 
-#: Tables that hold no user data and are populated by ``init`` itself.
-SEED_TABLES = frozenset({"vocabulary", "vocabulary_meta"})

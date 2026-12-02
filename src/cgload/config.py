@@ -11,13 +11,13 @@ Shape, matching D-014's per-file array of tables::
     [assembly]
     name = "Phyme_CJ26"
     version = "1.0"                    # optional
-    accession = "GCF_000149735.1"      # optional; keys the NCBI cross-check
+    accession = "GCF_000149735.1"      # optional; stored and shown
     fasta = "genomes/CJ26.fa"
 
-    [[files.annotation]]        # read from milestone 3
+    [[files.annotation]]
     path = "genomes/CJ26.gff3"
 
-    [[files.functional]]       # eggNOG or InterProScan output (milestone 7)
+    [[files.functional]]       # eggNOG-mapper or InterProScan output
     path = "annot/CJ26.emapper.annotations"
     # minimum_match_rate = 1.0 # lower it to load a subset deliberately
 """
@@ -41,6 +41,35 @@ GENBANK_SUFFIXES = frozenset({".gb", ".gbk", ".gbff", ".genbank"})
 #: The strain stored when an organism file names none. Neither the portal nor
 #: the command line shows it as a strain (D-119).
 NO_STRAIN = "reference"
+
+#: The keys each table may hold. Any other key is reported as ignored, so that
+#: a misspelt optional key does not pass unnoticed (docs/organism-file.md).
+KNOWN_KEYS: dict[str, frozenset[str]] = {
+    "": frozenset({"organism", "assembly", "files"}),
+    "[organism]": frozenset({"genus", "species", "strain", "ncbi_taxon_id"}),
+    "[assembly]": frozenset({"name", "version", "accession", "fasta"}),
+    "[files]": frozenset({"annotation", "functional"}),
+    "[[files.annotation]]": frozenset({"path", "dialect", "id_prefix"}),
+    "[[files.functional]]": frozenset({"path", "tool", "minimum_match_rate"}),
+}
+
+
+def unknown_keys(raw: dict) -> tuple[str, ...]:
+    """Every key of a parsed organism file that cgload does not read, named
+    with its table: ``[[files.functional]] minimum_match_rat``."""
+    found = [("", key) for key in raw if key not in KNOWN_KEYS[""]]
+    tables = {"[organism]": raw.get("organism"), "[assembly]": raw.get("assembly"),
+              "[files]": raw.get("files")}
+    files = raw.get("files") if isinstance(raw.get("files"), dict) else {}
+    for name in ("annotation", "functional"):
+        entries = files.get(name)
+        for entry in entries if isinstance(entries, list) else []:
+            found += [(f"[[files.{name}]]", key) for key in entry
+                      if isinstance(entry, dict) and key not in KNOWN_KEYS[f"[[files.{name}]]"]]
+    for table, values in tables.items():
+        if isinstance(values, dict):
+            found += [(table, key) for key in values if key not in KNOWN_KEYS[table]]
+    return tuple(f"{table} {key}".strip() for table, key in found)
 
 
 def assembly_name(genus: str, species: str, strain: str | None, assembly: str) -> str:
@@ -90,6 +119,8 @@ class OrganismConfig:
     annotation: tuple[AnnotationFile, ...] = field(default_factory=tuple)
     functional: tuple[FunctionalFileEntry, ...] = field(default_factory=tuple)
     source: Path | None = None
+    #: Keys of the file that cgload does not read, for the command to say.
+    ignored: tuple[str, ...] = ()
 
 
 def _require(table: dict, key: str, where: str) -> object:
@@ -147,4 +178,16 @@ def load_config(path: Path) -> OrganismConfig:
         annotation=annotation,
         functional=functional,
         source=path.resolve(),
+        ignored=unknown_keys(raw),
     )
+
+
+def ignored_words(config: OrganismConfig) -> str | None:
+    """What a command prints about keys it ignored, or None."""
+    if not config.ignored:
+        return None
+    where = config.source.name if config.source else "the organism file"
+    one = len(config.ignored) == 1
+    return (f"{where}: cgload does not know {'this key' if one else 'these keys'} and "
+            f"ignored {'it' if one else 'them'}: {', '.join(config.ignored)}. "
+            "Check the spelling against docs/organism-file.md.")

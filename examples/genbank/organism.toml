@@ -1,0 +1,24 @@
+# A GenBank flat file instead of GFF3: 74 kb of Drosophila melanogaster
+# chromosome arm 2R around Dscam1, from NCBI's record NT_033778.4. Five genes,
+# among them Dscam1 with three of its isoforms. From this folder:
+#
+#     cgload init
+#     cgload load --config organism.toml
+#     cgload verify --assembly-id 1
+#
+# GenBank files have no parent pointers: cgload works out which transcript and
+# coding sequence belong to which gene from their coordinates and notes. The
+# FASTA is the record's own sequence (its ORIGIN section), because cgload reads
+# the assembly from a FASTA file even when the annotation carries sequence.
+
+[organism]
+genus = "Drosophila"
+species = "melanogaster"
+ncbi_taxon_id = 7227
+
+[assembly]
+name = "Release 6, Dscam1 region"
+fasta = "dscam1_region.fa"
+
+[[files.annotation]]
+path = "dscam1_region.gbff"

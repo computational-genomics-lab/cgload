@@ -15,6 +15,9 @@ What these assert, stated before they were written:
   rows as GFF3, every Parent resolving inside it.
 * The portal changes nothing: its engine cannot write, and the database file
   is the same after every page has been read.
+* A page with the genome browser offers to add tracks from the visitor's own
+  files (D-123), naming one of the genome's sequences, and the script that
+  adds them sends nothing anywhere: it has no request of its own.
 """
 
 from __future__ import annotations
@@ -340,6 +343,21 @@ def test_region_page_lists_the_genes_there(client):
     assert "CG12164" not in body.split("top-level feature")[1]
     page(client, "/g/1/region?r=NT_033778.4:9-1", status=400)
     page(client, "/g/1/region?r=nowhere:1-10", status=400)
+
+
+def test_a_browser_page_offers_tracks_from_the_visitors_own_files(client, portal):
+    row = portal.row_of_id(portal.genome(FUSARIUM_ID), "rna-XM_011327722.1")
+    for url, seqid in (("/g/1/region?r=NT_033778.4:5000-6000", "NT_033778.4"),
+                       (f"/g/2/f/{row}", "NC_026477.1")):
+        body = page(client, url)
+        # Hidden until the browser has started, which shows it.
+        assert '<div class="own" id="igv-own" hidden>' in body
+        assert '<input type="file" id="igv-files" multiple>' in body
+        assert "never sent to this portal" in body and f"such as {seqid}." in body
+    script = page(client, "/static/portal.js")
+    assert "browser.loadTrack(config)" in script and "url: file" in script
+    for request in ("fetch(", "XMLHttpRequest", "sendBeacon", "FormData", "$.ajax"):
+        assert request not in script
 
 
 def test_files_are_served_with_ranges_and_only_those_four(client):

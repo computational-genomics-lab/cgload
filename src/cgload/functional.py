@@ -71,7 +71,6 @@ class FunctionalReport:
     matched_count: int
     unmatched_count: int
     hit_count: int
-    matched_by_key: dict[str, int] = field(default_factory=dict)
     unmatched_examples: list[str] = field(default_factory=list)
     analyses: dict[str, int] = field(default_factory=dict)
 

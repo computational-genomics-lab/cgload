@@ -54,6 +54,9 @@ dl.attrs { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px;
 dl.attrs dt { color: var(--muted); }
 dl.attrs dd { margin: 0; word-break: break-word; }
 #igv { min-height: 380px; border: 1px solid var(--line); border-radius: 8px; margin-top: 8px; }
+.own { margin-top: 8px; }
+.own p { margin: 4px 0; }
+.own label { font-weight: 600; }
 svg.model { width: 100%; height: auto; display: block; }
 svg.model .axis { stroke: #8994a0; stroke-width: 1; }
 svg.model .tick { font-size: 11px; fill: var(--muted); }

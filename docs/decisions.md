@@ -3260,3 +3260,45 @@ Tested in `tests/test_verify.py` (2, 3 and 0, and the last line) and
 `tests/test_verify_db.py`: a changed file, a missing one, a partial load
 against published counts, and a reference check asked for on a changed file.
 Each exits 3 and says which tier did not run. A clean load still exits 0.
+
+## D-123 — A visitor's own tracks, and a genome page without GO terms
+
+**Asked by a co-author who tested 0.7.1.** He wanted to see his own data
+beside the annotation, such as repeats as BED or expression as bedGraph,
+without storing them in the database. He also read the genome page of a genome
+without GO terms as faulty. It showed `[[files.functional]]`, organism-file
+syntax that a visitor cannot use and that reads like a template left unfilled.
+On the public portal it also told visitors that `cgload gene2go` would add
+terms to genomes for which gene2go had been read and had none.
+
+**Decided: tracks from the visitor's own files.** Below the genome browser, a
+page offers a file input. igv.js reads the chosen files in the visitor's
+browser and adds each as a track: BED, GFF3, GTF, bedGraph, WIG, VCF, bigWig,
+bigBed, and BAM, CRAM or tabix-indexed files with their index chosen with
+them (an index is matched to its file by name). Nothing is sent to the portal,
+which still accepts no upload (D-111), and nothing is kept; the track lasts
+until the visitor leaves the page. The page names one of the genome's
+sequences, because a file whose sequence names differ shows nothing. Aliasing
+names (`chrI` for `NC_001133.9`) is left out: the names of a RefSeq assembly
+are its accessions, and a guess at aliases would show features on the wrong
+sequence without a message.
+
+The content security policy is unchanged: the script is the portal's own file,
+and igv.js reads a local file without a request.
+
+**Decided: the no-GO message says what is true for this genome.** When a
+genome's protein-coding genes carry no GO term, the summary now records which
+tools that can give terms (eggNOG-mapper, InterProScan, gene2go) were added
+for it. If any were, the page says that the annotation and they gave none. If
+none were, it says that the annotation gives none, and in smaller type what
+whoever runs the portal can add, with a link to how
+(`docs/organism-file.md`). No organism-file syntax is shown to visitors.
+
+Tested in `tests/test_portal.py`: the gene and region pages offer the file
+input, hidden until the browser starts, and name one of the genome's sequences.
+The script that adds tracks makes no request of its own. `tests/test_gene2go.py`
+covers a genome with nothing added and one that gene2go gave nothing. The
+tracks themselves were checked in Chromium against a running portal: a BED and
+a bedGraph file became two tracks, an index alone was refused in a sentence,
+and the console showed no error, including none from the content security
+policy.

@@ -12,7 +12,6 @@ give the dialect profiles somewhere to hide.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import unquote
@@ -287,19 +286,3 @@ def tokenize(path: Path, *, tolerate_inverted: bool = False) -> TokenizedFile:
     return result
 
 
-def iter_data_lines(path: Path) -> Iterator[tuple[int, list[str]]]:
-    """Minimal independent pass over the data lines.
-
-    Used by D-008's naive counting pass. Shares the comment rule with
-    ``tokenize`` and nothing else: no attribute parsing, no validation, no
-    profile. Kept in this module so the two comment rules cannot drift, which is
-    the single point of contact D-008 permits.
-    """
-    with _open(Path(path)) as handle:
-        for line_number, line in enumerate(handle, start=1):
-            stripped = line.rstrip("\n")
-            if stripped.startswith("##FASTA"):
-                break
-            if not stripped.strip() or stripped.startswith("#"):
-                continue
-            yield line_number, stripped.split("\t")

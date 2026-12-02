@@ -60,9 +60,12 @@ folder (inside the environment), not onto the system; `--no-blast` leaves
 BLAST out. On Windows, install BLAST+ yourself, or run cgload in WSL.
 
 **Your own genomes.** An organism file names the assembly's FASTA and its
-GFF3 annotation; copy `examples/minimal/organism.toml` and change the names
-and paths. Then `cgload portal mygenome.toml`, or several at once:
-`cgload portal genomes/*.toml`. The database is a single SQLite file
+GFF3 or GenBank annotation, and any eggNOG-mapper or InterProScan results.
+[`examples/`](examples/README.md) has four to copy: the made-up genome above,
+the same with functional annotation, a GenBank record of *Drosophila*, and a
+whole RefSeq genome of yeast fetched from NCBI. Every key is explained in
+[docs/organism-file.md](docs/organism-file.md). Then `cgload portal
+mygenome.toml`, or several at once: `cgload portal genomes/*.toml`. The database is a single SQLite file
 (`cgload.db`), with no server and no credentials; PostgreSQL works through
 the same code with `--db-url` and `pip install "cgload[postgres] @ git+https://github.com/computational-genomics-lab/cgload"`.
 

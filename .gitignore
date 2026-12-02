@@ -27,3 +27,7 @@ benchmark-run/
 
 # paper/build.py output
 paper/build/
+
+# examples/refseq/get.sh downloads these
+examples/refseq/GCF_*
+examples/refseq/gene2go.gz

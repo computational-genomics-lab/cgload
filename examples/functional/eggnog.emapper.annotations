@@ -1,0 +1,6 @@
+## emapper-2.1.12
+## Made up for cgload's functional example, to show the format: these are not eggNOG-mapper's results for any real protein.
+#query	seed_ortholog	evalue	score	eggNOG_OGs	max_annot_lvl	COG_category	Description	Preferred_name	GOs	EC	KEGG_ko	KEGG_Pathway	KEGG_Module	KEGG_Reaction	KEGG_rclass	BRITE	KEGG_TC	CAZy	BiGG_Reaction	PFAMs
+DEMO_000001-T1	999999.DEMO_000001	1.0e-50	180.0	COG0515@1|root	2759|Eukaryota	T	Protein kinase domain	-	GO:0004672,GO:0005524,GO:0006468	2.7.11.1	ko:K08884	-	-	-	-	-	-	-	-	Pkinase
+DEMO_000002-T1	999999.DEMO_000002	2.0e-30	120.0	COG0484@1|root	2759|Eukaryota	O	DnaJ domain	-	GO:0006457	-	ko:K03686	-	-	-	-	-	-	-	-	DnaJ
+## 2 queries scanned

@@ -90,11 +90,6 @@ class AssemblyReport:
     ok: bool
     problem: str = ""
 
-    @property
-    def unmatched(self) -> int:
-        return self.gene_ids - self.matched
-
-
 def gene_ids(connection: Connection, assembly_id: int) -> dict[str, list[int]]:
     """GeneID -> the genes (their first rows) that carry it. A GeneID on more
     than one gene, as on a genome's alternate loci, gives each of them its terms."""

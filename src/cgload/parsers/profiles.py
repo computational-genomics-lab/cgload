@@ -35,19 +35,20 @@ class StopCodonConvention(Enum):
     #: inert features and must not be mapped to CDS (D-022).
     INSIDE_CDS = "inside_cds"
     #: Outside the CDS, as a separate row to be absorbed into the terminal CDS
-    #: span. Ensembl-style GTF. Not yet exercised; arrives at milestone 5.
+    #: span. Ensembl-style GTF, which cgload does not read yet (roadmap row 5b).
     OUTSIDE_CDS = "outside_cds"
 
 
 class ParentInference(Enum):
     """How a child finds its parent."""
 
-    #: An explicit `Parent` attribute. All three GFF3 dialects.
+    #: An explicit `Parent` attribute. Every GFF3 dialect.
     EXPLICIT = "explicit"
     #: gene_id/transcript_id, with the gene and transcript rows synthesised
-    #: because GTF often omits them. Milestone 5.
+    #: because GTF often omits them. Not implemented: GTF is roadmap row 5b,
+    #: and ``normalise`` refuses a profile that asks for it.
     SYNTHESISED = "synthesised"
-    #: Exon-interval containment. GenBank, milestone 6 (D-007).
+    #: Exon-interval containment. GenBank (D-007).
     STRUCTURAL = "structural"
 
 
@@ -213,9 +214,9 @@ AUGUSTUS_PROTEINS = CommentExtraction(
 
 
 # --------------------------------------------------------------------------
-# The registry. Milestone 3 registers RefSeq only; the other two are declared
-# here so detection can *recognise* them and say so, while loading them stays
-# an error until their fixtures pass (D-013's fail-closed rule).
+# The registry. Every profile here loads, each proven on a real fixture; a file
+# that no profile recognises is refused, not guessed at (D-013's fail-closed
+# rule).
 # --------------------------------------------------------------------------
 
 #: Every column-3 type in the 30 RefSeq files of the benchmark's panel (survey

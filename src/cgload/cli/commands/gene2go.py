@@ -11,8 +11,6 @@ from cgload.cli.commands.serve import ENV_DB_URL, _resolve
 from cgload.db.engine import CredentialInArgumentError, DatabaseNotFoundError, build_engine
 from cgload.db.init import SchemaMissingError, VocabularyMismatchError, assert_vocabulary_current
 
-GENE2GO_URL = "https://ftp.ncbi.nlm.nih.gov/gene/DATA/gene2go.gz"
-
 
 @click.command("gene2go")
 @click.argument("path", type=click.Path(exists=True, dir_okay=False, path_type=Path))

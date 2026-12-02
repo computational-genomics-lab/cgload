@@ -133,3 +133,7 @@ sequence in it.
 - **Excluding sequences requires filtering the input.** There is no
   `--exclude-sequences` flag yet; to load part of an assembly, filter the GFF3
   and FASTA beforehand.
+- **A visitor's own track needs the genome's sequence names** (D-123). A BED
+  file that says `chrI` shows nothing on a RefSeq assembly whose sequence is
+  `NC_001133.9`; cgload does not guess aliases. A track is gone when the
+  visitor leaves the page.

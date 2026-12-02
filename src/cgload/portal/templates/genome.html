@@ -42,8 +42,11 @@
   <span class="swatch function"></span>molecular function <span class="swatch process"></span>biological process <span class="swatch component"></span>cellular component <span class="swatch"></span>not stated in the file</p>
   {{ charts.go }}
   <p class="muted small">A term leads to the genes that carry it where this portal can search for it, and otherwise to its definition at QuickGO.{% if 'gene2go' in go.sources %} NCBI Gene's gene2go gathers the Gene Ontology's annotations of genes (CC BY 4.0).{% endif %}</p>
+  {% elif go.tried %}
+  <p class="muted">This genome's protein-coding genes carry no GO terms. Its annotation gives them none, and {{ source_words(go.tried) }}, added for this genome, gave none either.</p>
   {% else %}
-  <p class="muted">This genome's annotation gives its protein-coding genes no GO terms. Loading eggNOG-mapper or InterProScan results with the genome (<code>[[files.functional]]</code> in its organism file) adds them, and so does <code>cgload gene2go</code> for genes that carry an NCBI GeneID.</p>
+  <p class="muted">This genome's annotation gives its protein-coding genes no GO terms.</p>
+  <p class="muted small">Whoever runs this portal can add them from eggNOG-mapper or InterProScan results, or from NCBI Gene's gene2go file for genes with an NCBI GeneID (<a href="{{ docs_url }}/organism-file.md#go-terms">how</a>).</p>
   {% endif %}
 </section>
 {% endif %}

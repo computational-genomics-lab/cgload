@@ -436,9 +436,10 @@ def _resolve_parents(
 ) -> None:
     """Attach each child to its parent, and record how (D-007's vocabulary).
 
-    Milestone 3 handles explicit `Parent` only. Structural and synthesised
-    inference arrive at milestones 6 and 5; a profile declaring either here is a
-    programming error rather than a silent fallback.
+    Only explicit `Parent` edges are resolved here. GenBank's arrive already
+    worked out from containment by its reader (D-032), and synthesised
+    inference, for GTF, is not implemented (roadmap row 5b): a profile asking
+    for it is refused rather than given a silent fallback.
     """
     if profile.parent_inference is ParentInference.SYNTHESISED:
         raise NormaliseError(

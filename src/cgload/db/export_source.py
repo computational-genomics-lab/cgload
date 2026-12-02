@@ -82,11 +82,6 @@ class StoredFeature:
     def end(self) -> int:
         return max(segment.end for segment in self.segments)
 
-    @property
-    def is_anonymous(self) -> bool:
-        return self.source_id is None
-
-
 @dataclass(frozen=True)
 class AssemblyContext:
     """What the export header needs besides the features themselves."""

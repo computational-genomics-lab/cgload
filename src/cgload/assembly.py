@@ -1,10 +1,11 @@
 """Registering an assembly: rows and files, together or not at all.
 
-Milestone 2 builds this as an API rather than a command. ``load`` stays a
-stub exiting 2 until milestone 4 wires annotation into it, because D-011 says
-a command either does its whole job or says plainly that it does not. A
-half-built ``load`` that stored sequence and silently ignored annotation is
-exactly the silent partial success P1 exists to prevent.
+``cgload load`` goes through ``cgload.loader.load_organism``, which registers
+the assembly and loads its annotation in one transaction, with this module's
+organism and strain helpers and the same staged directory
+(``cgload.storage``). ``register_assembly`` registers an assembly without
+annotation; the tests use it to pin those storage rules (copy or link,
+rollback, an existing assembly refused).
 """
 
 from __future__ import annotations

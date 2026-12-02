@@ -130,6 +130,15 @@ from there.
 - **Browse a region** (`chr:start-end`): the genome browser (igv.js) reading
   the assembly and the annotation export that `load` wrote, and a table of the
   genes there.
+- **Add their own tracks** (D-123): below the genome browser, a visitor can
+  choose files on their own computer, such as repeats as BED, coverage as
+  bedGraph or bigWig, variants as VCF, or reads as BAM with its index, and
+  see them beside the genes. igv.js reads the files in the visitor's browser;
+  they are never sent to the portal, which keeps nothing. Their sequence names
+  must be the genome's (the page names one), and a track lasts until the
+  visitor leaves the page, so to look elsewhere they move within the browser
+  itself. A large text file is read whole, so for a whole genome's coverage or
+  repeats bigWig or bigBed is quicker than bedGraph or BED.
 - **Download** a gene's family as GFF3, sequences as FASTA, a region up to
   5 Mb, or the whole assembly and annotation.
 - **See a genome at a glance** (D-120): its total length, N50 and L50, N90
@@ -336,5 +345,6 @@ its own connections.
 
 It does not edit, upload or keep accounts, and it fetches nothing from other
 sites: igv.js is served by the portal itself (D-114), and BLAST at NCBI is a
-link the visitor follows. A protein is cgload's translation of the CDS rows,
+link the visitor follows. A visitor's own tracks stay in their browser and
+are gone when they leave the page; the portal never receives them. A protein is cgload's translation of the CDS rows,
 not a curated sequence; BLAST searches those translations.

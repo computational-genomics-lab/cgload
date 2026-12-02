@@ -6,7 +6,6 @@ O(1) access to any region and what a genome browser reads directly.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -64,6 +63,3 @@ def index_and_read(path: Path) -> tuple[Path, list[Region]]:
     return index, regions
 
 
-def iter_regions(path: Path) -> Iterator[Region]:
-    _, regions = index_and_read(path)
-    yield from regions

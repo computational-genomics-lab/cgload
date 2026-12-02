@@ -472,9 +472,11 @@ rows alone.
 
 ## Where to go next
 
-- **Your own genome**: see the config example in the [README](../README.md).
+- **Your own genome**: copy the closest of the [examples](../examples/README.md),
+  a GenBank record or a whole RefSeq genome among them;
+  [organism-file.md](organism-file.md) explains every key.
 - **Functional annotation**: add a `[[files.functional]]` block pointing at
-  eggNOG-mapper or InterProScan output. cgload matches proteins to features by
+  eggNOG-mapper or InterProScan output, as `examples/functional` does. cgload matches proteins to features by
   exact identifier and refuses the load if any fail to match, since a
   functional file produced from a different annotation is the commonest way to
   end up with a database that looks annotated and is not.
