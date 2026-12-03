@@ -6,6 +6,10 @@ permissions:
   contents: read
 jobs:
   publish:
+    # A GitHub release carries its version's notes from CHANGELOG.md. It goes
+    # to PyPI only once the maintainers set the repository variable
+    # PUBLISH_TO_PYPI to "true" (RELEASING.md); until then the job is skipped.
+    if: vars.PUBLISH_TO_PYPI == 'true'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:

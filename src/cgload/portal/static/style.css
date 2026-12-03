@@ -45,6 +45,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .forms form { display: flex; gap: 6px; }
 pre.seq { background: var(--soft); padding: 10px; border-radius: 6px; white-space: pre-wrap;
   word-break: break-all; font-size: 0.82rem; max-height: 260px; overflow: auto; }
+.seq-view { margin: 6px 0; }
+.seq-view summary { cursor: pointer; }
+.seq-view pre.seq { margin: 6px 0 4px; }
+.seq-actions { margin: 0 0 8px; }
+.seq-actions button { font: inherit; padding: 2px 10px; }
 .muted { color: var(--muted); }
 .note { background: #fdf6e7; border-left: 3px solid var(--warn); padding: 6px 10px;
   margin: 8px 0; }

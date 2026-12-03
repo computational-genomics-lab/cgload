@@ -1,6 +1,7 @@
 /* cgload portal: starts the genome browser where a page has one, lets a
-   visitor add tracks from files on their own computer, and on the BLAST page
-   lets the blastn task be chosen only when the program is blastn.
+   visitor add tracks from files on their own computer, copies a shown
+   sequence, and on the BLAST page lets the blastn task be chosen only when the
+   program is blastn.
    Loaded as a file of the portal itself: the pages carry no inline script. */
 (function () {
   "use strict";
@@ -97,9 +98,56 @@
     program.addEventListener("change", follow);
     follow();
   }
+  /* The Copy button of a shown sequence (D-124). navigator.clipboard works only
+     over HTTPS; over plain HTTP the page selects the sequence and asks the
+     browser to copy the selection, and if it will not, leaves it selected. */
+  function selectAndCopy(target) {
+    var range = document.createRange();
+    var selection = window.getSelection();
+    var copied = false;
+    range.selectNodeContents(target);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    try {
+      copied = document.execCommand("copy");
+    } catch (error) {
+      copied = false;
+    }
+    if (copied) {
+      selection.removeAllRanges();
+    }
+    return copied;
+  }
+  function copyButtons() {
+    var buttons = document.querySelectorAll("button[data-copy]");
+    Array.prototype.forEach.call(buttons, function (button) {
+      var target = document.getElementById(button.getAttribute("data-copy"));
+      var said = button.parentNode.querySelector(".copied");
+      if (!target || !said) {
+        return;
+      }
+      function tell(copied) {
+        said.textContent = copied ? "Copied." :
+          "The browser would not copy it; the sequence is selected for you to copy.";
+      }
+      button.addEventListener("click", function () {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(target.textContent).then(function () {
+            tell(true);
+          }, function () {
+            tell(selectAndCopy(target));
+          });
+        } else {
+          tell(selectAndCopy(target));
+        }
+      });
+      button.hidden = false;
+    });
+  }
   function ready() {
     start();
     blastForm();
+    copyButtons();
   }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", ready);

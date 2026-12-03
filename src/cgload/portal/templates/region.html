@@ -8,7 +8,14 @@
 {% if too_long %}
 <p class="note">The region is longer than {{ '{:,}'.format(region_limit) }} bp, so its features are not listed; the browser above shows them as you zoom in.</p>
 {% else %}
+{% if shown %}
+<details class="seq-view">
+<summary>The sequence of this region <span class="muted">{{ '{:,}'.format(shown.length) }} bp</span></summary>
+{% set seq = shown %}{% set seq_id = 'seq-region' %}{% set seq_url = url_for('region_fasta', assembly_id=genome.assembly_id, r=region_text) %}{% include "_sequence.html" %}
+</details>
+{% else %}
 <p><a href="{{ url_for('region_fasta', assembly_id=genome.assembly_id, r=region_text) }}">Download this region as FASTA</a></p>
+{% endif %}
 <h2>{{ listed|length }}{% if more %}+{% endif %} top-level feature{{ 's' if listed|length != 1 }} in this region</h2>
 <table><thead><tr><th>Feature</th><th>Type</th><th>Location</th><th>Description</th></tr></thead><tbody>
 {% for item in listed %}

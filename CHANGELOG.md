@@ -2,6 +2,22 @@
 
 Decisions referred to as D-0xx are in [docs/decisions.md](docs/decisions.md).
 
+## 0.9.0 (3 December 2026)
+
+Sequences shown on the page, after the same co-author tested 0.8.0. Loading,
+checking and the database are those of 0.7.1.
+
+### Changed
+
+- A gene's sequences (genomic span, spliced transcript, CDS, protein) and a
+  region's open on the page as FASTA, with Copy and Download FASTA (D-124),
+  instead of downloading at once. The page shows the first 10,000 letters of
+  a longer sequence and says so in its FASTA header; the download has it all.
+  Copy also works over plain HTTP.
+- A GitHub release now carries the version's notes from this file, and goes
+  to PyPI only when the repository variable `PUBLISH_TO_PYPI` is `true`
+  (RELEASING.md). The README links this changelog.
+
 ## 0.8.0 (2 December 2026)
 
 After a co-author tested 0.7.1: tracks from a visitor's own files, more

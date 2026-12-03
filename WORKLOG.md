@@ -1074,3 +1074,28 @@ points. What was done, and what was not:
 
 The paper describes 0.7.1 and is unchanged. 738 tests pass, and 26 of the
 benchmark's.
+
+## 3 December 2026: 0.9.0, after the co-author's second test
+
+He found 0.8.0 ready for publication and asked for two more things:
+
+- **See a sequence before downloading it.** Done (D-124). Each sequence of a
+  gene and a region's sequence open on the page as FASTA, with Copy and
+  Download FASTA. Up to 10,000 letters are shown, and a longer sequence says
+  in its header that it is cut. Copy was checked in Chromium over plain HTTP
+  from a non-local address, as the public portal is served: "Copied.", and
+  the pasted text began with the FASTA header.
+- **A changelog.** `CHANGELOG.md` has covered every version since 0.1.0. He
+  had looked at GitHub's releases, which list tags without notes. The README
+  now links the changelog. From 0.9.0 a GitHub release can carry its notes
+  without uploading to PyPI, which waits for the variable `PUBLISH_TO_PYPI`.
+
+The first author also sent the manuscript with references managed in
+EndNote. Its text is that of the version submitted with 33435c3 (v2), with
+two differences. The citations are in parentheses, where BMC asks for square
+brackets. EndNote added a second reference list after the additional files
+and left the first in place. In that second list four references name other
+works, among them a 1956 report for InterMine's acceptance tests, and about
+twenty more lack authors, URLs or versions. Nothing in the paper changed.
+
+742 tests pass.

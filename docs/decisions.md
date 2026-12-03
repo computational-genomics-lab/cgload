@@ -3302,3 +3302,38 @@ tracks themselves were checked in Chromium against a running portal: a BED and
 a bedGraph file became two tracks, an index alone was refused in a sentence,
 and the console showed no error, including none from the content security
 policy.
+
+## D-124 — A sequence shown on the page, to copy or download
+
+**Asked by the same co-author, testing 0.8.0.** A gene page listed its
+sequences as links, and each link downloaded a FASTA file at once; so did the
+region page's. He wanted to see a sequence first, and copy it or download it,
+with a preview limit for long ones.
+
+**Decided.** Each sequence of a feature (genomic span, spliced transcript,
+CDS, protein), and a region's, opens on its page as FASTA. Below it are a Copy
+button and Download FASTA; the download is the one that was there before.
+The page shows at most the first 10,000 letters (`SEQUENCE_SHOWN`): whole
+proteins and most coding sequences fit, and a gene's genomic span often does
+not. A sequence that is cut says so in its FASTA header, `(first 10,000 of
+56,919 bp)`, and beside the buttons. What is copied is what is shown, header
+included, so a pasted part cannot pass for the whole. A region's page reads
+from the assembly only the bases it shows.
+
+The protein stays open, as it was always shown; the other sequences open on a
+click, so a page is no longer than it was until the visitor asks.
+
+Copy uses `navigator.clipboard` where the browser allows it. Browsers allow
+that only on HTTPS, and the public portal serves plain HTTP, so there the page
+selects the sequence and asks the browser to copy the selection. If the browser
+refuses, the sequence stays selected for the visitor to copy. The button is
+hidden until the script has started, so a page without scripts shows only the
+sequence and the download.
+
+Tested in `tests/test_portal.py`. A short sequence on the page is the download
+itself. A long one is cut at 10,000, says so in its header and in words, and
+is the start of the download. A region's page shows its sequence and reads no
+more than that. The script tries the clipboard only on a secure page. In
+Chromium, on a portal served over plain HTTP from an address other than
+localhost, Copy said "Copied." for a cut genomic span and for a protein. In
+both cases the pasted text began with the FASTA header.

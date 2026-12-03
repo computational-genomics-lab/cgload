@@ -1,9 +1,18 @@
 # Releasing cgload
 
-A release is a GitHub release. Publishing it runs
-`.github/workflows/release.yml`, which builds the package, checks it, and
-uploads it to PyPI. No password or API token is stored anywhere: PyPI trusts
-that one workflow in this repository ("trusted publishing").
+A release is a GitHub release, whose notes are the version's section of
+`CHANGELOG.md`. Publishing it runs `.github/workflows/release.yml`, which
+builds the package, checks it, and uploads it to PyPI. No password or API
+token is stored anywhere: PyPI trusts that one workflow in this repository
+("trusted publishing").
+
+The upload runs only when the repository variable `PUBLISH_TO_PYPI` is `true`
+(*Settings → Secrets and variables → Actions → Variables*). Until the steps
+below are done, leave it unset: a release then only shows its notes, and the
+workflow is skipped instead of failing. Releases are made this way from
+0.9.0; a release made now for an older tag would run that tag's own workflow,
+which has no such switch, so the notes of 0.1.0 to 0.8.0 stay in the
+changelog.
 
 ## Once: let PyPI trust the workflow
 

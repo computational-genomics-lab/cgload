@@ -89,6 +89,38 @@ SECURITY_HEADERS = {
     "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
 }
 
+#: How much of a sequence a page shows, to read and to copy; its FASTA download
+#: has all of it (D-124). Whole proteins and most coding sequences fit.
+SEQUENCE_SHOWN = 10_000
+
+#: The sequences of a feature, in the order its page lists them, with their names.
+SEQUENCE_KINDS = (("genomic", "Genomic span"), ("spliced", "Spliced (exons joined)"),
+                  ("cds", "Coding sequence"), ("protein", "Protein"))
+
+
+def shown_sequence(header: str, sequence: str, unit: str, total: int | None = None) -> dict:
+    """What a page shows of one sequence: FASTA of at most ``SEQUENCE_SHOWN``
+    letters, whose header says so when the sequence is longer (D-124).
+    ``total`` is the whole length when only the start of it was read."""
+    total = len(sequence) if total is None else total
+    cut = total > SEQUENCE_SHOWN
+    if cut:
+        header += f" (first {SEQUENCE_SHOWN:,} of {total:,} {unit})"
+    return {"fasta": fasta_text(header, sequence[:SEQUENCE_SHOWN]), "cut": cut,
+            "length": total, "unit": unit, "shown": SEQUENCE_SHOWN}
+
+
+def feature_header(genome: Genome, item, kind: str) -> str:
+    """The FASTA header of a feature's sequence, on its page and in its download."""
+    name = item.source_id or f"row{item.row_id}"
+    return (f"{name} {kind} {item.seqid}:{item.start}-{item.end}({item.strand}) "
+            f"{genome.organism}")
+
+
+def region_header(genome: Genome, region) -> str:
+    """The FASTA header of a region, on its page and in its download."""
+    return f"{region.seqid}:{region.start}-{region.end} {genome.organism}"
+
 #: cgload's documentation, which a page links to where it says what whoever runs
 #: the portal can add (D-123).
 DOCS_URL = "https://github.com/computational-genomics-lab/cgload/blob/main/docs"
@@ -429,9 +461,14 @@ def create_app(portal: PortalData, *, title: str = "cgload portal",
             if here or there:
                 blast_links.append({"kind": kind, "program": program, "here": here,
                                     "ncbi": there})
+        shown = [dict(shown_sequence(feature_header(genome, item, kind), sequences[kind],
+                                     "aa" if kind == "protein" else "bp"),
+                      kind=kind, label=label,
+                      url=url_for("feature_fasta", assembly_id=assembly_id, row=row, kind=kind))
+                 for kind, label in SEQUENCE_KINDS if kind in sequences]
         return render_template(
             "feature.html", genome=genome, family=family, item=item, model=model,
-            sequences=sequences, notes=exceptions(item), blast_links=blast_links,
+            sequences=sequences, shown=shown, notes=exceptions(item), blast_links=blast_links,
             code=(code, GENETIC_CODES[code][2]) if code else None,
             browser=browser_view(genome, family.top.seqid, family.top.start, family.top.end),
             members=family.depth_first(), feature_url=lambda m: feature_url(genome, m))
@@ -446,9 +483,21 @@ def create_app(portal: PortalData, *, title: str = "cgload portal",
             region, listed, more = portal.region(genome, text)
         except QueryError as exc:
             abort(400, description=str(exc))
+        too_long = region.end - region.start + 1 > REGION_LIMIT
+        shown = None
+        if not too_long:
+            # Only what the page shows is read; the download reads the rest.
+            last = min(region.end, region.start + SEQUENCE_SHOWN - 1)
+            try:
+                bases = portal.sequence(genome).fetch(region.seqid, region.start, last)
+            except (FileNotFoundError, ValueError, KeyError) as exc:
+                log.warning("no sequence for %s: %s", text, exc)
+            else:
+                shown = shown_sequence(region_header(genome, region), bases, "bp",
+                                       total=region.end - region.start + 1)
         return render_template(
             "region.html", genome=genome, region=region, listed=listed, more=more,
-            too_long=region.end - region.start + 1 > REGION_LIMIT, region_limit=REGION_LIMIT,
+            shown=shown, too_long=too_long, region_limit=REGION_LIMIT,
             browser=browser_view(genome, region.seqid, region.start, region.end),
             feature_url=lambda m: feature_url(genome, m))
 
@@ -468,9 +517,8 @@ def create_app(portal: PortalData, *, title: str = "cgload portal",
             abort(404, description=f"a {family.selected.feature_type} has no {kind} sequence")
         item = family.selected
         name = item.source_id or f"row{item.row_id}"
-        header = (f"{name} {kind} {item.seqid}:{item.start}-{item.end}({item.strand}) "
-                  f"{genome.organism}")
-        return _download(fasta_text(header, sequences[kind]), f"{_safe(name)}.{kind}.fa")
+        return _download(fasta_text(feature_header(genome, item, kind), sequences[kind]),
+                         f"{_safe(name)}.{kind}.fa")
 
     @app.get("/g/<int:assembly_id>/f/<int:row>/family.gff3")
     def family_gff3(assembly_id: int, row: int):
@@ -502,8 +550,7 @@ def create_app(portal: PortalData, *, title: str = "cgload portal",
             bases = portal.sequence(genome).fetch(region.seqid, region.start, region.end)
         except (FileNotFoundError, ValueError, KeyError) as exc:
             abort(404, description=f"the sequence cannot be read: {exc}")
-        header = f"{region.seqid}:{region.start}-{region.end} {genome.organism}"
-        return _download(fasta_text(header, bases),
+        return _download(fasta_text(region_header(genome, region), bases),
                          f"{_safe(region.seqid)}_{region.start}-{region.end}.fa")
 
     @app.get("/g/<int:assembly_id>/files/<name>")

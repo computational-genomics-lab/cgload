@@ -1,0 +1,4 @@
+{# One sequence, shown to read and copy, with its FASTA download (D-124).
+   Expects: seq (from web.shown_sequence), seq_id, seq_url. #}
+<pre class="seq" id="{{ seq_id }}">{{ seq.fasta }}</pre>
+<p class="seq-actions small"><button type="button" class="copy" data-copy="{{ seq_id }}" hidden>Copy</button> <a href="{{ seq_url }}">Download FASTA</a>{% if seq.cut %} <span class="muted">Only the first {{ '{:,}'.format(seq.shown) }} of {{ '{:,}'.format(seq.length) }} {{ seq.unit }} are shown, and copied; the download has them all.</span>{% endif %} <span class="copied muted" role="status"></span></p>

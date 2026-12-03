@@ -13,7 +13,8 @@ BLAST, a summary of each genome (N50, sequence and gene lengths, GO terms), a
 JSON API.
 
 See it with the 30 RefSeq genomes of the paper's benchmark at
-http://cgload.eumicrobedb.org.
+http://cgload.eumicrobedb.org. What changed in each version, from 0.1.0 on,
+is in [CHANGELOG.md](CHANGELOG.md); the paper describes version 0.7.1.
 
 ## Quick start
 

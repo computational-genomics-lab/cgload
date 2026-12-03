@@ -345,6 +345,69 @@ def test_region_page_lists_the_genes_there(client):
     page(client, "/g/1/region?r=nowhere:1-10", status=400)
 
 
+def _pre(body: str, seq_id: str) -> str:
+    """The text of a shown sequence, as the visitor reads and copies it."""
+    import html
+    return html.unescape(body.split(f'<pre class="seq" id="{seq_id}">', 1)[1].split("</pre>", 1)[0])
+
+
+def test_a_gene_page_shows_its_sequences_to_copy_and_download(client, portal):
+    genome = portal.genome(FUSARIUM_ID)
+    mrna = portal.row_of_id(genome, "rna-XM_011327722.1")
+    cds = next(member.row_id for member in portal.family(genome, mrna).members
+               if member.feature_type == "CDS")
+    for row, kinds in ((mrna, ("genomic", "spliced")), (cds, ("genomic", "cds", "protein"))):
+        body = page(client, f"/g/2/f/{row}")
+        for kind in kinds:
+            assert (f'<button type="button" class="copy" data-copy="seq-{kind}" hidden>Copy'
+                    '</button>') in body
+            assert f'<a href="/g/2/f/{row}/{kind}.fa">Download FASTA</a>' in body
+            # What the page shows is the download, when the sequence is short enough.
+            assert _pre(body, f"seq-{kind}") == page(client, f"/g/2/f/{row}/{kind}.fa")
+        assert '<details class="seq-view">\n  <summary>Genomic span' in body
+        assert "are shown, and copied" not in body
+    # The protein is open, as it was shown before; the others open on a click.
+    assert '<details class="seq-view" open>\n  <summary>Protein' in body
+
+
+def test_a_long_sequence_is_shown_in_part_and_says_so(client, portal):
+    genome = portal.genome(FLY)
+    row = portal.row_of_id(genome, "NM_001273835.1")
+    item = portal.family(genome, row).selected
+    length = item.end - item.start + 1
+    assert length > 10_000
+    body = page(client, f"/g/1/f/{row}")
+    shown = _pre(body, "seq-genomic").splitlines()
+    assert shown[0].endswith(f"(first 10,000 of {length:,} bp)")
+    assert sum(len(line) for line in shown[1:]) == 10_000
+    full = page(client, f"/g/1/f/{row}/genomic.fa").splitlines()
+    assert "".join(shown[1:]) == "".join(full[1:])[:10_000] and len("".join(full[1:])) == length
+    assert f"Only the first 10,000 of {length:,} bp are shown, and copied" in body
+    # Its protein, much shorter, is whole.
+    protein = page(client, f"/g/1/f/{portal.row_of_id(genome, 'NP_001260764.1')}")
+    assert "(first" not in _pre(protein, "seq-protein").splitlines()[0]
+
+
+def test_a_region_page_shows_its_sequence_and_reads_only_what_it_shows(client):
+    body = page(client, "/g/1/region?r=NT_033778.4:5000-6000")
+    shown = _pre(body, "seq-region")
+    assert shown == page(client, "/g/1/region.fa?r=NT_033778.4:5000-6000")
+    assert shown.startswith(">NT_033778.4:5000-6000 ") and "1,001 bp" in body
+    long_body = page(client, "/g/1/region?r=NT_033778.4:1-30000")
+    lines = _pre(long_body, "seq-region").splitlines()
+    assert lines[0].endswith("(first 10,000 of 30,000 bp)")
+    assert sum(len(line) for line in lines[1:]) == 10_000
+    assert '<a href="/g/1/region.fa?r=NT_033778.4:1-30000">Download FASTA</a>' in long_body
+
+
+def test_the_copy_button_works_without_https(client):
+    script = page(client, "/static/portal.js")
+    # navigator.clipboard needs a secure page; the public portal may be plain
+    # HTTP, where the page selects the sequence and asks the browser to copy.
+    assert "navigator.clipboard && window.isSecureContext" in script
+    assert 'document.execCommand("copy")' in script
+
+
 def test_a_browser_page_offers_tracks_from_the_visitors_own_files(client, portal):
     row = portal.row_of_id(portal.genome(FUSARIUM_ID), "rna-XM_011327722.1")
     for url, seqid in (("/g/1/region?r=NT_033778.4:5000-6000", "NT_033778.4"),

@@ -126,10 +126,15 @@ from there.
 - **Sequences**: a feature's genomic span; a transcript spliced; a CDS from its
   first whole codon, and its protein, translated with the NCBI genetic code
   the file names in `transl_table` (D-113). Where the file declares an
-  exception a plain translation does not apply, the page says so.
+  exception a plain translation does not apply, the page says so. Each opens
+  on the page as FASTA, with Copy and Download FASTA (D-124). The page shows
+  and copies at most the first 10,000 bases or residues, says so in the FASTA
+  header, and the download has the whole sequence. Copy works over plain
+  HTTP too.
 - **Browse a region** (`chr:start-end`): the genome browser (igv.js) reading
-  the assembly and the annotation export that `load` wrote, and a table of the
-  genes there.
+  the assembly and the annotation export that `load` wrote, a table of the
+  genes there, and the region's sequence, shown and downloaded as a gene's
+  are.
 - **Add their own tracks** (D-123): below the genome browser, a visitor can
   choose files on their own computer, such as repeats as BED, coverage as
   bedGraph or bigWig, variants as VCF, or reads as BAM with its index, and
