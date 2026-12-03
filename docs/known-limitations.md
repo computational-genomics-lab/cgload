@@ -133,7 +133,10 @@ sequence in it.
 - **Excluding sequences requires filtering the input.** There is no
   `--exclude-sequences` flag yet; to load part of an assembly, filter the GFF3
   and FASTA beforehand.
-- **A visitor's own track needs the genome's sequence names** (D-123). A BED
-  file that says `chrI` shows nothing on a RefSeq assembly whose sequence is
-  `NC_001133.9`; cgload does not guess aliases. A track is gone when the
-  visitor leaves the page.
+- **A visitor's own track needs a name the genome knows** (D-123, D-125). The
+  portal takes a sequence's own name (`NC_001133.9`) and the names its
+  annotation's region row gives it (`I`, `chrI`, `ChrI`, and for the
+  mitochondrion `MT`, `chrM` and the like). It does not yet take GenBank
+  accessions (`BK006935.2`) or other names from an alias file; that is
+  planned (roadmap row 20). A track whose names the genome does not know is
+  added but shows nothing. A track is gone when the visitor leaves the page.

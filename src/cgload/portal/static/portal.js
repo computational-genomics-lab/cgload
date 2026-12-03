@@ -65,6 +65,11 @@
       search: { url: data.locate, type: "json", coords: 1, timeout: 5000 },
       tracks: []
     };
+    if (data.aliases) {
+      /* Other names of the genome's sequences (D-125): a track whose file says
+         chrI is drawn on NC_001133.9, and the browser's box takes either. */
+      options.reference.aliasURL = data.aliases;
+    }
     if (data.gff && data.tbi) {
       options.tracks.push({
         name: "Annotation, as stored by cgload",

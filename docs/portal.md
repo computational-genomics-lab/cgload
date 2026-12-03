@@ -134,13 +134,21 @@ from there.
 - **Browse a region** (`chr:start-end`): the genome browser (igv.js) reading
   the assembly and the annotation export that `load` wrote, a table of the
   genes there, and the region's sequence, shown and downloaded as a gene's
-  are.
+  are. A sequence can be named by its own name or by one its annotation gives
+  it (D-125): on a RefSeq genome `chrI:1-40000` is `NC_001133.9:1-40000`. The
+  genome page lists these other names beside each sequence.
+- **Browse a type**: each type in a genome's "Features by type" table leads
+  to its features (D-125), a hundred a page, each linked to its own page and
+  to its region. The long terminal repeats and mobile genetic elements of
+  yeast, the centromeres, the tRNAs: every type the file has.
 - **Add their own tracks** (D-123): below the genome browser, a visitor can
   choose files on their own computer, such as repeats as BED, coverage as
   bedGraph or bigWig, variants as VCF, or reads as BAM with its index, and
   see them beside the genes. igv.js reads the files in the visitor's browser;
   they are never sent to the portal, which keeps nothing. Their sequence names
-  must be the genome's (the page names one), and a track lasts until the
+  must be the genome's own or one its annotation gives it (D-125), so a BED
+  file from UCSC that says `chrI` is drawn on yeast's `NC_001133.9`; the page
+  names one of each. A track lasts until the
   visitor leaves the page, so to look elsewhere they move within the browser
   itself. A large text file is read whole, so for a whole genome's coverage or
   repeats bigWig or bigBed is quicker than bedGraph or BED.
@@ -224,6 +232,8 @@ benchmark's 30 genomes.
 | `/api/v1/genomes/<id>/summary` | the genome's summary: sequence and gene counts, lengths and length classes, its GO terms; 503 until the server has made it |
 | `/api/v1/genomes/<id>/features/<row>` | a feature, its whole family and its functional annotation |
 | `/api/v1/genomes/<id>/region?r=chr:start-end` | the top-level features in a region |
+| `/api/v1/genomes/<id>/features?type=T&page=N` | the genome's features of type T, 100 a page, with the total and the number of pages |
+| `/g/<id>/aliases.tab` | the other names of the genome's sequences, one sequence a line, its own name first (igv.js's alias format) |
 | `/g/<id>/files/<name>` | `assembly.fa`, `assembly.fa.fai`, `annotation.gff3.gz`, `.tbi`, with byte ranges |
 | `POST /api/v1/blast` | a BLAST search: a JSON object with `query`, and optionally `program` (`blastp`), `genome` (`all`, an id or a list), `evalue` (`0.001`), `max_hits` (25) and `task` |
 | `/healthz` | `status: ok`, the version and the number of genomes, while the database answers |

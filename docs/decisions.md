@@ -3337,3 +3337,58 @@ more than that. The script tries the clipboard only on a secure page. In
 Chromium, on a portal served over plain HTTP from an address other than
 localhost, Copy said "Copied." for a cut genomic span and for a protein. In
 both cases the pasted text began with the FASTA header.
+
+## D-125 — Other names for a genome's sequences, and features by type
+
+**Asked by the same co-author, after 0.9.0.** He asked for two things. The
+first was aliases for sequence names, as genome browsers keep them, so that a
+track whose file says `chrI` or `1` shows on an assembly whose sequences are
+RefSeq accessions (`NC_001133.9`). The second was a way to browse features of
+one type, such as yeast's 384 long terminal repeats and 50 mobile genetic
+elements, which the genome page counted but did not list.
+
+**Decided: aliases from the annotation itself.** A RefSeq GFF3 has one region
+row for each sequence, and that row names it (`chromosome=I`, `Name=I`,
+`genome=chromosome`); a GenBank record's source feature does the same. For a
+region row that spans its whole sequence, the portal offers these names:
+
+- the chromosome's name itself, and that name with `chr` or `Chr` before it
+  (`chrI`, `ChrI`), or without them if it already has one;
+- for the one sequence that is the mitochondrion (`MT`, `M`, `chrM`, `chrMT`,
+  `Mito`) or the chloroplast (`Pt`, `C`, `chrC`, `chrPt`, `ChrC`), the names
+  UCSC, Ensembl, NCBI and TAIR give it.
+
+A name is never offered if it would mean two sequences, or if it is already
+another sequence's own name, letters' case aside. That would put a feature on
+the wrong sequence without a message, which this project exists to prevent.
+
+The portal serves the aliases at `/g/<id>/aliases.tab` in igv.js's alias
+format, and igv.js uses them for a visitor's own tracks and its search box.
+The portal's own region box, a region's FASTA and the region API take them
+too, and the genome page lists them beside each sequence. Nothing is stored:
+the aliases are read from the region rows once per genome while the portal
+runs, so a database loaded by an earlier version gains them with no reload.
+
+Not done yet: alias files that the portal's maintainer supplies, such as
+UCSC's `chromAlias`, igv.js's alias tables or NCBI's assembly report. They
+would add names the annotation lacks, such as GenBank accessions
+(`BK006935.2`, `CM000663.2`). They need a place in the organism file and a
+copy in the data directory, so they wait for a later release (roadmap row 20).
+
+**Decided: features by type.** Each type in a genome's "Features by type"
+table now links to a page listing its features in the order they were loaded,
+100 to a page. Each feature appears once, by its first row, and links to its
+own page and its region. The JSON API has the same list at
+`/api/v1/genomes/<id>/features?type=…`. The pages stop at 1,000 (100,000
+features), as search's do; a type with more, such as a large genome's exons,
+is reached by search or by region.
+
+Tested in `tests/test_portal.py`. The unit test of `sequence_aliases` covers
+chromosome names, organelles, a name two sequences give, a name that is
+another sequence's own and a name with a space. The portal tests check the
+alias file, the browser's attribute, the genome page, and the region box,
+FASTA and API taking `chr4`. They also check the type links, paging (147
+exons on two pages), the API list (61 tRNAs) and a CDS of several rows listed
+once. In Chromium, on the yeast RefSeq genome, a BED file and a bedGraph that
+name `chrI` were drawn on `NC_001133.9`. The region box took
+`chrI:1-40000`, and the LTR list showed 384 features on 4 pages.

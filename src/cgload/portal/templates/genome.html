@@ -55,15 +55,16 @@
   <section class="card">
     <h2>Features by type</h2>
     <table><thead><tr><th>Type</th><th class="num">Features</th></tr></thead><tbody>
-    {% for name, count in types %}<tr><td>{{ name }}</td><td class="num">{{ '{:,}'.format(count) }}</td></tr>{% endfor %}
+    {% for name, count in types %}<tr><td><a href="{{ url_for('features_page', assembly_id=genome.assembly_id, type=name) }}">{{ name }}</a></td><td class="num">{{ '{:,}'.format(count) }}</td></tr>{% endfor %}
     </tbody></table>
   </section>
   <section class="card">
     <h2>Sequences</h2>
     <p class="muted">{{ '{:,}'.format(genome.sequences) }} sequence{{ 's' if genome.sequences != 1 }}{% if sequences|length < genome.sequences %}; the {{ sequences|length }} longest:{% endif %}</p>
-    <table><thead><tr><th>Name</th><th class="num">Length (bp)</th></tr></thead><tbody>
-    {% for name, length in sequences %}<tr><td><a href="{{ url_for('region_page', assembly_id=genome.assembly_id, r=name ~ ':1-' ~ ([length, 100000]|min)) }}">{{ name }}</a></td><td class="num">{{ '{:,}'.format(length) }}</td></tr>{% endfor %}
+    <table><thead><tr><th>Name</th>{% if aliases %}<th>Also called</th>{% endif %}<th class="num">Length (bp)</th></tr></thead><tbody>
+    {% for name, length in sequences %}<tr><td><a href="{{ url_for('region_page', assembly_id=genome.assembly_id, r=name ~ ':1-' ~ ([length, 100000]|min)) }}">{{ name }}</a></td>{% if aliases %}<td class="muted">{{ aliases.get(name, [])|join(', ') }}</td>{% endif %}<td class="num">{{ '{:,}'.format(length) }}</td></tr>{% endfor %}
     </tbody></table>
+    {% if aliases %}<p class="muted small">Its annotation names these sequences in other ways too. The region box and your own tracks in the genome browser take either name.</p>{% endif %}
   </section>
 </div>
 

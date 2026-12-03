@@ -37,6 +37,7 @@ from cgload.db.schema import (
     annotation_run,
     assembly,
     feature,
+    feature_attribute,
     organism,
     protein_annotation,
     sequence_region,
@@ -213,6 +214,62 @@ class FamilyView:
         return ordered
 
 
+#: The other names of an organelle's genome, as UCSC, Ensembl, NCBI and TAIR
+#: write them, by the ``genome`` attribute of its region row (D-125).
+ORGANELLE_NAMES = {
+    "mitochondrion": ("MT", "M", "chrM", "chrMT", "Mito"),
+    "chloroplast": ("Pt", "C", "chrC", "chrPt", "ChrC"),
+}
+#: The attributes of a region row that name its sequence (D-125).
+NAME_KEYS = ("chromosome", "Name", "plasmid-name")
+#: What a sequence's name must look like to be offered as an alias.
+ALIAS_SHAPE = re.compile(r"[A-Za-z0-9._-]{1,40}")
+
+
+def sequence_aliases(named: dict[str, dict[str, list[str]]],
+                     seqids: set[str]) -> dict[str, list[str]]:
+    """Other names for a genome's sequences, from the attributes of the region
+    rows that each span one whole sequence (D-125).
+
+    ``{"NC_001133.9": {"chromosome": ["I"]}}`` gives ``chrI``, ``ChrI`` and
+    ``I`` to ``NC_001133.9``: a chromosome's name, and the same with ``chr``
+    and ``Chr`` before it (a name that has one gives itself without it). The
+    one sequence that is a mitochondrion or a chloroplast also gets the names
+    UCSC, Ensembl, NCBI and TAIR give that organelle. A name that one of the
+    genome's ``seqids`` already has, or that would name two of its sequences,
+    is left out, so an alias never moves a feature to another sequence.
+    """
+    offered: dict[str, set[str]] = {}
+    organelles: dict[str, list[str]] = defaultdict(list)
+    for seqid, attributes in named.items():
+        names: set[str] = set()
+        for key in NAME_KEYS:
+            for value in attributes.get(key, []):
+                if not ALIAS_SHAPE.fullmatch(value):
+                    continue
+                names.add(value)
+                if value.lower().startswith("chr") and len(value) > 3:
+                    names.add(value[3:])
+                else:
+                    names.update({"chr" + value, "Chr" + value})
+        for kind in attributes.get("genome", []):
+            if kind in ORGANELLE_NAMES:
+                organelles[kind].append(seqid)
+        offered[seqid] = names
+    for kind, holders in organelles.items():
+        if len(holders) == 1:
+            offered[holders[0]].update(ORGANELLE_NAMES[kind])
+    taken = {seqid.lower() for seqid in seqids}
+    claims: dict[str, set[str]] = defaultdict(set)
+    for seqid, names in offered.items():
+        for name in names:
+            claims[name.lower()].add(seqid)
+    kept = {seqid: sorted(name for name in names
+                          if name.lower() not in taken and len(claims[name.lower()]) == 1)
+            for seqid, names in offered.items()}
+    return {seqid: names for seqid, names in kept.items() if names}
+
+
 class PortalData:
     """The portal's read-only view of one database and its data directory."""
 
@@ -224,6 +281,7 @@ class PortalData:
         self._counts: dict[int, tuple[int, int]] = {}
         self._genomes: dict[int, Genome] = {}
         self._summaries: dict[int, dict] = {}
+        self._aliases: dict[int, dict[str, list[str]]] = {}
         # One summary at a time: each reads a whole genome's genes and CDS.
         self._summary_lock = threading.Lock()
         self.refresh()
@@ -476,13 +534,78 @@ class PortalData:
 
     # -- regions -------------------------------------------------------------
 
+    # -- other names of sequences, and features by type ---------------------
+
+    def aliases(self, genome: Genome) -> dict[str, list[str]]:
+        """Other names of the genome's sequences, from its own region rows
+        (D-125); worked out once per genome, as the database does not change
+        under a running portal."""
+        with self._lock:
+            known = self._aliases.get(genome.assembly_id)
+        if known is not None:
+            return known
+        with self.engine.connect() as connection:
+            seqids = set(connection.execute(
+                select(sequence_region.c.source_id)
+                .where(sequence_region.c.assembly_id == genome.assembly_id)).scalars())
+            rows = connection.execute(
+                select(sequence_region.c.source_id, feature_attribute.c.key,
+                       feature_attribute.c.value)
+                .select_from(feature.join(
+                    sequence_region,
+                    sequence_region.c.sequence_region_id == feature.c.sequence_region_id)
+                    .join(feature_attribute,
+                          feature_attribute.c.feature_id == feature.c.feature_id))
+                .where(feature.c.assembly_id == genome.assembly_id,
+                       feature.c.feature_type.in_(("region", "source")),
+                       feature.c.start == 1, feature.c.end == sequence_region.c.length,
+                       feature_attribute.c.key.in_((*NAME_KEYS, "genome")))).all()
+        named: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
+        for row in rows:
+            named[row.source_id][row.key].append(row.value)
+        made = sequence_aliases(named, seqids)
+        with self._lock:
+            self._aliases[genome.assembly_id] = made
+        return made
+
+    def unalias(self, genome: Genome, text: str) -> str:
+        """A region's text with an alias put back to its sequence's own name:
+        ``chrI:1-500`` as ``NC_001133.9:1-500`` (D-125). An alias holds no
+        colon, so the name is what comes before the first one."""
+        name, colon, rest = text.strip().partition(":")
+        for seqid, names in self.aliases(genome).items():
+            if name.lower() in (alias.lower() for alias in names):
+                return seqid + colon + rest
+        return text
+
+    def features_of_type(self, genome: Genome, type_name: str, *, page: int = 1,
+                         per_page: int = 100) -> tuple[list[StoredFeature], int]:
+        """One page of the genome's features of one type, in the order they were
+        loaded (by sequence, then position, for most files), and how many
+        there are (D-125). Each is listed once, by its first row."""
+        with self.engine.connect() as connection:
+            total = connection.execute(
+                select(feature_count_expression()).where(
+                    feature.c.assembly_id == genome.assembly_id,
+                    feature.c.feature_type == type_name)).scalar_one()
+            ids = list(connection.execute(
+                select(feature.c.feature_id).where(
+                    feature.c.assembly_id == genome.assembly_id,
+                    feature.c.feature_type == type_name, feature.c.segment_index == 0)
+                .order_by(feature.c.feature_id)
+                .offset((max(page, 1) - 1) * per_page).limit(per_page)).scalars())
+            features = _whole_features(connection, genome.assembly_id, ids)
+        return [features[row] for row in ids if row in features], total
+
     def region(self, genome: Genome, text: str):
         """The region asked for, and the top-level features with a row in it.
 
         A parent's rows enclose its children's (``load`` checks it), so the
         top-level features overlapping a region are every family that has a
-        row there; their members are a click away.
+        row there; their members are a click away. A sequence may be named by
+        an alias (D-125).
         """
+        text = self.unalias(genome, text)
         with self.engine.connect() as connection:
             region = resolve_region(connection, genome.assembly_id, text)
             if region.end - region.start + 1 > REGION_LIMIT:

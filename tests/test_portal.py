@@ -18,6 +18,12 @@ What these assert, stated before they were written:
 * A page with the genome browser offers to add tracks from the visitor's own
   files (D-123), naming one of the genome's sequences, and the script that
   adds them sends nothing anywhere: it has no request of its own.
+* A sequence is also known by the names its annotation's region row gives it
+  (D-125): the portal serves them to igv.js, shows them on the genome page,
+  and takes them in a region's text. A name that would mean two sequences, or
+  is another's own, is not offered.
+* Each type on a genome's page leads to its features, a hundred a page, each
+  linked to its own page and region; as JSON too (D-125).
 """
 
 from __future__ import annotations
@@ -410,17 +416,82 @@ def test_the_copy_button_works_without_https(client):
 
 def test_a_browser_page_offers_tracks_from_the_visitors_own_files(client, portal):
     row = portal.row_of_id(portal.genome(FUSARIUM_ID), "rna-XM_011327722.1")
-    for url, seqid in (("/g/1/region?r=NT_033778.4:5000-6000", "NT_033778.4"),
-                       (f"/g/2/f/{row}", "NC_026477.1")):
+    named = ("such as NC_026477.1, or another name its annotation gives that sequence, "
+             "such as chr4 or 4.")
+    for url, names in (("/g/1/region?r=NT_033778.4:5000-6000", "such as NT_033778.4."),
+                       (f"/g/2/f/{row}", named)):
         body = page(client, url)
         # Hidden until the browser has started, which shows it.
         assert '<div class="own" id="igv-own" hidden>' in body
         assert '<input type="file" id="igv-files" multiple>' in body
-        assert "never sent to this portal" in body and f"such as {seqid}." in body
+        assert "never sent to this portal" in body and names in body
     script = page(client, "/static/portal.js")
     assert "browser.loadTrack(config)" in script and "url: file" in script
     for request in ("fetch(", "XMLHttpRequest", "sendBeacon", "FormData", "$.ajax"):
         assert request not in script
+
+
+def test_aliases_come_from_the_region_rows_and_never_mislead():
+    from cgload.portal.data import sequence_aliases
+
+    named = {
+        "NC_001133.9": {"chromosome": ["I"], "Name": ["I"], "genome": ["chromosome"]},
+        "NC_001224.1": {"Name": ["MT"], "genome": ["mitochondrion"]},
+        "NW_1.1": {"chromosome": ["Un"]},          # two sequences say Un: neither gets it
+        "NW_2.1": {"chromosome": ["Un"]},
+        "NC_9.1": {"chromosome": ["chr5"]},        # a chr name gives itself and its bare name
+        "NC_8.1": {"chromosome": ["8"]},           # chr8, in any case, is another's own name
+        "NC_7.1": {"Name": ["has space"]},         # not the shape of a name
+    }
+    seqids = set(named) | {"chr8"}
+    made = sequence_aliases(named, seqids)
+    assert made["NC_001133.9"] == ["ChrI", "I", "chrI"]
+    assert made["NC_001224.1"] == ["ChrMT", "M", "MT", "Mito", "chrM", "chrMT"]
+    assert made["NC_9.1"] == ["5", "chr5"]
+    assert made["NC_8.1"] == ["8"]
+    assert "NW_1.1" not in made and "NW_2.1" not in made and "NC_7.1" not in made
+    # Two organelles of a kind: neither gets the organelle's names.
+    both = sequence_aliases({"A": {"genome": ["mitochondrion"]},
+                             "B": {"genome": ["mitochondrion"]}}, {"A", "B"})
+    assert both == {}
+
+
+def test_aliases_reach_igv_the_genome_page_and_the_region_box(client, portal):
+    assert page(client, "/g/2/aliases.tab") == "NC_026477.1\t4\tChr4\tchr4\n"
+    assert page(client, "/g/1/aliases.tab") == ""
+    row = portal.row_of_id(portal.genome(FUSARIUM_ID), "rna-XM_011327722.1")
+    assert 'data-aliases="/g/2/aliases.tab"' in page(client, f"/g/2/f/{row}")
+    assert "data-aliases" not in page(client, "/g/1/region?r=NT_033778.4:5000-6000")
+    genome = page(client, "/g/2/")
+    assert "<th>Also called</th>" in genome and '<td class="muted">4, Chr4, chr4</td>' in genome
+    assert "<th>Also called</th>" not in page(client, "/g/1/")
+    # The region box, the region's FASTA and the API take an alias.
+    assert "NC_026477.1:100-300" in page(client, "/g/2/region?r=chr4:100-300")
+    assert page(client, "/g/2/region.fa?r=CHR4:100-300") == page(
+        client, "/g/2/region.fa?r=NC_026477.1:100-300")
+    region = client.get("/api/v1/genomes/2/region?r=4:100-300").get_json()["region"]
+    assert region == {"seqid": "NC_026477.1", "start": 100, "end": 300}
+    script = page(client, "/static/portal.js")
+    assert "options.reference.aliasURL = data.aliases" in script
+
+
+def test_each_type_leads_to_its_features(client, portal):
+    genome = page(client, "/g/2/")
+    assert '<a href="/g/2/features?type=tRNA">tRNA</a>' in genome
+    first = page(client, "/g/2/features?type=exon")
+    second = page(client, "/g/2/features?type=exon&page=2")
+    assert "147 features of this type" in first and "page 1 of 2" in first
+    rows = first.count('<tr><td><a href="/g/2/f/') + second.count('<tr><td><a href="/g/2/f/')
+    assert rows == 147
+    assert '<a href="/g/2/region?r=NC_026477.1:' in first
+    listed = client.get("/api/v1/genomes/2/features?type=tRNA").get_json()
+    assert (listed["type"], listed["total"], listed["pages"]) == ("tRNA", 61, 1)
+    assert len(listed["features"]) == 61 and {f["type"] for f in listed["features"]} == {"tRNA"}
+    # Every gene once, though a gene has one row and a CDS may have several.
+    genes = client.get("/api/v1/genomes/2/features?type=CDS").get_json()
+    assert genes["total"] == 10 and len({f["row"] for f in genes["features"]}) == 10
+    for missing in ("/g/2/features?type=nonsense", "/g/2/features?type=exon&page=3"):
+        assert client.get(missing).status_code == 404
 
 
 def test_files_are_served_with_ranges_and_only_those_four(client):

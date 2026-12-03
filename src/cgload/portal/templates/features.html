@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ type_name }} · {{ genome.full_name }} · {{ portal_title }}{% endblock %}
+{% block body %}
+<h1>{{ type_name }}</h1>
+<p class="sub"><a href="{{ url_for('genome_page', assembly_id=genome.assembly_id) }}">{{ genome.name_html }} · {{ genome.name }}</a> · features of this type</p>
+<p class="muted">{{ '{:,}'.format(total) }} feature{{ 's' if total != 1 }} of this type, in the order the annotation lists them{% if total > per_page %}; {{ '{:,}'.format(per_page) }} a page{% endif %}. Each opens its own page, with the genome browser at it.</p>
+<table><thead><tr><th>Feature</th><th>Sequence</th><th>Location</th><th class="num">Length</th><th>Description</th></tr></thead><tbody>
+{% for item in rows %}
+<tr><td><a href="{{ url_for('feature_page', assembly_id=genome.assembly_id, row=item.row_id) }}">{{ feature_name(item) }}</a></td><td>{{ item.seqid }}</td><td><a href="{{ url_for('region_page', assembly_id=genome.assembly_id, r=item.seqid ~ ':' ~ item.start ~ '-' ~ item.end) }}">{{ '{:,}'.format(item.start) }}-{{ '{:,}'.format(item.end) }}</a> ({{ item.strand }})</td><td class="num">{{ '{:,}'.format(item.end - item.start + 1) }}</td><td>{{ feature_note(item) }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% if pages > 1 %}
+<div class="pager">
+  {% if page > 1 %}<a href="{{ url_for('features_page', assembly_id=genome.assembly_id, type=type_name, page=page-1) }}">← previous</a>{% endif %}
+  <span class="muted">page {{ page }} of {{ '{:,}'.format(pages) }}</span>
+  {% if page < pages %}<a href="{{ url_for('features_page', assembly_id=genome.assembly_id, type=type_name, page=page+1) }}">next →</a>{% endif %}
+</div>
+{% if total > pages * per_page %}<p class="muted">The pages list the first {{ '{:,}'.format(pages * per_page) }}; the rest are found by search or by region.</p>{% endif %}
+{% endif %}
+{% endblock %}

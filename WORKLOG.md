@@ -1099,3 +1099,25 @@ works, among them a 1956 report for InterMine's acceptance tests, and about
 twenty more lack authors, URLs or versions. Nothing in the paper changed.
 
 742 tests pass.
+
+## 3 December 2026, night: 0.10.0, after the co-author's third test
+
+He asked for two more things, and both are done (D-125):
+
+- **Chromosome aliases**, so that a track naming `chrI` shows on RefSeq's
+  `NC_001133.9`. The names come from the annotation's own region rows, which
+  name every RefSeq chromosome. igv.js receives them as an alias table, and
+  the region box, FASTA and API accept them. A name that would mean two
+  sequences is never offered. Alias files supplied by the portal's maintainer,
+  for GenBank accessions and other names the annotation lacks, are planned
+  (roadmap row 20).
+- **Browsing a type**, such as yeast's long terminal repeats. Each type on the
+  genome page now leads to its features, 100 a page.
+
+Checked in Chromium on the yeast RefSeq genome: a BED file and a bedGraph
+naming `chrI` were drawn on `NC_001133.9`, `chrI:1-40000` opened in the
+region box, and the LTR list showed 384 features on 4 pages. Sample-level
+integration, which he proposed for 1.1, is on the roadmap (row 21).
+
+The paper describes 0.7.1 and does not change; the first author's EndNote copy
+of it needs nothing from this release.

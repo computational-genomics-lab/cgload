@@ -2,6 +2,32 @@
 
 Decisions referred to as D-0xx are in [docs/decisions.md](docs/decisions.md).
 
+## 0.10.0 (3 December 2026)
+
+Other names for sequences, and features listed by type, after the same
+co-author tested 0.9.0. Loading, checking and the database are those of 0.7.1.
+
+### Added
+
+- Other names for a genome's sequences, from its annotation's region rows
+  (D-125). For a chromosome these are its name with and without `chr` or
+  `Chr` (`I`, `chrI`, `ChrI`); for the one mitochondrion or chloroplast, the
+  names UCSC, Ensembl, NCBI and TAIR give it. A name that would mean two
+  sequences is never offered. A visitor's own track that names `chrI` is now
+  drawn on `NC_001133.9`. The genome browser's box, the region box, a
+  region's FASTA and the region API take the aliases too, and the genome page
+  lists them.
+- Each type in a genome's "Features by type" table leads to a list of its
+  features, 100 a page, each linked to its own page and region, such as
+  yeast's long terminal repeats. As JSON at
+  `/api/v1/genomes/<id>/features?type=…`.
+
+### Planned
+
+- Alias files that a portal's maintainer supplies (UCSC `chromAlias`, igv.js
+  alias tables, NCBI's assembly report), for names the annotation lacks, such
+  as GenBank accessions (roadmap row 20).
+
 ## 0.9.0 (3 December 2026)
 
 Sequences shown on the page, after the same co-author tested 0.8.0. Loading,

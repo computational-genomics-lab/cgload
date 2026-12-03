@@ -1,9 +1,9 @@
 {% if browser %}
-<div id="igv" data-name="{{ browser.name }}" data-fasta="{{ browser.fasta }}" data-fai="{{ browser.fai }}" data-locus="{{ browser.locus }}" data-locate="{{ browser.locate }}"{% if browser.gff %} data-gff="{{ browser.gff }}" data-tbi="{{ browser.tbi }}"{% endif %}></div>
+<div id="igv" data-name="{{ browser.name }}" data-fasta="{{ browser.fasta }}" data-fai="{{ browser.fai }}" data-locus="{{ browser.locus }}" data-locate="{{ browser.locate }}"{% if browser.aliases %} data-aliases="{{ browser.aliases }}"{% endif %}{% if browser.gff %} data-gff="{{ browser.gff }}" data-tbi="{{ browser.tbi }}"{% endif %}></div>
 {% if not browser.gff %}<p class="muted">The annotation track is missing: cgload writes a tabix index only for sequences up to 2<sup>29</sup> bp.</p>{% endif %}
 <div class="own" id="igv-own" hidden>
 <p><label>Add a track from your computer: <input type="file" id="igv-files" multiple></label> <span id="igv-files-said" role="status"></span></p>
-<p class="muted small">BED, GFF3, GTF, bedGraph, WIG, VCF, bigWig or bigBed; with BAM, CRAM or a tabix-indexed file, choose its index too. The file is read in your browser and never sent to this portal. Its sequence names must be this genome's, such as {{ browser.seqid }}. The track stays until you leave this page: to look elsewhere, type a place or a gene's name in the browser's box.</p>
+<p class="muted small">BED, GFF3, GTF, bedGraph, WIG, VCF, bigWig or bigBed; with BAM, CRAM or a tabix-indexed file, choose its index too. The file is read in your browser and never sent to this portal. Its sequence names must be this genome's, such as {{ browser.seqid }}{% if browser.also %}, or another name its annotation gives that sequence, such as {{ browser.also|join(' or ') }}{% endif %}. The track stays until you leave this page: to look elsewhere, type a place or a gene's name in the browser's box.</p>
 </div>
 {% else %}
 <p class="muted">The genome browser needs the assembly file, which is not in the data directory the portal was given.</p>

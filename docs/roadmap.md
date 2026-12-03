@@ -26,6 +26,10 @@ the previous one is green in CI.
 | 15 | A genome's page summarizes it; organisms named whole (D-119, D-120) | Length, N50/L50, sequence and gene length classes and GO terms counted on a genome made for the purpose; hostile term names escaped | **done** in 0.6.0 |
 | 16 | NCBI Gene's GO terms: `gene2go` (D-121) | Each term once per gene, with name and aspect; NOT lines skipped; replacing; bad files add nothing; counted after the insert | **done** in 0.7.0 |
 | 17 | `verify` exits 3 when a check that applies did not run (D-122) | A changed or missing file, a reference check that cannot run, and a clean load, each with its exit status and last line | **done** in 0.7.1 |
+| 18 | A visitor's own tracks; more examples; sequences shown on the page (D-123, D-124) | Tracks read in the browser and nothing sent; four example organism files load or read cleanly; a cut sequence says so | **done** in 0.8.0 and 0.9.0 |
+| 19 | Other names of sequences, and features by type (D-125) | `chrI` reaches `NC_001133.9` in a track, the region box and the API, and no alias is ambiguous; every type lists its features | **done** in 0.10.0 |
+| 20 | Alias files the portal's maintainer supplies: UCSC `chromAlias`, igv.js alias tables, NCBI's assembly report | A file naming GenBank accessions (`BK006935.2`) adds them to the annotation's own aliases, and a name that would mean two sequences is still refused | planned |
+| 21 | Sample-level data: expression, variants and other measurements of samples against a loaded reference | to be designed | planned for 1.1 |
 
 If schedule pressure appears, cut milestone 5 to v2.1 — deliberately, in
 writing here, not by attrition. Milestones 0–4 plus 8–11 is still a complete

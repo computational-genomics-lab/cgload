@@ -62,6 +62,10 @@ log = logging.getLogger("cgload.portal")
 MAX_REGION_TEXT = 300
 MAX_PAGE = 1000
 PER_PAGE = 50
+#: Features of one type a page lists (D-125); with MAX_PAGE, the first 100,000.
+TYPE_PER_PAGE = 100
+#: The longest feature type a page is asked for: SO's names are far shorter.
+MAX_TYPE_LENGTH = 128
 #: Bases either side of a feature in its browser view.
 FLANK = 0.15
 
@@ -349,6 +353,14 @@ def create_app(portal: PortalData, *, title: str = "cgload portal",
                                   name=ANNOTATION_FILENAME)
             view["tbi"] = url_for("data_file", assembly_id=genome.assembly_id,
                                   name=ANNOTATION_FILENAME + ".tbi")
+        # Other names of the genome's sequences, for a visitor's own tracks and
+        # the browser's box (D-125), with two of this sequence's to show.
+        names = portal.aliases(genome)
+        if names:
+            view["aliases"] = url_for("aliases_file", assembly_id=genome.assembly_id)
+        here = names.get(seqid, [])
+        view["also"] = ([name for name in here if name.startswith("chr")][:1]
+                        + [name for name in here if not name.lower().startswith("chr")][:1])
         return view
 
     # -- pages -----------------------------------------------------------------
@@ -402,9 +414,41 @@ def create_app(portal: PortalData, *, title: str = "cgload portal",
                           ("go", genome_summary.go_chart(summary, go_link(genome))))}
         return render_template(
             "genome.html", genome=genome, types=portal.counts_by_type(assembly_id),
-            sequences=portal.longest_sequences(assembly_id),
+            sequences=portal.longest_sequences(assembly_id), aliases=portal.aliases(genome),
             analyses=portal.analyses(assembly_id), files=portal.source_files(assembly_id),
             receipt=genome.receipt(), summary=summary, charts=charts)
+
+    def type_page(genome: Genome) -> tuple[str, int, list, int, int]:
+        """The type asked for, the page, its features, how many, and the pages."""
+        type_name = text_arg("type", MAX_TYPE_LENGTH)
+        page = page_arg()
+        rows, total = portal.features_of_type(genome, type_name, page=page,
+                                              per_page=TYPE_PER_PAGE)
+        if not total:
+            abort(404, description=f"{genome.label} has no feature of type {type_name!r}")
+        pages = min(-(-total // TYPE_PER_PAGE), MAX_PAGE)
+        if page > pages:
+            abort(404, description=f"page {page} of {pages}")
+        return type_name, page, rows, total, pages
+
+    @app.get("/g/<int:assembly_id>/features")
+    def features_page(assembly_id: int):
+        """Every feature of one type, a page at a time (D-125)."""
+        genome = genome_or_404(assembly_id)
+        type_name, page, rows, total, pages = type_page(genome)
+        return render_template("features.html", genome=genome, type_name=type_name,
+                               rows=rows, total=total, page=page, pages=pages,
+                               per_page=TYPE_PER_PAGE)
+
+    @app.get("/g/<int:assembly_id>/aliases.tab")
+    def aliases_file(assembly_id: int):
+        """The genome's sequences' other names, in igv.js's alias format: one
+        sequence a line, its own name first (D-125)."""
+        genome = genome_or_404(assembly_id)
+        lines = ["\t".join([seqid, *names])
+                 for seqid, names in sorted(portal.aliases(genome).items())]
+        return Response("".join(line + "\n" for line in lines),
+                        mimetype="text/tab-separated-values")
 
     @app.get("/g/<int:assembly_id>/search")
     def search_page(assembly_id: int):
@@ -540,7 +584,7 @@ def create_app(portal: PortalData, *, title: str = "cgload portal",
         text = text_arg("r", MAX_REGION_TEXT)
         try:
             with portal.engine.connect() as connection:
-                region = resolve_region(connection, assembly_id, text)
+                region = resolve_region(connection, assembly_id, portal.unalias(genome, text))
         except QueryError as exc:
             abort(400, description=str(exc))
         if region.end - region.start + 1 > REGION_LIMIT:
@@ -614,6 +658,13 @@ def create_app(portal: PortalData, *, title: str = "cgload portal",
                        family=[feature_json(item) for item in family.members],
                        annotations={str(key): value for key, value in
                                     family.annotations.items()})
+
+    @app.get("/api/v1/genomes/<int:assembly_id>/features")
+    def api_features(assembly_id: int):
+        genome = genome_or_404(assembly_id)
+        type_name, page, rows, total, pages = type_page(genome)
+        return jsonify(type=type_name, total=total, page=page, pages=pages,
+                       features=[feature_json(item) for item in rows])
 
     @app.get("/api/v1/genomes/<int:assembly_id>/region")
     def api_region(assembly_id: int):
