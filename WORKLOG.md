@@ -1121,3 +1121,14 @@ integration, which he proposed for 1.1, is on the roadmap (row 21).
 
 The paper describes 0.7.1 and does not change; the first author's EndNote copy
 of it needs nothing from this release.
+
+## 4 December 2026: 0.10.1, aliases without regard to case
+
+The co-author found the type lists "very useful" and working. He pointed out
+that `chrI` and `ChrI` are the same name if case does not matter, and asked
+that it not matter. It now does not: each sequence lists `I` and `chrI`.
+igv.js compares a track's names with aliases exactly, so the table it gets
+carries each alias in lower and upper case and as `ChrI` (D-125, revised).
+Checked in Chromium on yeast: BED files naming `ChrI`, `CHRI` and `chri` were
+drawn on `NC_001133.9`, and one naming `chrXYZ` drew nothing. The paper does
+not change.

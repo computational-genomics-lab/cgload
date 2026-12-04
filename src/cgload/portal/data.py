@@ -215,10 +215,11 @@ class FamilyView:
 
 
 #: The other names of an organelle's genome, as UCSC, Ensembl, NCBI and TAIR
-#: write them, by the ``genome`` attribute of its region row (D-125).
+#: write them, by the ``genome`` attribute of its region row (D-125). Letters'
+#: case does not matter (``case_forms``), so TAIR's ``ChrC`` is ``chrC``.
 ORGANELLE_NAMES = {
     "mitochondrion": ("MT", "M", "chrM", "chrMT", "Mito"),
-    "chloroplast": ("Pt", "C", "chrC", "chrPt", "ChrC"),
+    "chloroplast": ("Pt", "C", "chrC", "chrPt"),
 }
 #: The attributes of a region row that name its sequence (D-125).
 NAME_KEYS = ("chromosome", "Name", "plasmid-name")
@@ -231,13 +232,16 @@ def sequence_aliases(named: dict[str, dict[str, list[str]]],
     """Other names for a genome's sequences, from the attributes of the region
     rows that each span one whole sequence (D-125).
 
-    ``{"NC_001133.9": {"chromosome": ["I"]}}`` gives ``chrI``, ``ChrI`` and
-    ``I`` to ``NC_001133.9``: a chromosome's name, and the same with ``chr``
-    and ``Chr`` before it (a name that has one gives itself without it). The
-    one sequence that is a mitochondrion or a chloroplast also gets the names
-    UCSC, Ensembl, NCBI and TAIR give that organelle. A name that one of the
-    genome's ``seqids`` already has, or that would name two of its sequences,
-    is left out, so an alias never moves a feature to another sequence.
+    ``{"NC_001133.9": {"chromosome": ["I"]}}`` gives ``I`` and ``chrI`` to
+    ``NC_001133.9``: a chromosome's name, and the same with ``chr`` before it
+    (a name that has one gives itself without it). Letters' case does not
+    matter, so ``ChrI`` and ``CHRI`` are ``chrI``; each name is listed once,
+    and igv.js, which compares names exactly, is given their case forms
+    (``case_forms``). The one sequence that is a mitochondrion or a chloroplast
+    also gets the names UCSC, Ensembl, NCBI and TAIR give that organelle. A name
+    that one of the genome's ``seqids`` already has, or that would name two of
+    its sequences, is left out, so an alias never moves a feature to another
+    sequence.
     """
     offered: dict[str, set[str]] = {}
     organelles: dict[str, list[str]] = defaultdict(list)
@@ -251,7 +255,7 @@ def sequence_aliases(named: dict[str, dict[str, list[str]]],
                 if value.lower().startswith("chr") and len(value) > 3:
                     names.add(value[3:])
                 else:
-                    names.update({"chr" + value, "Chr" + value})
+                    names.add("chr" + value)
         for kind in attributes.get("genome", []):
             if kind in ORGANELLE_NAMES:
                 organelles[kind].append(seqid)
@@ -264,10 +268,27 @@ def sequence_aliases(named: dict[str, dict[str, list[str]]],
     for seqid, names in offered.items():
         for name in names:
             claims[name.lower()].add(seqid)
-    kept = {seqid: sorted(name for name in names
-                          if name.lower() not in taken and len(claims[name.lower()]) == 1)
-            for seqid, names in offered.items()}
-    return {seqid: names for seqid, names in kept.items() if names}
+    kept: dict[str, list[str]] = {}
+    for seqid, names in offered.items():
+        once: dict[str, str] = {}
+        # Sorted, so that of two names that differ only in case, the one with
+        # capitals (``chrM``, not ``chrm``) is the one listed.
+        for name in sorted(names):
+            if name.lower() not in taken and len(claims[name.lower()]) == 1:
+                once.setdefault(name.lower(), name)
+        if once:
+            kept[seqid] = sorted(once.values())
+    return kept
+
+
+def case_forms(name: str) -> list[str]:
+    """One alias as igv.js is given it: igv.js compares a track's names with
+    the aliases exactly, so each comes as written, in lower and upper case, and
+    with ``Chr`` for ``chr`` as TAIR writes it (D-125)."""
+    forms = [name, name.lower(), name.upper()]
+    if name.lower().startswith("chr"):
+        forms.append("Chr" + name[3:])
+    return list(dict.fromkeys(forms))
 
 
 class PortalData:

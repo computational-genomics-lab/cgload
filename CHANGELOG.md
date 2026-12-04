@@ -2,6 +2,16 @@
 
 Decisions referred to as D-0xx are in [docs/decisions.md](docs/decisions.md).
 
+## 0.10.1 (4 December 2026)
+
+### Changed
+
+- Aliases ignore letters' case (D-125, revised): a sequence's aliases are now
+  its chromosome's name and the same with `chr`, listed once (`I`, `chrI`;
+  `ChrI` and `CHRI` are `chrI`). A visitor's own track matches them in lower
+  case, upper case or with `Chr`. The region box, FASTA and API match them in
+  any case, as before.
+
 ## 0.10.0 (3 December 2026)
 
 Other names for sequences, and features listed by type, after the same

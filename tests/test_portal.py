@@ -432,7 +432,7 @@ def test_a_browser_page_offers_tracks_from_the_visitors_own_files(client, portal
 
 
 def test_aliases_come_from_the_region_rows_and_never_mislead():
-    from cgload.portal.data import sequence_aliases
+    from cgload.portal.data import case_forms, sequence_aliases
 
     named = {
         "NC_001133.9": {"chromosome": ["I"], "Name": ["I"], "genome": ["chromosome"]},
@@ -445,10 +445,17 @@ def test_aliases_come_from_the_region_rows_and_never_mislead():
     }
     seqids = set(named) | {"chr8"}
     made = sequence_aliases(named, seqids)
-    assert made["NC_001133.9"] == ["ChrI", "I", "chrI"]
-    assert made["NC_001224.1"] == ["ChrMT", "M", "MT", "Mito", "chrM", "chrMT"]
+    # Each name once, whatever its case: ChrI is chrI.
+    assert made["NC_001133.9"] == ["I", "chrI"]
+    assert made["NC_001224.1"] == ["M", "MT", "Mito", "chrM", "chrMT"]
     assert made["NC_9.1"] == ["5", "chr5"]
     assert made["NC_8.1"] == ["8"]
+    # Two names that differ only in case are one, listed with its capitals.
+    assert sequence_aliases({"X": {"Name": ["chrm"], "genome": ["mitochondrion"]}},
+                            {"X"})["X"] == ["M", "MT", "Mito", "chrM", "chrMT"]
+    # igv.js matches exactly, so it gets each name in the forms of its case.
+    assert case_forms("chrI") == ["chrI", "chri", "CHRI", "ChrI"]
+    assert case_forms("4") == ["4"] and case_forms("Mito") == ["Mito", "mito", "MITO"]
     assert "NW_1.1" not in made and "NW_2.1" not in made and "NC_7.1" not in made
     # Two organelles of a kind: neither gets the organelle's names.
     both = sequence_aliases({"A": {"genome": ["mitochondrion"]},
@@ -457,16 +464,17 @@ def test_aliases_come_from_the_region_rows_and_never_mislead():
 
 
 def test_aliases_reach_igv_the_genome_page_and_the_region_box(client, portal):
-    assert page(client, "/g/2/aliases.tab") == "NC_026477.1\t4\tChr4\tchr4\n"
+    assert page(client, "/g/2/aliases.tab") == "NC_026477.1\t4\tchr4\tCHR4\tChr4\n"
     assert page(client, "/g/1/aliases.tab") == ""
     row = portal.row_of_id(portal.genome(FUSARIUM_ID), "rna-XM_011327722.1")
     assert 'data-aliases="/g/2/aliases.tab"' in page(client, f"/g/2/f/{row}")
     assert "data-aliases" not in page(client, "/g/1/region?r=NT_033778.4:5000-6000")
     genome = page(client, "/g/2/")
-    assert "<th>Also called</th>" in genome and '<td class="muted">4, Chr4, chr4</td>' in genome
+    assert "<th>Also called</th>" in genome and '<td class="muted">4, chr4</td>' in genome
     assert "<th>Also called</th>" not in page(client, "/g/1/")
     # The region box, the region's FASTA and the API take an alias.
-    assert "NC_026477.1:100-300" in page(client, "/g/2/region?r=chr4:100-300")
+    for name in ("chr4", "Chr4", "CHR4", "4"):        # the region box ignores case
+        assert "NC_026477.1:100-300" in page(client, f"/g/2/region?r={name}:100-300")
     assert page(client, "/g/2/region.fa?r=CHR4:100-300") == page(
         client, "/g/2/region.fa?r=NC_026477.1:100-300")
     region = client.get("/api/v1/genomes/2/region?r=4:100-300").get_json()["region"]

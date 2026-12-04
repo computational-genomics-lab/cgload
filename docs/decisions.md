@@ -3392,3 +3392,21 @@ exons on two pages), the API list (61 tRNAs) and a CDS of several rows listed
 once. In Chromium, on the yeast RefSeq genome, a BED file and a bedGraph that
 name `chrI` were drawn on `NC_001133.9`. The region box took
 `chrI:1-40000`, and the LTR list showed 384 features on 4 pages.
+
+**Revised in 0.10.1: letters' case does not matter.** After the co-author
+read the list `I`, `chrI`, `ChrI`, he pointed out that `chrI` and `ChrI` are
+the same name if case does not matter, and asked that it not matter. Each
+sequence's aliases are now the chromosome's name and the same with `chr`
+before it, listed once whatever their case: `I` and `chrI`. The chloroplast
+lost TAIR's `ChrC` for the same reason. Two names that differ only in case
+are one alias, listed with its capitals (`chrM`, not `chrm`).
+
+The portal's region box, FASTA and API already compared aliases without
+regard to case. igv.js does not: it adds the case forms of a sequence's own
+name, but compares a track's names with the aliases exactly. So the alias
+table the portal gives igv.js now carries each alias as written, in lower
+case, in upper case and, for a `chr` name, with TAIR's `Chr`. For
+`NC_001133.9` the table gives `I i chrI chri CHRI ChrI`. In Chromium on the
+yeast genome, BED files naming `ChrI`, `CHRI` and `chri` were each drawn on
+`NC_001133.9`, and one naming `chrXYZ` drew nothing. A name with mixed case
+in other ways, such as `cHrI`, is matched by the region box but not by igv.js.

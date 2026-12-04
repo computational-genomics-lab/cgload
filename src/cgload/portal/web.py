@@ -48,6 +48,7 @@ from cgload.portal.data import (
     FamilyView,
     Genome,
     PortalData,
+    case_forms,
     display_name,
     exceptions,
     genetic_code,
@@ -443,9 +444,12 @@ def create_app(portal: PortalData, *, title: str = "cgload portal",
     @app.get("/g/<int:assembly_id>/aliases.tab")
     def aliases_file(assembly_id: int):
         """The genome's sequences' other names, in igv.js's alias format: one
-        sequence a line, its own name first (D-125)."""
+        sequence a line, its own name first, then each alias in the forms of
+        its letters' case that igv.js needs to match it whatever the case
+        (D-125)."""
         genome = genome_or_404(assembly_id)
-        lines = ["\t".join([seqid, *names])
+        lines = ["\t".join(dict.fromkeys([seqid, *(form for name in names
+                                                   for form in case_forms(name))]))
                  for seqid, names in sorted(portal.aliases(genome).items())]
         return Response("".join(line + "\n" for line in lines),
                         mimetype="text/tab-separated-values")

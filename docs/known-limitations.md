@@ -135,8 +135,9 @@ sequence in it.
   and FASTA beforehand.
 - **A visitor's own track needs a name the genome knows** (D-123, D-125). The
   portal takes a sequence's own name (`NC_001133.9`) and the names its
-  annotation's region row gives it (`I`, `chrI`, `ChrI`, and for the
-  mitochondrion `MT`, `chrM` and the like). It does not yet take GenBank
+  annotation's region row gives it (`I` and `chrI`, and for the mitochondrion
+  `MT`, `chrM` and the like). A track may write them in lower or upper case,
+  or as `ChrI`, but igv.js does not match other mixtures of case (`cHrI`). It does not yet take GenBank
   accessions (`BK006935.2`) or other names from an alias file; that is
   planned (roadmap row 20). A track whose names the genome does not know is
   added but shows nothing. A track is gone when the visitor leaves the page.
