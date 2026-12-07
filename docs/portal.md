@@ -150,6 +150,10 @@ from there.
   the assembly when asked. A page stops at 100 found, 20,000 looked at or
   20 Mb read, says how many it looked at, and goes on where it stopped. A GO
   term in the genome's summary chart leads to the same list of its genes.
+  Beside the boxes, sliders with two handles set length, on a log scale from
+  the type's shortest feature to its longest, and GC content (D-127); a handle
+  at its end sets no bound. For genes, the 50 GO terms most genes carry are
+  offered to pick, one or more: the list has the genes that carry any of them.
 - **Add their own tracks** (D-123): below the genome browser, a visitor can
   choose files on their own computer, such as repeats as BED, coverage as
   bedGraph or bigWig, variants as VCF, or reads as BAM with its index, and
@@ -238,11 +242,11 @@ benchmark's 30 genomes.
 |---|---|
 | `/api/v1/genomes` | every assembly, its counts and its file URLs |
 | `/api/v1/genomes/<id>/search?q=...&page=n` | matches, 50 a page, each with its family's top feature |
-| `/api/v1/genomes/<id>/summary` | the genome's summary: sequence and gene counts, lengths and length classes, its GO terms; 503 until the server has made it |
+| `/api/v1/genomes/<id>/summary` | the genome's summary: sequence and gene counts, lengths and length classes, its GO terms, and each feature type's shortest and longest feature (`lengths`); 503 until the server has made it |
 | `/api/v1/genomes/<id>/features/<row>` | a feature, its whole family and its functional annotation |
 | `/api/v1/genomes/<id>/region?r=chr:start-end` | the top-level features in a region |
 | `/api/v1/genomes/<id>/features?type=T&page=N` | the genome's features of type T, 100 a page, each with its GC content, with the total and the number of pages |
-| `/api/v1/genomes/<id>/features?type=T&min_length=&max_length=&min_gc=&max_gc=&go=&after=` | the features of type T that pass the filter (D-126), up to 100; `looked` says how many it looked at, `after` where the next page goes on (none when it is the last), `go_terms` and `go_genes` the GO terms taken and how many genes carry them. With `go`, T is gene |
+| `/api/v1/genomes/<id>/features?type=T&min_length=&max_length=&min_gc=&max_gc=&go=&after=` | the features of type T that pass the filter (D-126), up to 100; `looked` says how many it looked at, `after` where the next page goes on (none when it is the last), `go_terms` and `go_genes` the GO terms taken and how many genes carry any of them, `go_unmatched` the texts that stand for none. `go` may be given more than once (D-127). With `go`, T is gene |
 | `/g/<id>/aliases.tab` | the other names of the genome's sequences, one sequence a line, its own name first (igv.js's alias format) |
 | `/g/<id>/files/<name>` | `assembly.fa`, `assembly.fa.fai`, `annotation.gff3.gz`, `.tbi`, with byte ranges |
 | `POST /api/v1/blast` | a BLAST search: a JSON object with `query`, and optionally `program` (`blastp`), `genome` (`all`, an id or a list), `evalue` (`0.001`), `max_hits` (25) and `task` |

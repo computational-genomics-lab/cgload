@@ -29,6 +29,7 @@ the previous one is green in CI.
 | 18 | A visitor's own tracks; more examples; sequences shown on the page (D-123, D-124) | Tracks read in the browser and nothing sent; four example organism files load or read cleanly; a cut sequence says so | **done** in 0.8.0 and 0.9.0 |
 | 19 | Other names of sequences, and features by type (D-125) | `chrI` reaches `NC_001133.9` in a track, the region box and the API, and no alias is ambiguous; every type lists its features | **done** in 0.10.0 |
 | 19b | Filtering a genome's features by length, GC content and GO term (D-126) | Lists match lengths, GC content and GO carriers worked out without cgload; a page that stops goes on where it stopped and lists each feature once | **done** in 0.11.0 |
+| 19c | A filter that asks for less typing: sliders for length and GC content, GO terms to pick (D-127) | Each type's range is the file's; picked terms list the union of their genes, the same as gene2go and the GFF3 file give by hand | **done** in 0.12.0 |
 | 20 | Alias files the portal's maintainer supplies: UCSC `chromAlias`, igv.js alias tables, NCBI's assembly report | A file naming GenBank accessions (`BK006935.2`) adds them to the annotation's own aliases, and a name that would mean two sequences is still refused | planned |
 | 21 | Sample-level data: expression, variants and other measurements of samples against a loaded reference | to be designed | planned for 1.1 |
 

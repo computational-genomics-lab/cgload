@@ -310,20 +310,21 @@ MAX_GO_TERMS = 500
 @dataclass(frozen=True)
 class FeatureFilter:
     """What the genome page's "Filter features" asks for (D-126). Any bound left
-    None does not narrow; ``go`` is a GO ID or words of a term's name."""
+    None does not narrow; each of ``go`` is a GO ID, a term's name or words of
+    names, and a gene passes that carries any term they stand for (D-127)."""
 
     type_name: str
     min_length: int | None = None
     max_length: int | None = None
     min_gc: float | None = None
     max_gc: float | None = None
-    go: str | None = None
+    go: tuple[str, ...] = ()
 
     @property
     def narrows(self) -> bool:
         """Whether it asks for more than every feature of the type."""
-        return any(bound is not None for bound in (
-            self.min_length, self.max_length, self.min_gc, self.max_gc, self.go))
+        return bool(self.go) or any(bound is not None for bound in (
+            self.min_length, self.max_length, self.min_gc, self.max_gc))
 
     @property
     def by_gc(self) -> bool:
@@ -363,6 +364,8 @@ class FilteredFeatures:
     terms: list[tuple[str, str | None]] = field(default_factory=list)
     #: How many genes carry one of those terms.
     carriers: int = 0
+    #: The filter's GO texts that stand for no term of the genome's genes.
+    unmatched: list[str] = field(default_factory=list)
 
 
 def gc_content(reader: AssemblySequence, item: StoredFeature) -> tuple[float | None, int]:
@@ -782,10 +785,13 @@ class PortalData:
         where the next one goes on.
         """
         terms: list[tuple[str, str | None]] = []
+        unmatched: list[str] = []
         go_rows: list[int] | None = None
         if wanted.go:
             terms_of, names = self.go_by_gene(genome)
-            asked = go_terms_asked(wanted.go, terms_of, names)
+            found_for = {text: go_terms_asked(text, terms_of, names) for text in wanted.go}
+            unmatched = [text for text, found in found_for.items() if not found]
+            asked = sorted({go_id for found in found_for.values() for go_id in found})
             terms = [(go_id, names.get(go_id)) for go_id in asked]
             chosen = set(asked)
             go_rows = sorted(gene for gene, held in terms_of.items() if held & chosen)
@@ -810,7 +816,7 @@ class PortalData:
             while not spent:
                 batch = batch_after(last)
                 if not batch:
-                    return FilteredFeatures(rows, looked, None, terms, carriers)
+                    return FilteredFeatures(rows, looked, None, terms, carriers, unmatched)
                 whole = _whole_features(connection, genome.assembly_id, batch)
                 for row in batch:
                     last = row
@@ -830,7 +836,8 @@ class PortalData:
                         spent = True
                         break
             more = bool(batch_after(last))
-        return FilteredFeatures(rows, looked, last if more else None, terms, carriers)
+        return FilteredFeatures(rows, looked, last if more else None, terms, carriers,
+                                unmatched)
 
     def region(self, genome: Genome, text: str):
         """The region asked for, and the top-level features with a row in it.

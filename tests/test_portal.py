@@ -32,6 +32,12 @@ What these assert, stated before they were written:
   files' own IDs, as many as the summary's chart counts. A page that stops
   early says so and goes on where it stopped, and the pages together list
   each feature once. What the filter cannot read is refused in a sentence.
+* The filter's form offers what a visitor would otherwise type (D-127): each
+  type's shortest and longest feature, the same as the GFF3 file's, for the
+  length's slider; and the GO terms most genes carry, as the summary counts
+  them, to pick. Several GO terms list the genes that carry any of them, as
+  many as the union of the files' own genes for each; a term that stands for
+  nothing is named on the page, and the others still list their genes.
 """
 
 from __future__ import annotations
@@ -575,15 +581,75 @@ def _listed(client, url: str) -> list[dict]:
     return response.get_json()["features"]
 
 
-def test_the_genome_page_offers_a_filter(client):
+def _type_lengths(path) -> dict[str, list[int]]:
+    """Each type's shortest and longest feature in a GFF3 file, read here: the
+    rows that share an ID are one feature, first base to last."""
+    spans: dict[tuple[str, str], list[int]] = {}
+    for number, (columns, attributes) in enumerate(_gff_rows(path)):
+        key = (columns[2], attributes.get("ID") or f"row {number}")
+        low, high = int(columns[3]), int(columns[4])
+        known = spans.setdefault(key, [low, high])
+        known[0], known[1] = min(known[0], low), max(known[1], high)
+    found: dict[str, list[int]] = {}
+    for (kind, _), (low, high) in spans.items():
+        length = high - low + 1
+        range_ = found.setdefault(kind, [length, length])
+        range_[0], range_[1] = min(range_[0], length), max(range_[1], length)
+    return found
+
+
+def test_the_genome_page_offers_a_filter(client, portal):
     fusarium = page(client, "/g/2/")
     form = fusarium.split("<h2>Filter features</h2>", 1)[1].split("</form>", 1)[0]
-    assert '<option value="gene" selected>gene (95)</option>' in form
+    lengths = _type_lengths(FUSARIUM)
+    low, high = lengths["gene"]
+    assert (f'<option value="gene" data-shortest="{low}" data-longest="{high}" selected>'
+            'gene (95)</option>') in form
     assert 'name="min_length"' in form and 'name="max_gc"' in form
-    assert 'name="go"' in form                       # its genes carry GO terms
+    # The GO terms most genes carry, to pick, as the summary counts them.
+    top = portal.summary(portal.genome(2))["go"]["top"]
+    picked = re.findall(r'<input type="checkbox" name="go" value="(GO:\d{7})">', form)
+    assert picked == [term["id"] for term in top] and len(picked) >= 5
+    assert f"from the {len(top)} terms most genes carry" in form
+    assert 'type="text" name="go"' in form
+    assert '<script src="/static/portal.js"></script>' in fusarium
     fly = page(client, "/g/1/")
     form = fly.split("<h2>Filter features</h2>", 1)[1].split("</form>", 1)[0]
     assert 'name="min_gc"' in form and 'name="go"' not in form
+
+
+def test_each_types_shortest_and_longest_are_the_files(client, portal):
+    expected = _type_lengths(FUSARIUM)
+    assert portal.summary(portal.genome(2))["lengths"] == expected
+    summary = client.get("/api/v1/genomes/2/summary").get_json()
+    assert summary["lengths"]["exon"] == expected["exon"]
+    # The fly's CDSs, each one ID in several rows: first base to last.
+    shown = [item["end"] - item["start"] + 1 for item in _listed(
+        client, "/api/v1/genomes/1/features?type=CDS")]
+    assert portal.summary(portal.genome(1))["lengths"]["CDS"] == [min(shown), max(shown)]
+
+
+def test_several_go_terms_list_the_genes_that_carry_any(client):
+    first, second = "GO:0016787", "GO:0022857"
+    union = _genes_given(first) | _genes_given(second)
+    assert _genes_given(first) - _genes_given(second) and _genes_given(second) - _genes_given(first)
+    both = client.get(f"/api/v1/genomes/2/features?go={first}&go={second}").get_json()
+    assert {item["id"] for item in both["features"]} == union
+    assert both["go_genes"] == len(union) and both["filter"]["go"] == [first, second]
+    assert [term["id"] for term in both["go_terms"]] == sorted([first, second])
+    # A text that stands for no term is named, and the others still count.
+    some = client.get(f"/api/v1/genomes/2/features?go={first}&go=no+such+thing&go=").get_json()
+    assert some["go_unmatched"] == ["no such thing"]
+    assert {item["id"] for item in some["features"]} == _genes_given(first)
+    body = page(client, f"/g/2/features?go={first}&go=no+such+thing")
+    assert "No GO term of this genome's genes is no such thing" in body
+    assert f'value="{first}" checked>' in body           # picked again on the page
+    assert 'value="no such thing">' in body                # and typed again
+    assert "one of them" not in body and "carry it" in body
+    two = page(client, f"/g/2/features?go={first}&go={second}")
+    assert f"{len(union)} genes carry one of them." in two
+
+
 
 
 def _exon_lengths() -> dict[str, int]:
@@ -604,8 +670,9 @@ def test_a_length_filter_lists_what_the_file_gives_those_lengths(client):
     between = [own for own, length in exons.items() if 200 <= length <= 900]
     body = page(client, "/g/2/features?type=exon&min_length=200&max_length=900")
     assert f"{len(between)} features of this type pass the filter" in body
-    assert 'name="min_length" min="0" step="1" placeholder="at least" value="200"' in body
-    assert '<option value="exon" selected>' in body
+    assert ('name="min_length" min="0" step="1" placeholder="at least" '
+            'aria-label="Least length (bp)" value="200"') in body
+    assert re.search(r'<option value="exon"[^>]* selected>', body)
 
 
 def test_gc_content_is_the_records_own_bases_at_the_features_own_rows(client):
@@ -692,11 +759,24 @@ def test_a_feature_too_long_to_read_has_no_gc_content(client, monkeypatch):
     assert sorted(shown.values(), key=str) == [60.4, 60.4, None, None, None]
 
 
+def test_several_go_terms_go_on_where_a_page_stopped(client, monkeypatch):
+    monkeypatch.setattr("cgload.portal.data.FILTER_LOOK_LIMIT", 4)
+    union = _genes_given("GO:0016787") | _genes_given("GO:0022857")
+    url, seen = "/g/2/features?go=GO:0016787&go=GO:0022857", []
+    while url:
+        body = page(client, url)
+        seen += re.findall(r'<tr><td><a href="/g/2/f/\d+">([^<]+)</a>', body)
+        found = re.search(r'<a href="([^"]+)">look further →</a>', body)
+        url = found.group(1).replace("&amp;", "&") if found else None
+        assert url is None or url.count("go=GO") == 2      # both terms, each time
+    assert sorted(seen) == sorted(name.removeprefix("gene-") for name in union)
+
+
 @pytest.mark.parametrize("args", [
     "min_gc=abc", "min_gc=101", "max_gc=-1", "min_gc=nan", "min_length=-1",
     "min_length=1.5", "min_length=9&max_length=3", "min_gc=60&max_gc=40",
     "min_gc=3&after=x", "min_gc=3&after=%C2%B2", "min_gc=3&after=" + "9" * 19,
-    "page=%C2%B2", "go=" + "x" * 101,
+    "page=%C2%B2", "go=" + "x" * 101, "&".join(["go=GO:0016787"] * 61),
 ])
 def test_a_filter_refuses_what_it_cannot_read(client, args):
     response = client.get(f"/g/2/features?type=gene&{args}")

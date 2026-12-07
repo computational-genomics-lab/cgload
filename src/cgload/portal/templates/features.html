@@ -7,8 +7,8 @@
 {% include "_filter.html" %}
 {% if switched %}<p class="note">GO terms are counted per gene, so a GO term lists genes, not {{ switched }}.</p>{% endif %}
 {% if wanted.go %}
-{% if terms %}<p class="muted">GO term{{ 's' if terms|length != 1 }} asked for: {% for go_id, name in terms[:12] %}<a href="https://www.ebi.ac.uk/QuickGO/term/{{ go_id }}">{{ go_id }}</a>{% if name %} {{ name }}{% endif %}{{ '; ' if not loop.last }}{% endfor %}{% if terms|length > 12 %}; and {{ '{:,}'.format(terms|length - 12) }} more{% endif %}.</p>
-{% else %}<p class="note">No GO term of this genome's genes is {{ wanted.go }}, or has all those words in its name.</p>{% endif %}
+{% if terms %}<p class="muted">GO term{{ 's' if terms|length != 1 }} asked for: {% for go_id, name in terms[:12] %}<a href="https://www.ebi.ac.uk/QuickGO/term/{{ go_id }}">{{ go_id }}</a>{% if name %} {{ name }}{% endif %}{{ '; ' if not loop.last }}{% endfor %}{% if terms|length > 12 %}; and {{ '{:,}'.format(terms|length - 12) }} more{% endif %}.</p>{% endif %}
+{% if unmatched %}<p class="note">No GO term of this genome's genes is {{ unmatched|join(' or ') }}, or has all {{ 'its' if unmatched|length == 1 else 'their' }} words in its name.</p>{% endif %}
 {% endif %}
 
 {% if wanted.narrows %}{% set n = rows|length %}
@@ -42,3 +42,4 @@
 {% endif %}
 <p class="muted small">GC is the share of G and C among a feature's A, C, G and T, over its own rows. A page reads at most {{ '{:,}'.format(shown_limit // 1000000) }} Mb of sequence to show it; a dash marks a feature past that, or one with no A, C, G or T.</p>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='portal.js') }}"></script>{% endblock %}

@@ -42,12 +42,52 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .tag.fail { background: #fbe7e6; color: var(--bad); }
 .tag.warn { background: #fdf0de; color: var(--warn); }
 .forms { display: flex; gap: 14px; flex-wrap: wrap; margin: 10px 0 4px; }
-form.filter { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 6px 0; }
-form.filter input[type=number] { width: 7.5em; padding: 5px 7px; border: 1px solid var(--line);
+form.filter { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; margin: 6px 0; }
+form.filter fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  border: 0; margin: 0; padding: 0; min-width: 0; }
+form.filter legend { float: left; padding: 0; margin-right: 4px; }
+form.filter fieldset.go { flex-basis: 100%; }
+form.filter [hidden] { display: none; }
+form.filter input[type=number] { width: 8.5em; padding: 5px 7px; border: 1px solid var(--line);
   border-radius: 6px; font-size: 0.95rem; }
 form.filter select { padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px;
   font-size: 0.95rem; max-width: 22em; }
-form.filter input[type=text] { min-width: 18em; }
+form.filter input[type=text] { min-width: 20em; }
+@media (max-width: 520px) {
+  form.filter input[type=number] { width: 7.5em; }
+  form.filter input[type=text] { min-width: 0; width: 100%; }
+}
+/* The filter's sliders (D-127): two range inputs over one track. */
+.dual { position: relative; display: inline-block; width: 11em; height: 22px; margin-left: 4px; }
+.dual::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; height: 4px;
+  border-radius: 2px; background: var(--line); }
+.dual .fill { position: absolute; top: 9px; height: 4px; border-radius: 2px;
+  background: var(--accent); }
+.dual input[type=range] { position: absolute; left: 0; top: 0; width: 100%; height: 22px;
+  margin: 0; padding: 0; background: none; pointer-events: none; -webkit-appearance: none;
+  appearance: none; }
+.dual input[type=range]::-webkit-slider-runnable-track { height: 22px; background: none;
+  border: 0; }
+.dual input[type=range]::-moz-range-track { background: none; border: 0; }
+.dual input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto;
+  width: 16px; height: 16px; margin-top: 3px; border-radius: 50%; background: #fff;
+  border: 2px solid var(--accent); cursor: pointer; }
+.dual input[type=range]::-moz-range-thumb { pointer-events: auto; width: 12px; height: 12px;
+  border-radius: 50%; background: #fff; border: 2px solid var(--accent); cursor: pointer; }
+/* The GO terms to tick, dropped down over the page. */
+details.go-pick { position: relative; }
+details.go-pick summary { cursor: pointer; padding: 5px 10px; border: 1px solid var(--line);
+  border-radius: 6px; list-style: none; }
+details.go-pick summary::-webkit-details-marker { display: none; }
+details.go-pick summary::after { content: " \25BE"; color: var(--muted); }
+details.go-pick .go-list { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0;
+  width: min(34em, calc(100vw - 40px)); max-height: 22em; overflow: auto; padding: 4px;
+  background: #fff; border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(29, 39, 51, 0.16); }
+details.go-pick .go-list label { display: flex; gap: 8px; align-items: baseline;
+  padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+details.go-pick .go-list label:hover { background: var(--soft); }
+details.go-pick .go-list .muted { margin-left: auto; white-space: nowrap; font-size: 0.85rem; }
 .forms form { display: flex; gap: 6px; }
 pre.seq { background: var(--soft); padding: 10px; border-radius: 6px; white-space: pre-wrap;
   word-break: break-all; font-size: 0.82rem; max-height: 260px; overflow: auto; }

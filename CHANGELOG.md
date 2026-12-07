@@ -2,6 +2,29 @@
 
 Decisions referred to as D-0xx are in [docs/decisions.md](docs/decisions.md).
 
+## 0.12.0 (7 December 2026)
+
+A filter that asks for less typing, after the same co-author's suggestions.
+Loading, checking and the database are those of 0.7.1; the paper describes
+0.11.0, whose filter this one keeps.
+
+### Added
+
+- Sliders with two handles beside the filter's boxes for length and GC
+  content (D-127). Length's runs from the shortest to the longest feature of
+  the type chosen, on a log scale; GC content's from 0 to 100%. A handle at its
+  end sets no bound; the boxes still take exact values.
+- The GO terms most genes carry, to pick from a list that drops down, one or
+  more; a gene passes that carries any of them, or the term typed.
+- Each type's shortest and longest feature in a genome's summary (`lengths`).
+
+### Changed
+
+- The API's `go` may be given more than once, and its `filter.go` is a list;
+  `go_unmatched` names the texts that stand for no GO term.
+- The GO terms of the form are shown only when the type chosen is gene.
+- Boxes left empty are left out of the filter's address.
+
 ## 0.11.0 (7 December 2026)
 
 Filtering a genome's features, after the same co-author tested 0.10.1.

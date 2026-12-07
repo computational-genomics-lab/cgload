@@ -3493,3 +3493,57 @@ with GC content of 40% or more, 1, as counted from the FASTA by hand; genes of
 489 genes; and the chart's first term, GO:0005737, 2,478 genes over 25 pages,
 each once, as the chart says. No page took more than a second, and the page
 raised no error in the console.
+
+## D-127 — A filter that asks for less typing
+
+**Asked by the same co-author, after 0.11.0, as optional.** Visitors would
+rather not type: a slider with two handles for GC content, with defaults such
+as 10% to 90%; a list of the genome's GO terms, from those the summary counts,
+from which to pick one or more, with room to type others, shown only for a
+type whose features carry GO terms; and a slider for length, from the
+shortest to the longest feature of the type chosen.
+
+**Decided: sliders beside the boxes, and the GO terms to pick.**
+
+- **Sliders.** Beside each pair of boxes, `portal.js` puts a slider with two
+  handles. The boxes stay the form's values: a handle writes its box and a box
+  moves its handle, so the form works as before without the script, and a
+  keyboard or a screen reader uses the boxes, which are labelled, while the
+  sliders are left out of both. GC content's slider runs from 0 to 100% in
+  steps of 0.5%. Length's runs from the shortest to the longest feature of the
+  type chosen, on a log scale, since lengths span orders of magnitude, in 200
+  steps rounded to two significant digits; it follows the type when the type
+  changes, and a type with one length has none. Each type's shortest and
+  longest feature are worked out with the genome's summary, measured as the
+  lists measure them (the rows that share an ID are one feature, first base to
+  last), and the API gives them as the summary's `lengths`. A box's
+  placeholder says its end of the range: "from 51 bp", "to 14,733 bp".
+- **No default bounds.** A handle at its end leaves its box empty, which sets
+  no bound, and empty boxes are left out of the address. Defaults such as 10%
+  to 90% were not taken: they would leave out, without a word, every feature
+  outside them, and every list would read the assembly for GC content.
+- **GO terms to pick.** The terms the summary ranks, the 50 most genes carry
+  with their names and counts, are offered in a list that drops down; a visitor
+  ticks one or more, and may type another, as before (an identifier, a name or
+  words of names). A gene passes that carries any of them, the union, as for
+  facets elsewhere: ticking cytoplasm and nucleus lists the genes in either.
+  The API takes `go` once for each. A text that stands for no term is named on
+  the page (`go_unmatched` in the API), and the others still count. GO terms
+  are counted per gene, so the list is shown only when the type chosen is gene,
+  and its boxes are then disabled, so that nothing hidden is sent. Until the
+  summary is made, there is no list and no length slider: the boxes do.
+
+Not done: the genes that carry all of several terms, the intersection; a
+slider for any other attribute.
+
+Tested in `tests/test_portal.py`: each type's shortest and longest feature of
+*Fusarium* are those of the GFF3 file, read in the test; the form offers the
+summary's 50 terms; two terms list the union of the genes the files give each,
+also page by page; a text that stands for nothing is named while the other
+term still lists its genes; more than 60 GO texts are refused. In Chromium on
+yeast with gene2go: picking cytoplasm and nucleus listed 3,422 genes, the
+protein-coding genes that gene2go gives either term, counted from gene2go and
+the GFF3 file by hand, the same genes; a click elsewhere folds the list away;
+typing 1,000 in the box moves the length handle to step 105 of 200, where the
+log scale puts it; a type other than gene hides the GO terms and disables
+them; the address carries no empty box; the console shows no error.

@@ -1188,3 +1188,23 @@ counts 119 of the 132 commits up to v0.11.0 with a trailer, 116 of them naming
 Claude Opus 5.5. The authors' contributions add Validation for the co-author,
 for the authors to accept or not. The changes went to the authors as tracked
 changes on their Word file of 3 December.
+
+## 7 December 2026 (evening): 0.12.0, a filter that asks for less typing
+
+The co-author suggested, as optional, sliders for GC content and length and a
+list of GO terms to pick. All three are in 0.12.0 (D-127), as a script beside
+the boxes, which stay the form's values; defaults of 10% to 90% for GC
+content were not taken, since they would leave features out without a word.
+GO terms are offered for genes only, the 50 the summary ranks, and several
+list the genes that carry any of them. Each type's shortest and longest
+feature are now in the genome's summary, for the length's slider.
+
+Checked in the tests against the GFF3 file and the functional files, and in
+Chromium on yeast: cytoplasm and nucleus picked, 3,422 genes, the same genes
+that gene2go and the GFF3 file give by hand.
+
+The paper still describes 0.11.0: this release changes how the filter is set,
+not what it does, and Figure 8b shows 0.11.0's form.
+
+Tests: 795 in `tests/` (782 in CI's selection). With BLAST+ on the path: 780
+passed, 1 skipped (pysam), 1 expected failure (D-059). Lint clean.

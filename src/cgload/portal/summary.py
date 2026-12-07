@@ -33,7 +33,7 @@ import time
 from collections import defaultdict
 from html import escape
 
-from sqlalchemy import Connection, func, or_, select
+from sqlalchemy import Connection, func, or_, select, union_all
 
 from cgload.db.schema import (
     annotation_run,
@@ -137,6 +137,7 @@ def summarize(connection: Connection, assembly_id: int) -> dict:
     lengths, coding, gene_of = _genes(connection, assembly_id)
     summary["genes"] = _gene_summary(lengths, coding)
     summary["go"] = _go(connection, assembly_id, coding, gene_of)
+    summary["lengths"] = _type_lengths(connection, assembly_id)
     summary["seconds"] = round(time.monotonic() - started, 3)
     return summary
 
@@ -167,6 +168,23 @@ def _sequences(connection: Connection, assembly_id: int) -> dict:
                               "share": round(held[index] / total, 4) if total else 0.0}
                              for index, (lowest, label) in enumerate(SEQUENCE_CLASSES)]),
     }
+
+
+def _type_lengths(connection: Connection, assembly_id: int) -> dict[str, list[int]]:
+    """Each feature type's shortest and longest feature, first base to last, as
+    a list of features measures them (D-127): the rows that share an ID are one
+    feature, and a row with no ID is a feature of its own."""
+    named = (select(feature.c.feature_type.label("kind"),
+                    (func.max(feature.c.end) - func.min(feature.c.start) + 1).label("span"))
+             .where(feature.c.assembly_id == assembly_id, feature.c.source_id.is_not(None))
+             .group_by(feature.c.feature_type, feature.c.source_id))
+    anonymous = (select(feature.c.feature_type.label("kind"),
+                        (feature.c.end - feature.c.start + 1).label("span"))
+                 .where(feature.c.assembly_id == assembly_id, feature.c.source_id.is_(None)))
+    spans = union_all(named, anonymous).subquery()
+    return {kind: [low, high] for kind, low, high in connection.execute(
+        select(spans.c.kind, func.min(spans.c.span), func.max(spans.c.span))
+        .group_by(spans.c.kind))}
 
 
 def _genes(connection: Connection, assembly_id: int
