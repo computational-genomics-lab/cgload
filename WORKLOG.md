@@ -1168,3 +1168,23 @@ Tests: 791 in `tests/` (778 in CI's selection), up from 751 at 0.7.1, and 33
 for the benchmark. With BLAST+ on the path: 776 passed, 1 skipped (pysam), 1
 expected failure (D-059). Of the benchmark's 33, 27 pass and 6 need gffbase,
 which is not installed here. Lint clean.
+
+**The paper now describes 0.11.0.** The senior author asked that the
+co-author's suggestions go into the manuscript. Implementation says what a
+visitor can now do: add tracks of their own, name a sequence as its
+annotation does, list features by type and filter them, and copy sequences
+from the page. Results says what 0.8.0 to 0.11.0 changed, and that what they
+load, check and store is that of 0.7.1. Limitations says the additions were
+tested but not measured on the 30 genomes, and that measurements of samples
+are planned. Availability gives v0.11.0 and its SWHID
+(swh:1:rel:aba22de07b5e5d202022708e77592822d99d733b), and keeps v0.7.1's and
+the Zenodo record of 0.7.0. The abstract gains two words, "feature filters".
+Figure 8 gains panel b, the genes that the chart's first bar leads to (2,478
+for GO:0005737, as the chart says), and is now 170 × 212 mm. Figure 3 came out
+the same but for panel c, 2 pixels lower, and was not replaced. Figure 4 was
+not made again: this computer now has BLAST+, so its panel a would lose the
+lines that install it, and nothing else on it changed. The LLM statement
+counts 119 of the 132 commits up to v0.11.0 with a trailer, 116 of them naming
+Claude Opus 5.5. The authors' contributions add Validation for the co-author,
+for the authors to accept or not. The changes went to the authors as tracked
+changes on their Word file of 3 December.

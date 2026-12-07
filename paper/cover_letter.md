@@ -16,9 +16,10 @@ its annotation into SQLite or PostgreSQL in one transaction, compares what it
 stored with an independent count of the input file, and rolls back a load that
 falls short. One command, `cgload portal`, then takes the genomes to a
 read-only portal, installing BLAST+ if the computer has none: search by gene
-name, product or functional term, gene pages with a genome browser, sequences
-and proteins, BLAST against the genomes and their proteins, and the record of
-how each genome was loaded.
+name, product or functional term, features filtered by type, length, GC
+content or GO term, gene pages with a genome browser that also shows a
+visitor's own tracks, sequences and proteins, BLAST against the genomes and
+their proteins, and the record of how each genome was loaded.
 
 We compared cgload with gffutils, txdbmaker and python-chado on 30 RefSeq
 genomes (18.0 million features), under a protocol fixed and tagged before the

@@ -8,9 +8,12 @@ abstract: >-
   input files, and serves the database as a read-only web portal with BLAST.
 type: software
 license: MIT
-version: "0.7.1"
-date-released: 2026-12-01
+version: "0.11.0"
+date-released: 2026-12-07
 identifiers:
+  - type: swh
+    value: "swh:1:rel:aba22de07b5e5d202022708e77592822d99d733b"
+    description: "Release 0.11.0, the version the paper describes, at Software Heritage"
   - type: doi
     value: 10.5281/zenodo.24683469
     description: "The source of release 0.7.0, at Zenodo"
