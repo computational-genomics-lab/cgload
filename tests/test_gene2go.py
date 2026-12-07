@@ -16,6 +16,9 @@ What these assert, stated before they were written:
 * The portal then shows the terms: on the gene's page, linked to QuickGO; in
   the genome's summary, by aspect, with gene2go named as their source; and a
   search for a term finds the gene. A term's name that is a script is text.
+* The genome page's filter (D-126) finds a term by words of the name gene2go
+  gave it, and lists the genes that carry it from any source; a name that is
+  a script is text there too.
 * A genome with no GO terms says so in words a visitor can read, with no
   organism-file syntax (D-123): when nothing that could give terms was added,
   it says what whoever runs the portal can add and links to how; when gene2go
@@ -204,6 +207,48 @@ def test_the_portal_shows_the_terms(db, tmp_path):
         assert "GO_process" in feature and "gene2go" in feature
         fusarium = client.get("/g/2/").get_data(as_text=True)
         assert HOSTILE not in fusarium and "&lt;script&gt;alert(2)&lt;/script&gt;" in fusarium
+    finally:
+        portal.close()
+
+
+def test_the_filter_finds_a_term_by_words_of_its_name(db, tmp_path):
+    assert run(db, str(gene2go_file(tmp_path))).exit_code == 0
+    portal = PortalData(read_only_engine(f"sqlite:///{db}"))
+    try:
+        portal.count_features()
+        client = create_app(portal, count_in_background=False).test_client()
+        by_words = client.get("/api/v1/genomes/2/features?go=HYDROLASE+activ").get_json()
+        by_id = client.get("/api/v1/genomes/2/features?go=GO:0016787").get_json()
+        assert by_words["go_terms"] == [{"id": "GO:0016787", "name": "hydrolase activity"}]
+        # eggNOG-mapper's genes and gene2go's alike: the same list as the term's ID.
+        assert len(by_words["features"]) == 7
+        assert by_words["features"] == by_id["features"]
+        geneids = [ref for item in by_words["features"]
+                   for ref in item["attributes"].get("Dbxref", [])]
+        assert f"GeneID:{FUSARIUM[0]}" in geneids
+        page = client.get("/g/2/features?go=script").get_data(as_text=True)
+        assert HOSTILE not in page and "&lt;script&gt;alert(2)&lt;/script&gt;" in page
+        assert "1 gene carries it." in page
+    finally:
+        portal.close()
+
+
+def test_a_terms_whole_name_finds_it_alone(db, tmp_path):
+    lines = [*LINES, ("229533", FUSARIUM[1], "GO:0016817", "IEA", "enables",
+                      "hydrolase activity, acting on acid anhydrides", "-", "Function")]
+    assert run(db, str(gene2go_file(tmp_path, lines))).exit_code == 0
+    portal = PortalData(read_only_engine(f"sqlite:///{db}"))
+    try:
+        portal.count_features()
+        client = create_app(portal, count_in_background=False).test_client()
+
+        def terms(text: str) -> list[str]:
+            listed = client.get(f"/api/v1/genomes/2/features?go={text}").get_json()
+            return [term["id"] for term in listed["go_terms"]]
+
+        assert terms("Hydrolase  ACTIVITY") == ["GO:0016787"]       # its name, whole
+        assert terms("hydrolase activ") == ["GO:0016787", "GO:0016817"]
+        assert terms("acid hydrolase") == ["GO:0016817"]
     finally:
         portal.close()
 

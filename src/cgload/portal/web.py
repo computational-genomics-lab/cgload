@@ -44,8 +44,12 @@ from cgload.portal import blast as blasting
 from cgload.portal import summary as genome_summary
 from cgload.portal.data import (
     ANNOTATION_FILENAME,
+    FILTER_BASE_LIMIT,
+    FILTER_LOOK_LIMIT,
     REGION_LIMIT,
+    SHOWN_GC_BASES,
     FamilyView,
+    FeatureFilter,
     Genome,
     PortalData,
     case_forms,
@@ -67,6 +71,12 @@ PER_PAGE = 50
 TYPE_PER_PAGE = 100
 #: The longest feature type a page is asked for: SO's names are far shorter.
 MAX_TYPE_LENGTH = 128
+#: The largest length a filter takes, in bases: past any chromosome.
+MAX_LENGTH_BOUND = 10_000_000_000
+#: The longest GO text a filter takes: an ID, or a few words of a name.
+MAX_GO_TEXT = 100
+#: The most digits a row number has: far past any database's rows.
+MAX_ROW_DIGITS = 18
 #: Bases either side of a feature in its browser view.
 FLANK = 0.15
 
@@ -312,7 +322,7 @@ def create_app(portal: PortalData, *, title: str = "cgload portal",
 
     def page_arg() -> int:
         raw = request.args.get("page", "1")
-        if not raw.isdigit() or not 1 <= int(raw) <= MAX_PAGE:
+        if not (raw.isascii() and raw.isdigit()) or not 1 <= int(raw) <= MAX_PAGE:
             abort(400, description=f"'page' is a number from 1 to {MAX_PAGE}")
         return int(raw)
 
@@ -389,15 +399,11 @@ def create_app(portal: PortalData, *, title: str = "cgload portal",
         return render_template("search_all.html", query=query, groups=groups)
 
     def go_link(genome: Genome):
-        """Where a GO term of a genome's summary leads: the genome's own search
-        when it can find the term (a functional file's, or a cross-reference the
-        name index holds), else the term at QuickGO."""
+        """Where a GO term of a genome's summary leads: the genes that carry it,
+        the very genes the chart counts (D-126)."""
         def link(term: dict) -> str:
-            sources = set(term["sources"])
-            if (sources - set(genome_summary.GO_KEYS)) or (
-                    genome.indexed and sources & {"Ontology_term", "Dbxref", "db_xref"}):
-                return url_for("search_page", assembly_id=genome.assembly_id, q=term["id"])
-            return "https://www.ebi.ac.uk/QuickGO/term/" + quote(term["id"], safe=":")
+            return url_for("features_page", assembly_id=genome.assembly_id, type="gene",
+                           go=term["id"])
         return link
 
     @app.get("/g/<int:assembly_id>/")
@@ -417,29 +423,110 @@ def create_app(portal: PortalData, *, title: str = "cgload portal",
             "genome.html", genome=genome, types=portal.counts_by_type(assembly_id),
             sequences=portal.longest_sequences(assembly_id), aliases=portal.aliases(genome),
             analyses=portal.analyses(assembly_id), files=portal.source_files(assembly_id),
-            receipt=genome.receipt(), summary=summary, charts=charts)
+            receipt=genome.receipt(), summary=summary, charts=charts,
+            has_go=offers_go(genome))
 
-    def type_page(genome: Genome) -> tuple[str, int, list, int, int]:
-        """The type asked for, the page, its features, how many, and the pages."""
-        type_name = text_arg("type", MAX_TYPE_LENGTH)
-        page = page_arg()
-        rows, total = portal.features_of_type(genome, type_name, page=page,
-                                              per_page=TYPE_PER_PAGE)
-        if not total:
-            abort(404, description=f"{genome.label} has no feature of type {type_name!r}")
-        pages = min(-(-total // TYPE_PER_PAGE), MAX_PAGE)
-        if page > pages:
-            abort(404, description=f"page {page} of {pages}")
-        return type_name, page, rows, total, pages
+    def offers_go(genome: Genome) -> bool:
+        """Whether the filter offers a GO term: the genome's genes carry some,
+        as its summary counts them. Until the summary is made it does, and a GO
+        filter finds out (D-126)."""
+        summary = portal.summary(genome, compute=False)
+        if summary and "error" not in summary:
+            return bool(summary["go"]["genes_with_terms"])
+        return True
+
+    def number_arg(name: str, *, low: float, high: float, whole: bool):
+        """An optional bound of the filter: None when absent or empty."""
+        raw = request.args.get(name, "").strip()
+        if not raw:
+            return None
+        try:
+            value = int(raw) if whole else float(raw)
+        except ValueError:
+            abort(400, description=f"'{name}' is a {'whole ' if whole else ''}number")
+        if not low <= value <= high:
+            abort(400, description=f"'{name}' is from {low:g} to {high:g}")
+        return value
+
+    def filter_args(genome: Genome) -> tuple[FeatureFilter, str | None]:
+        """The filter a genome page's form asks for (D-126), and the type asked
+        for when a GO term made it genes instead."""
+        asked = text_arg("type", MAX_TYPE_LENGTH) or "gene"
+        go = text_arg("go", MAX_GO_TEXT) or None
+        wanted = FeatureFilter(
+            # GO terms are counted per gene (the summary's), so a GO term lists genes.
+            type_name="gene" if go else asked,
+            min_length=number_arg("min_length", low=0, high=MAX_LENGTH_BOUND, whole=True),
+            max_length=number_arg("max_length", low=0, high=MAX_LENGTH_BOUND, whole=True),
+            min_gc=number_arg("min_gc", low=0, high=100, whole=False),
+            max_gc=number_arg("max_gc", low=0, high=100, whole=False),
+            go=go)
+        for low, high, what in ((wanted.min_length, wanted.max_length, "length"),
+                                (wanted.min_gc, wanted.max_gc, "GC content")):
+            if low is not None and high is not None and low > high:
+                abort(400, description=f"the least {what} asked for is more than the most")
+        if not portal.features_of_type(genome, wanted.type_name, per_page=1)[1]:
+            abort(404, description=f"{genome.label} has no feature of type "
+                                   f"{wanted.type_name!r}")
+        return wanted, (asked if go and asked != "gene" else None)
+
+    def filter_url(genome: Genome, wanted: FeatureFilter, **more) -> str:
+        """A features page's address for this filter, with ``more`` arguments."""
+        args = {"type": wanted.type_name, "min_length": wanted.min_length,
+                "max_length": wanted.max_length, "min_gc": wanted.min_gc,
+                "max_gc": wanted.max_gc, "go": wanted.go, **more}
+        return url_for("features_page", assembly_id=genome.assembly_id,
+                       **{name: value for name, value in args.items() if value is not None})
+
+    def listing(genome: Genome) -> dict:
+        """One page of a type's features, filtered or not, for the page and the
+        API alike (D-125, D-126)."""
+        wanted, switched = filter_args(genome)
+        if not wanted.narrows:
+            page = page_arg()
+            items, total = portal.features_of_type(genome, wanted.type_name, page=page,
+                                                   per_page=TYPE_PER_PAGE)
+            pages = min(-(-total // TYPE_PER_PAGE), MAX_PAGE)
+            if page > pages:
+                abort(404, description=f"page {page} of {pages}")
+            rows = list(zip(items, portal.gc_of(genome, items), strict=True))
+            return {"wanted": wanted, "switched": switched, "rows": rows, "total": total,
+                    "page": page, "pages": pages, "after": None, "looked": None,
+                    "terms": [], "carriers": None, "start": 0, "next_url": None}
+        raw = request.args.get("after", "0")
+        if not (raw.isascii() and raw.isdigit() and len(raw) <= MAX_ROW_DIGITS):
+            abort(400, description="'after' is a row number")
+        start = int(raw)
+        try:
+            found = portal.filter_features(genome, wanted, after=start,
+                                           per_page=TYPE_PER_PAGE)
+        except FileNotFoundError:
+            abort(404, description="GC content needs the assembly file, which is not in "
+                                   "the data directory the portal was given")
+        rows = found.rows
+        if not wanted.by_gc:
+            items = [item for item, _ in rows]
+            rows = list(zip(items, portal.gc_of(genome, items), strict=True))
+        return {"wanted": wanted, "switched": switched, "rows": rows, "total": None,
+                "page": None, "pages": None, "after": found.after, "looked": found.looked,
+                "terms": found.terms, "carriers": found.carriers if wanted.go else None,
+                "start": start,
+                "next_url": (filter_url(genome, wanted, after=found.after)
+                             if found.after is not None else None)}
 
     @app.get("/g/<int:assembly_id>/features")
     def features_page(assembly_id: int):
-        """Every feature of one type, a page at a time (D-125)."""
+        """A type's features, a page at a time (D-125), filtered by length, GC
+        content and GO term if asked (D-126)."""
         genome = genome_or_404(assembly_id)
-        type_name, page, rows, total, pages = type_page(genome)
-        return render_template("features.html", genome=genome, type_name=type_name,
-                               rows=rows, total=total, page=page, pages=pages,
-                               per_page=TYPE_PER_PAGE)
+        listed = listing(genome)
+        return render_template(
+            "features.html", genome=genome, per_page=TYPE_PER_PAGE,
+            look_limit=FILTER_LOOK_LIMIT, base_limit=FILTER_BASE_LIMIT,
+            shown_limit=SHOWN_GC_BASES,
+            types=portal.counts_by_type(assembly_id),
+            has_go=offers_go(genome) or bool(listed["wanted"].go),
+            first_url=filter_url(genome, listed["wanted"]), **listed)
 
     @app.get("/g/<int:assembly_id>/aliases.tab")
     def aliases_file(assembly_id: int):
@@ -666,9 +753,18 @@ def create_app(portal: PortalData, *, title: str = "cgload portal",
     @app.get("/api/v1/genomes/<int:assembly_id>/features")
     def api_features(assembly_id: int):
         genome = genome_or_404(assembly_id)
-        type_name, page, rows, total, pages = type_page(genome)
-        return jsonify(type=type_name, total=total, page=page, pages=pages,
-                       features=[feature_json(item) for item in rows])
+        listed = listing(genome)
+        wanted = listed["wanted"]
+        return jsonify(
+            type=wanted.type_name,
+            filter={"min_length": wanted.min_length, "max_length": wanted.max_length,
+                    "min_gc": wanted.min_gc, "max_gc": wanted.max_gc, "go": wanted.go},
+            asked_type=listed["switched"],
+            total=listed["total"], page=listed["page"], pages=listed["pages"],
+            looked=listed["looked"], after=listed["after"],
+            go_terms=[{"id": go_id, "name": name} for go_id, name in listed["terms"]],
+            go_genes=listed["carriers"],
+            features=[dict(feature_json(item), gc=gc) for item, gc in listed["rows"]])
 
     @app.get("/api/v1/genomes/<int:assembly_id>/region")
     def api_region(assembly_id: int):

@@ -1,15 +1,38 @@
 {% extends "base.html" %}
+{% set type_name = wanted.type_name %}
 {% block title %}{{ type_name }} · {{ genome.full_name }} · {{ portal_title }}{% endblock %}
 {% block body %}
 <h1>{{ type_name }}</h1>
-<p class="sub"><a href="{{ url_for('genome_page', assembly_id=genome.assembly_id) }}">{{ genome.name_html }} · {{ genome.name }}</a> · features of this type</p>
+<p class="sub"><a href="{{ url_for('genome_page', assembly_id=genome.assembly_id) }}">{{ genome.name_html }} · {{ genome.name }}</a> · features of this type{% if wanted.narrows %} that pass a filter{% endif %}</p>
+{% include "_filter.html" %}
+{% if switched %}<p class="note">GO terms are counted per gene, so a GO term lists genes, not {{ switched }}.</p>{% endif %}
+{% if wanted.go %}
+{% if terms %}<p class="muted">GO term{{ 's' if terms|length != 1 }} asked for: {% for go_id, name in terms[:12] %}<a href="https://www.ebi.ac.uk/QuickGO/term/{{ go_id }}">{{ go_id }}</a>{% if name %} {{ name }}{% endif %}{{ '; ' if not loop.last }}{% endfor %}{% if terms|length > 12 %}; and {{ '{:,}'.format(terms|length - 12) }} more{% endif %}.</p>
+{% else %}<p class="note">No GO term of this genome's genes is {{ wanted.go }}, or has all those words in its name.</p>{% endif %}
+{% endif %}
+
+{% if wanted.narrows %}{% set n = rows|length %}
+<p class="muted">{% if wanted.go and terms and not wanted.by_length and not wanted.by_gc %}{{ '{:,}'.format(carriers) }} gene{{ 's' if carriers != 1 }} {{ 'carries' if carriers == 1 else 'carry' }} {{ 'it' if terms|length == 1 else 'one of them' }}{% if next_url or start %}; this page lists {{ '{:,}'.format(n) }}{% if start %}, after those of earlier pages{% endif %}, in the order the annotation lists them{% endif %}.{% elif next_url %}On this page, {% if n %}{{ '{:,}'.format(n) }} of the {{ '{:,}'.format(looked) }} features of this type looked at {{ 'passes' if n == 1 else 'pass' }}{% else %}none of the {{ '{:,}'.format(looked) }} features of this type looked at passes{% endif %} the filter{% if start %}, after those of earlier pages{% endif %}. A page stops at {{ '{:,}'.format(per_page) }} found{% if wanted.by_gc %}, {{ '{:,}'.format(look_limit) }} looked at or {{ '{:,}'.format(base_limit // 1000000) }} Mb read for GC content{% else %} or {{ '{:,}'.format(look_limit) }} looked at{% endif %}, so more may pass further on.{% elif start %}{{ '{:,}'.format(n) }} more feature{{ 's' if n != 1 }} of this type {{ 'passes' if n == 1 else 'pass' }} the filter, after those of earlier pages; that is all of them.{% elif n %}{{ '{:,}'.format(n) }} feature{{ 's' if n != 1 }} of this type {{ 'passes' if n == 1 else 'pass' }} the filter, in the order the annotation lists them.{% else %}No feature of this type passes the filter.{% endif %}</p>
+{% else %}
 <p class="muted">{{ '{:,}'.format(total) }} feature{{ 's' if total != 1 }} of this type, in the order the annotation lists them{% if total > per_page %}; {{ '{:,}'.format(per_page) }} a page{% endif %}. Each opens its own page, with the genome browser at it.</p>
-<table><thead><tr><th>Feature</th><th>Sequence</th><th>Location</th><th class="num">Length</th><th>Description</th></tr></thead><tbody>
-{% for item in rows %}
-<tr><td><a href="{{ url_for('feature_page', assembly_id=genome.assembly_id, row=item.row_id) }}">{{ feature_name(item) }}</a></td><td>{{ item.seqid }}</td><td><a href="{{ url_for('region_page', assembly_id=genome.assembly_id, r=item.seqid ~ ':' ~ item.start ~ '-' ~ item.end) }}">{{ '{:,}'.format(item.start) }}-{{ '{:,}'.format(item.end) }}</a> ({{ item.strand }})</td><td class="num">{{ '{:,}'.format(item.end - item.start + 1) }}</td><td>{{ feature_note(item) }}</td></tr>
+{% endif %}
+
+{% if rows %}
+<table><thead><tr><th>Feature</th><th>Sequence</th><th>Location</th><th class="num">Length</th><th class="num">GC (%)</th><th>Description</th></tr></thead><tbody>
+{% for item, gc in rows %}
+<tr><td><a href="{{ url_for('feature_page', assembly_id=genome.assembly_id, row=item.row_id) }}">{{ feature_name(item) }}</a></td><td>{{ item.seqid }}</td><td><a href="{{ url_for('region_page', assembly_id=genome.assembly_id, r=item.seqid ~ ':' ~ item.start ~ '-' ~ item.end) }}">{{ '{:,}'.format(item.start) }}-{{ '{:,}'.format(item.end) }}</a> ({{ item.strand }})</td><td class="num">{{ '{:,}'.format(item.end - item.start + 1) }}</td><td class="num">{{ '%.1f'|format(gc) if gc is not none else '—' }}</td><td>{{ feature_note(item) }}</td></tr>
 {% endfor %}
 </tbody></table>
-{% if pages > 1 %}
+{% endif %}
+
+{% if wanted.narrows %}
+{% if next_url or start %}
+<div class="pager">
+  {% if start %}<a href="{{ first_url }}">← from the start</a>{% endif %}
+  {% if next_url %}<a href="{{ next_url }}">look further →</a>{% endif %}
+</div>
+{% endif %}
+{% elif pages > 1 %}
 <div class="pager">
   {% if page > 1 %}<a href="{{ url_for('features_page', assembly_id=genome.assembly_id, type=type_name, page=page-1) }}">← previous</a>{% endif %}
   <span class="muted">page {{ page }} of {{ '{:,}'.format(pages) }}</span>
@@ -17,4 +40,5 @@
 </div>
 {% if total > pages * per_page %}<p class="muted">The pages list the first {{ '{:,}'.format(pages * per_page) }}; the rest are found by search or by region.</p>{% endif %}
 {% endif %}
+<p class="muted small">GC is the share of G and C among a feature's A, C, G and T, over its own rows. A page reads at most {{ '{:,}'.format(shown_limit // 1000000) }} Mb of sequence to show it; a dash marks a feature past that, or one with no A, C, G or T.</p>
 {% endblock %}

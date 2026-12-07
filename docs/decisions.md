@@ -3410,3 +3410,86 @@ case, in upper case and, for a `chr` name, with TAIR's `Chr`. For
 yeast genome, BED files naming `ChrI`, `CHRI` and `chri` were each drawn on
 `NC_001133.9`, and one naming `chrXYZ` drew nothing. A name with mixed case
 in other ways, such as `cHrI`, is matched by the region box but not by igv.js.
+
+## D-126 — Filtering a genome's features
+
+**Asked by the same co-author, after 0.10.1.** He asked for a "Filter
+features" option on each genome's page: features by type, GC content above or
+below a threshold, GO terms, and length above or below a threshold; or, if it
+could not be done now, a place in a later release.
+
+**Decided: a form on the genome page, and a list that says what it read.**
+The genome page has a "Filter features" form: a type (gene unless chosen), a
+least and a most length, a least and a most GC content and, where the
+genome's genes carry GO terms, a GO term. Any bound may be left empty. What
+passes is listed on the type's features page (D-125), in the order the
+features were loaded, each with its length and GC content; the JSON API takes
+the same arguments (`min_length`, `max_length`, `min_gc`, `max_gc`, `go`).
+
+- **Length** is the feature's span on its sequence, first base to last, as the
+  list shows it.
+- **GC content** is the share of G and C among the A, C, G and T of the
+  feature's own rows: a gene's span, an mRNA's exons joined, a CDS's coding
+  rows joined. N and other letters count for neither side. It is read from the
+  assembly file when a page asks for it, shown to one decimal place, and a
+  bound is compared with the value shown. A feature whose rows hold more than
+  20 Mb, more than a page may read, has none and passes no GC bound. Nothing
+  is stored, so a database loaded by an earlier version filters with no
+  reload, and the schema has not changed since 0.7.1.
+- **A GO term** is one of the summary's (D-120, D-121): a term of a
+  protein-coding gene, from the annotation's attributes, eggNOG-mapper,
+  InterProScan or gene2go. Terms are counted per gene, so a GO term lists
+  genes whatever type was chosen, and the page says so when another was. The
+  text may be an identifier (`GO:0005524`, or its seven digits), a term's name
+  (`ATP binding`, whatever the case), or words: every term whose name holds
+  them all (on yeast, `ATP bind` finds ATP binding, ATPase binding and
+  ATP-binding cassette (ABC) transporter complex, among others), at most 500. The page names the terms it took and how
+  many genes carry them. A term in the summary's chart now leads to this list,
+  which has as many genes as the chart says; before, it led to a search for
+  the term, whose hits were transcripts and proteins as well as genes, or to
+  QuickGO. The list links each term to QuickGO.
+
+**Decided: a page that stops, and goes on where it stopped.** GC content is
+read from the assembly, and a filter may pass few of a large genome's
+features, so a page stops at 100 features found, 20,000 looked at, or 20 Mb
+of sequence read, whichever comes first. It then says how many it looked at
+and offers to look further, from the row after the last one it looked at, so
+the pages together list each feature once. Without a GC bound a page reads no
+sequence to decide; it reads at most 20 Mb to show the GC content of what it
+lists, and shows a dash past that. The price is that the number of features
+that pass a length or GC filter is known only on the last page. A GO list
+knows it at once: it is the number of genes that carry the term.
+
+Not done: GC content stored at load, which would give totals and sorting at
+once but change the schema; filtering on several GO terms at once, or on
+words of products (search does the latter).
+
+Also fixed: a page number, row number or BLAST choice written in digits other
+than 0 to 9, such as `²`, which Python's `isdigit` accepts and `int` refuses,
+gave a server error; it is now refused in a sentence. The same slip is in the
+GenBank parser's reading of `codon_start` and in `verify`'s reading of NCBI's
+`*_feature_count.txt`, where such a digit stops the command with a traceback
+instead of a sentence. It is left there for now: this release changes only
+the portal, so that loading and checking stay those of 0.7.1, which the paper
+describes (known-limitations.md).
+
+Tested in `tests/test_portal.py`, `tests/test_gene2go.py` and
+`tests/test_portal_summary.py`, against values worked out in the tests
+without cgload. Length filters on exons match the lengths in the GFF3 file.
+The GC content shown for each of the fly's mRNAs and CDSs, and the lists that
+GC bounds give, match GC content read from the GenBank record's own bases at
+its own locations. For every GO term of the *Fusarium* genome, the list has
+as many genes as the summary's chart says, and they are the genes whose
+proteins eggNOG-mapper or InterProScan gave the term, followed through the
+files' own IDs. A term's whole name finds it alone; words find every term
+holding them; a name that is a script shows as text. With the limit set to
+20 features, 147 exons take 8 pages that list each passing exon once. Bad
+bounds, a least bound above a most, a row number in other digits and a GO
+text too long are each refused with status 400.
+
+In Chromium, on the yeast RefSeq genome with gene2go: long terminal repeats
+with GC content of 40% or more, 1, as counted from the FASTA by hand; genes of
+10 kb or more, 4, as counted from the GFF3 file; "ATP binding", GO:0005524,
+489 genes; and the chart's first term, GO:0005737, 2,478 genes over 25 pages,
+each once, as the chart says. No page took more than a second, and the page
+raised no error in the console.

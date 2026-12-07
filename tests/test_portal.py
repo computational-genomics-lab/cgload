@@ -24,6 +24,14 @@ What these assert, stated before they were written:
   is another's own, is not offered.
 * Each type on a genome's page leads to its features, a hundred a page, each
   linked to its own page and region; as JSON too (D-125).
+* A genome's page offers to filter its features (D-126). A length filter
+  lists the features the file gives those lengths; the GC content shown, and
+  filtered on, is the GC content of the record's own bases at the feature's
+  own rows, as read here from the GenBank file without cgload; a GO term lists
+  the genes whose proteins eggNOG-mapper or InterProScan gave it, by the
+  files' own IDs, as many as the summary's chart counts. A page that stops
+  early says so and goes on where it stopped, and the pages together list
+  each feature once. What the filter cannot read is refused in a sentence.
 """
 
 from __future__ import annotations
@@ -32,6 +40,7 @@ import hashlib
 import json
 import re
 import shutil
+from collections import defaultdict
 
 import pytest
 
@@ -56,7 +65,7 @@ from click.testing import CliRunner  # noqa: E402
 from sqlalchemy import select, text  # noqa: E402
 from sqlalchemy.exc import OperationalError  # noqa: E402
 
-from portal_db import DSCAM, FUSARIUM, build  # noqa: E402
+from portal_db import DSCAM, EGGNOG, FUSARIUM, INTERPRO, build  # noqa: E402
 
 FLY, FUSARIUM_ID, HOSTILE = 1, 2, 3
 
@@ -502,6 +511,206 @@ def test_each_type_leads_to_its_features(client, portal):
         assert client.get(missing).status_code == 404
 
 
+def _gff_rows(path):
+    for line in path.read_text().splitlines():
+        if line and not line.startswith("#"):
+            columns = line.split("\t")
+            yield columns, dict(part.split("=", 1) for part in columns[8].split(";")
+                                if "=" in part)
+
+
+def _genbank_gc(path) -> dict[str, float]:
+    """Each mRNA's and CDS's GC content, read here from the GenBank record's own
+    locations and bases, without cgload, rounded as the portal shows it."""
+    text = path.read_text()
+    bases = "".join(re.sub(r"[^a-z]", "", line)
+                    for line in text.split("\nORIGIN", 1)[1].splitlines()).upper()
+    table = text.split("\nFEATURES", 1)[1].split("\nORIGIN", 1)[0]
+    found = {}
+    for block in re.split(r"\n(?=     \S)", table):
+        head = re.match(r"\s+(mRNA|CDS)\s+(.*)", block, re.S)
+        if not head:
+            continue
+        location = re.split(r"\n\s+/", head.group(2), maxsplit=1)[0]
+        name = re.search(r'/(?:transcript_id|protein_id)="([^"]+)"', block).group(1)
+        joined = "".join(bases[int(start) - 1 : int(end)] for start, end
+                         in re.findall(r"<?(\d+)\.\.>?(\d+)", location))
+        strong = joined.count("G") + joined.count("C")
+        found[name] = round(100 * strong / (strong + joined.count("A") + joined.count("T")), 1)
+    return found
+
+
+def _genes_given(term: str) -> set[str]:
+    """The genes whose proteins eggNOG-mapper or InterProScan gave ``term``, by
+    the result files' query IDs and the annotation's own IDs, without cgload."""
+    proteins = set()
+    for line in EGGNOG.read_text().splitlines():
+        columns = line.split("\t")
+        if not line.startswith("#") and term in columns[9].split(","):
+            proteins.add(columns[0])
+    for line in INTERPRO.read_text().splitlines():
+        columns = line.split("\t")
+        if len(columns) > 13 and term in [go.split("(")[0] for go in columns[13].split("|")]:
+            proteins.add(columns[0])
+    parent, kind, carriers = {}, {}, defaultdict(set)
+    for columns, attributes in _gff_rows(FUSARIUM):
+        own = attributes.get("ID")
+        kind[own], parent[own] = columns[2], attributes.get("Parent")
+        for key in ("protein_id", "orig_protein_id"):
+            if key in attributes:
+                carriers[attributes[key]].add(own)
+    genes = set()
+    for protein in proteins:
+        for own in carriers.get(protein, ()):
+            while own and kind.get(own) != "gene":
+                own = parent.get(own)
+            if own:
+                genes.add(own)
+    return genes
+
+
+def _listed(client, url: str) -> list[dict]:
+    response = client.get(url)
+    assert response.status_code == 200, (url, response.get_data(as_text=True))
+    return response.get_json()["features"]
+
+
+def test_the_genome_page_offers_a_filter(client):
+    fusarium = page(client, "/g/2/")
+    form = fusarium.split("<h2>Filter features</h2>", 1)[1].split("</form>", 1)[0]
+    assert '<option value="gene" selected>gene (95)</option>' in form
+    assert 'name="min_length"' in form and 'name="max_gc"' in form
+    assert 'name="go"' in form                       # its genes carry GO terms
+    fly = page(client, "/g/1/")
+    form = fly.split("<h2>Filter features</h2>", 1)[1].split("</form>", 1)[0]
+    assert 'name="min_gc"' in form and 'name="go"' not in form
+
+
+def _exon_lengths() -> dict[str, int]:
+    return {attributes["ID"]: int(columns[4]) - int(columns[3]) + 1
+            for columns, attributes in _gff_rows(FUSARIUM) if columns[2] == "exon"}
+
+
+def test_a_length_filter_lists_what_the_file_gives_those_lengths(client):
+    exons = _exon_lengths()
+    for low, high in ((200, 900), (1000, None), (None, 60)):
+        args = "".join(f"&{name}={value}" for name, value in
+                       (("min_length", low), ("max_length", high)) if value is not None)
+        wanted = {own for own, length in exons.items()
+                  if (low is None or length >= low) and (high is None or length <= high)}
+        assert 0 < len(wanted) < 100
+        listed = _listed(client, "/api/v1/genomes/2/features?type=exon" + args)
+        assert {item["id"] for item in listed} == wanted, (low, high)
+    between = [own for own, length in exons.items() if 200 <= length <= 900]
+    body = page(client, "/g/2/features?type=exon&min_length=200&max_length=900")
+    assert f"{len(between)} features of this type pass the filter" in body
+    assert 'name="min_length" min="0" step="1" placeholder="at least" value="200"' in body
+    assert '<option value="exon" selected>' in body
+
+
+def test_gc_content_is_the_records_own_bases_at_the_features_own_rows(client):
+    expected = _genbank_gc(DSCAM)
+    shown = {}
+    for kind in ("mRNA", "CDS"):
+        shown |= {item["id"]: item["gc"] for item in _listed(
+            client, f"/api/v1/genomes/1/features?type={kind}")}
+    assert shown == expected and len(shown) == 10
+    for kind, low, high in (("CDS", 56, None), ("CDS", None, 56), ("mRNA", 49.5, 52.0)):
+        args = "".join(f"&{name}={value}" for name, value in
+                       (("min_gc", low), ("max_gc", high)) if value is not None)
+        wanted = {name for name in shown
+                  if (name.startswith("NP_") == (kind == "CDS"))
+                  and (low is None or expected[name] >= low)
+                  and (high is None or expected[name] <= high)}
+        assert wanted, (kind, low, high)
+        listed = _listed(client, f"/api/v1/genomes/1/features?type={kind}" + args)
+        assert {item["id"]: item["gc"] for item in listed} == {
+            name: expected[name] for name in wanted}
+    body = page(client, "/g/1/features?type=CDS&min_gc=56")
+    assert "<th class=\"num\">GC (%)</th>" in body and "<td class=\"num\">60.4</td>" in body
+
+
+def test_a_go_term_lists_the_genes_whose_proteins_carry_it(client, portal):
+    chart = {term["id"]: term["genes"] for term in portal.summary(portal.genome(2))["go"]["top"]}
+    assert len(chart) >= 5
+    for term, count in chart.items():
+        listed = _listed(client, f"/api/v1/genomes/2/features?type=gene&go={term}")
+        names = {item["id"] for item in listed}
+        assert len(names) == count, term                # as many as the chart says
+        assert names == _genes_given(term), term        # and the files' own genes
+        assert {item["type"] for item in listed} == {"gene"}
+    # Its seven digits alone find it too; asked with another type, it lists genes.
+    alone = client.get("/api/v1/genomes/2/features?type=mRNA&go=0016787").get_json()
+    assert (alone["type"], alone["asked_type"]) == ("gene", "mRNA")
+    assert alone["go_terms"] == [{"id": "GO:0016787", "name": None}]
+    assert {item["id"] for item in alone["features"]} == _genes_given("GO:0016787")
+    body = page(client, "/g/2/features?type=mRNA&go=GO:0016787")
+    assert "so a GO term lists genes, not mRNA" in body
+    assert '<a href="https://www.ebi.ac.uk/QuickGO/term/GO:0016787">GO:0016787</a>' in body
+    nothing = page(client, "/g/2/features?type=gene&go=GO:0000001")
+    assert "No GO term of this genome's genes is GO:0000001" in nothing
+    assert "No feature of this type passes the filter." in nothing
+    # The summary's chart leads to these lists.
+    assert 'href="/g/2/features?type=gene&amp;go=GO:0016787"' in page(client, "/g/2/")
+
+
+def test_a_filter_goes_on_where_a_page_stopped(client, monkeypatch):
+    monkeypatch.setattr("cgload.portal.data.FILTER_LOOK_LIMIT", 20)
+    between = [own for own, length in _exon_lengths().items() if 200 <= length <= 900]
+    url = "/g/2/features?type=exon&min_length=200&max_length=900"
+    seen, pages = [], 0
+    while url:
+        body = page(client, url)
+        pages += 1
+        seen += re.findall(r'<tr><td><a href="/g/2/f/(\d+)">', body)
+        found = re.search(r'<a href="([^"]+)">look further →</a>', body)
+        url = found.group(1).replace("&amp;", "&") if found else None
+        if url:
+            assert "so more may pass further on" in body and "after=" in url
+        if pages > 1:
+            assert '← from the start</a>' in body
+    assert pages == 8 and "that is all of them" in body       # 147 exons, 20 a page
+    assert len(seen) == len(set(seen)) == len(between)
+    first = client.get("/api/v1/genomes/2/features?type=exon&min_length=200"
+                       "&max_length=900").get_json()
+    assert first["looked"] == 20 and first["after"] is not None
+    rest = client.get("/api/v1/genomes/2/features?type=exon&min_length=200"
+                      f"&max_length=900&after={first['after']}").get_json()
+    assert rest["looked"] == 20 and not {item["row"] for item in first["features"]} & {
+        item["row"] for item in rest["features"]}
+
+
+def test_a_feature_too_long_to_read_has_no_gc_content(client, monkeypatch):
+    # The fly's CDSs hold 96 to 6,111 bases; with a page's reading set to 1,000,
+    # the long ones are not read, show no GC content and pass no GC bound.
+    monkeypatch.setattr("cgload.portal.data.FILTER_BASE_LIMIT", 1000)
+    monkeypatch.setattr("cgload.portal.data.SHOWN_GC_BASES", 1000)
+    listed = _listed(client, "/api/v1/genomes/1/features?type=CDS&min_gc=0")
+    assert {item["id"] for item in listed} == {"NP_610268.2", "NP_001286157.1"}
+    shown = {item["id"]: item["gc"] for item in _listed(
+        client, "/api/v1/genomes/1/features?type=CDS")}
+    assert sorted(shown.values(), key=str) == [60.4, 60.4, None, None, None]
+
+
+@pytest.mark.parametrize("args", [
+    "min_gc=abc", "min_gc=101", "max_gc=-1", "min_gc=nan", "min_length=-1",
+    "min_length=1.5", "min_length=9&max_length=3", "min_gc=60&max_gc=40",
+    "min_gc=3&after=x", "min_gc=3&after=%C2%B2", "min_gc=3&after=" + "9" * 19,
+    "page=%C2%B2", "go=" + "x" * 101,
+])
+def test_a_filter_refuses_what_it_cannot_read(client, args):
+    response = client.get(f"/g/2/features?type=gene&{args}")
+    assert response.status_code == 400, args
+    assert "Traceback" not in response.get_data(as_text=True)
+
+
+def test_a_filter_of_a_type_the_genome_lacks_is_not_found(client):
+    assert client.get("/g/1/features?type=exon&min_length=1").status_code == 404
+    # The fly's genes carry no GO terms here: a GO term lists genes, and finds none.
+    assert "No feature of this type passes the filter." in page(
+        client, "/g/1/features?type=CDS&go=GO:0016787")
+
+
 def test_files_are_served_with_ranges_and_only_those_four(client):
     response = client.get("/g/1/files/assembly.fa", headers={"Range": "bytes=0-9"})
     assert response.status_code == 206
@@ -543,7 +752,9 @@ def test_reading_every_page_changes_nothing(built, client, portal):
     db, _ = built
     before = hashlib.sha256(db.read_bytes()).hexdigest()
     urls = ["/", "/about", "/search?q=dscam", "/g/1/", "/g/2/", "/g/3/",
-            "/g/2/search?q=fgsg", "/g/1/region?r=NT_033778.4", "/api/v1/genomes"]
+            "/g/2/search?q=fgsg", "/g/1/region?r=NT_033778.4", "/api/v1/genomes",
+            "/g/1/features?type=CDS&min_gc=50&min_length=90",
+            "/g/2/features?type=gene&go=GO:0016787"]
     with portal.engine.connect() as connection:
         rows = connection.execute(select(feature.c.feature_id, feature.c.assembly_id).where(
             feature.c.segment_index == 0)).all()

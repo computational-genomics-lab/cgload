@@ -27,8 +27,9 @@ file (gene2go.gz, or only its lines for yeast's GeneIDs, in a file whose name
 starts with gene2go). In a new folder the script runs `cgload portal
 organism.toml --prepare-only --no-blast`, then `cgload gene2go`, then
 `cgload portal --no-blast` to serve the database, and photographs the
-genome's page from its name to the end of its summary. It does not make
-Figures 3 and 4 then, and needs no BLAST+.
+genome's page from its name to the end of its summary (8a), and the list of
+the genes that carry the first term of its GO chart, which the term's bar
+leads to (8b). It does not make Figures 3 and 4 then, and needs no BLAST+.
 """
 
 from __future__ import annotations
@@ -70,6 +71,8 @@ COMMAND = ["portal", "organism.toml", "--host", "127.0.0.1"]
 QUERY_PROTEIN, QUERY_FROM, QUERY_TO = "NP_001246173.1", 201, 320
 #: Figure 8: the summary of S. cerevisiae S288C, one of the benchmark's genomes.
 YEAST = "GCF_000146045.2"
+#: Figure 8b: how many genes of the list it shows.
+LISTED_ROWS = 8
 SURVEY = REPO / "survey" / "results" / "survey.tsv"
 GENOMES = REPO / "benchmark" / "genomes.tsv"
 
@@ -275,8 +278,9 @@ def summary_inputs(source: Path, folder: Path, accession: str = YEAST) -> Path:
     return gene2go[0]
 
 
-def photograph_summary(base: str, folder: Path) -> Path:
-    """Figure 8: the genome's page, from its name to the end of its summary."""
+def photograph_summary(base: str, folder: Path) -> list[Path]:
+    """Figure 8: the genome's page, from its name to the end of its summary (a),
+    and the genes that the first term of its GO chart leads to (b)."""
     from playwright.sync_api import sync_playwright
 
     deadline = time.monotonic() + 600
@@ -304,17 +308,30 @@ def photograph_summary(base: str, folder: Path) -> Path:
         clip = {"x": 0, "y": y, "width": VIEW, "height": last["y"] + last["height"] - y + 2}
         target = folder / "summary.png"
         page.screenshot(path=str(target), clip=clip, full_page=True)
+        # 8b: the first bar of the GO chart, followed as a visitor would.
+        page.locator("main section.card.wide svg.bars a").first.click()
+        page.wait_for_load_state("networkidle")
+        if "/features?" not in page.url:
+            raise SystemExit(f"the GO chart's first term led to {page.url}")
+        print(page.locator("main p.muted").nth(2).inner_text())
+        top = page.locator("main h1").first.bounding_box()
+        row = page.locator("main table tbody tr").nth(LISTED_ROWS - 1).bounding_box()
+        y_list = max(top["y"] - 12, 0)
+        genes = folder / "genes.png"
+        page.screenshot(path=str(genes), full_page=True,
+                        clip={"x": 0, "y": y_list, "width": VIEW,
+                              "height": row["y"] + row["height"] - y_list + 2})
         browser.close()
     if outside:
         raise SystemExit(f"the page asked another site for {outside[:3]}")
     # The search form between the genome's name and its summary; the legend says so.
     leave_out(target, line["y"] + line["height"] - y + 8, heading["y"] - y - 16)
-    return target
+    return [target, genes]
 
 
 def summary_figure(source: Path, out: Path, env: dict) -> None:
     """Figure 8: load the genome, give its genes gene2go's GO terms, serve it and
-    photograph its summary."""
+    photograph its summary and the genes of its chart's first GO term."""
     with tempfile.TemporaryDirectory() as scratch:
         folder = Path(scratch)
         gene2go = summary_inputs(source, folder)
@@ -329,7 +346,7 @@ def summary_figure(source: Path, out: Path, env: dict) -> None:
                 raise SystemExit(f"cgload {command[0]} failed:\n{done.stdout}{done.stderr}")
         server, base, _ = start(folder, env, ["portal", "--host", "127.0.0.1", "--no-blast"])
         try:
-            compose([photograph_summary(base, folder)], out, "fig8", letters=False)
+            compose(photograph_summary(base, folder), out, "fig8")
         finally:
             server.terminate()
             server.wait(timeout=30)

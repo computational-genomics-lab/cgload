@@ -1132,3 +1132,39 @@ carries each alias in lower and upper case and as `ChrI` (D-125, revised).
 Checked in Chromium on yeast: BED files naming `ChrI`, `CHRI` and `chri` were
 drawn on `NC_001133.9`, and one naming `chrXYZ` drew nothing. The paper does
 not change.
+
+## 7 December 2026: 0.11.0, filtering a genome's features
+
+On 5 December the co-author asked for a "Filter features" option on each
+genome's page, by type, GC content, GO terms and length, or for a place in a
+later release if it could not be done now. It is in 0.11.0 (D-126): a form on
+the genome page, whose results are the type lists of 0.10.0 narrowed by
+length, GC content and, for genes, a GO term given by its identifier, its
+name or words of names. GC content is read from the assembly when a page asks
+for it, so a page stops at 100 found, 20,000 looked at or 20 Mb read, says
+how many it looked at, and goes on where it stopped. Each term of the
+summary's GO chart now leads to the same list of its genes, as many as the
+chart counts; it led to a search before. Loading, checking and the database
+are those of 0.7.1.
+
+Checked in the tests against values worked out there without cgload: exon
+lengths from the GFF3 file, the GC content of the fly's mRNAs and CDSs from
+the GenBank record's own bases and locations, and the genes given each GO
+term by eggNOG-mapper and InterProScan, followed through the files' own IDs.
+In Chromium on the yeast RefSeq genome with gene2go, against counts made by
+hand from its GFF3 and FASTA files: 1 long terminal repeat with GC content of
+40% or more, 4 genes of 10 kb or more; and "ATP binding", 489 genes, and
+GO:0005737, 2,478 genes over 25 pages, each once, as the chart says. No page
+took more than a second.
+
+While writing it: Python's `isdigit` accepts `²`, which `int` refuses, so a
+page number written so gave a server error. Fixed in the portal and BLAST's
+form. The same slip in the GenBank parser (`codon_start`) and in `verify`'s
+reading of NCBI's feature counts stops `load` or `verify` with a traceback;
+it is left for a release that changes loading (known-limitations.md), so that
+loading stays that of 0.7.1, which the paper's results rest on.
+
+Tests: 791 in `tests/` (778 in CI's selection), up from 751 at 0.7.1, and 33
+for the benchmark. With BLAST+ on the path: 776 passed, 1 skipped (pysam), 1
+expected failure (D-059). Of the benchmark's 33, 27 pass and 6 need gffbase,
+which is not installed here. Lint clean.

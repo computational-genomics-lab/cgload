@@ -1,0 +1,12 @@
+{# The "Filter features" form (D-126), on a genome's page and above the
+   features it finds. Expects genome, types, has_go and, when filtering, wanted. #}
+{% set chosen = wanted if wanted is defined else none %}
+{% set chosen_type = chosen.type_name if chosen else ('gene' if types|selectattr(0, 'equalto', 'gene')|list else types[0][0]) %}
+<form class="filter" method="get" action="{{ url_for('features_page', assembly_id=genome.assembly_id) }}">
+  <label>Type <select name="type">{% for name, count in types %}<option value="{{ name }}"{% if name == chosen_type %} selected{% endif %}>{{ name }} ({{ '{:,}'.format(count) }})</option>{% endfor %}</select></label>
+  <label>Length (bp) <input type="number" name="min_length" min="0" step="1" placeholder="at least" value="{{ chosen.min_length if chosen and chosen.min_length is not none else '' }}"> to <input type="number" name="max_length" min="0" step="1" placeholder="at most" value="{{ chosen.max_length if chosen and chosen.max_length is not none else '' }}"></label>
+  <label>GC (%) <input type="number" name="min_gc" min="0" max="100" step="0.1" placeholder="at least" value="{{ chosen.min_gc if chosen and chosen.min_gc is not none else '' }}"> to <input type="number" name="max_gc" min="0" max="100" step="0.1" placeholder="at most" value="{{ chosen.max_gc if chosen and chosen.max_gc is not none else '' }}"></label>
+  {% if has_go %}<label>GO term <input type="text" name="go" maxlength="100" placeholder="GO:0005524, its name, or words of it" value="{{ chosen.go if chosen and chosen.go else '' }}"></label>{% endif %}
+  <button type="submit">Filter</button>
+</form>
+<p class="muted small">Length is a feature's span on its sequence. GC is the share of G and C among its A, C, G and T, over its own rows: a gene's span, a coding sequence's exons joined.{% if has_go %} A GO term lists genes, whatever the type chosen; words of a name find every term whose name holds them all.{% endif %}</p>

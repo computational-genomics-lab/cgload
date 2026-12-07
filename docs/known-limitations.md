@@ -133,6 +133,17 @@ sequence in it.
 - **Excluding sequences requires filtering the input.** There is no
   `--exclude-sequences` flag yet; to load part of an assembly, filter the GFF3
   and FASTA beforehand.
+- **Digits other than 0 to 9 stop two readers with a traceback** (D-126). A
+  GenBank `/codon_start`, or a count in NCBI's `*_feature_count.txt`, written
+  as `²` or the like passes Python's `isdigit` and fails `int`, so `load` or
+  `verify` stops with a traceback rather than a sentence. No file from NCBI
+  has been seen to do it; it will be fixed in a release that changes loading.
+- **A filter counts what it has looked at** (D-126). GC content is read from
+  the assembly when a page asks, not stored, so a page of filtered features
+  stops at 100 found, 20,000 looked at or 20 Mb read, and how many pass a
+  length or GC filter in all is known only on the last page. A GO term lists
+  genes only, since terms are counted per gene; words of names match every
+  term whose name holds them, so `ATP bind` finds more than ATP binding.
 - **A visitor's own track needs a name the genome knows** (D-123, D-125). The
   portal takes a sequence's own name (`NC_001133.9`) and the names its
   annotation's region row gives it (`I` and `chrI`, and for the mitochondrion

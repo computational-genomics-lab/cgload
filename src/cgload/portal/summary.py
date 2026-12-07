@@ -235,8 +235,44 @@ def _gene_summary(lengths: dict[int, int], coding: set[int]) -> dict:
     }
 
 
+def go_by_gene(connection: Connection, assembly_id: int
+               ) -> tuple[dict[int, set[str]], dict[str, str]]:
+    """Each protein-coding gene's GO terms, by the gene's row, and the names of
+    the terms that have one: what the genome page's filter reads (D-126). The
+    same terms as the summary's, found the same way."""
+    _, coding, gene_of = _genes(connection, assembly_id)
+    terms_of, names, _, _ = _go_terms(connection, assembly_id, coding, gene_of)
+    return dict(terms_of), names
+
+
 def _go(connection: Connection, assembly_id: int, coding: set[int],
         gene_of: dict[int, int]) -> dict:
+    terms_of, names, aspects, sources = _go_terms(connection, assembly_id, coding, gene_of)
+    genes_per_term: dict[str, int] = defaultdict(int)
+    for terms in terms_of.values():
+        for go_id in terms:
+            genes_per_term[go_id] += 1
+    ranked = sorted(genes_per_term.items(), key=lambda item: (-item[1], item[0]))
+    tried = connection.execute(
+        select(annotation_run.c.tool).distinct()
+        .where(annotation_run.c.assembly_id == assembly_id,
+               annotation_run.c.tool.in_(GO_TOOLS))).scalars().all()
+    return {
+        "protein_coding": len(coding), "genes_with_terms": len(terms_of),
+        "terms": len(genes_per_term),
+        "sources": sorted(set().union(*sources.values())) if sources else [],
+        # What was added for the genome that could have given terms, gave any or not.
+        "tried": sorted(tried, key=GO_TOOLS.index),
+        "top": [{"id": go_id, "name": names.get(go_id), "aspect": aspects.get(go_id),
+                 "genes": count, "sources": sorted(sources[go_id])}
+                for go_id, count in ranked[:API_TERMS]],
+    }
+
+
+def _go_terms(connection: Connection, assembly_id: int, coding: set[int],
+              gene_of: dict[int, int]):
+    """Each protein-coding gene's GO terms, from the annotation's attributes and
+    from functional annotation, with the terms' names, aspects and sources."""
     terms_of: dict[int, set[str]] = defaultdict(set)
     names: dict[str, str] = {}
     aspects: dict[str, str] = {}
@@ -276,25 +312,7 @@ def _go(connection: Connection, assembly_id: int, coding: set[int],
         match = _GO_ID.search(accession)
         if match:
             take(row_id, f"GO:{match.group(1)}", description, GO_KEYS.get(analysis), tool)
-    genes_per_term: dict[str, int] = defaultdict(int)
-    for terms in terms_of.values():
-        for go_id in terms:
-            genes_per_term[go_id] += 1
-    ranked = sorted(genes_per_term.items(), key=lambda item: (-item[1], item[0]))
-    tried = connection.execute(
-        select(annotation_run.c.tool).distinct()
-        .where(annotation_run.c.assembly_id == assembly_id,
-               annotation_run.c.tool.in_(GO_TOOLS))).scalars().all()
-    return {
-        "protein_coding": len(coding), "genes_with_terms": len(terms_of),
-        "terms": len(genes_per_term),
-        "sources": sorted(set().union(*sources.values())) if sources else [],
-        # What was added for the genome that could have given terms, gave any or not.
-        "tried": sorted(tried, key=GO_TOOLS.index),
-        "top": [{"id": go_id, "name": names.get(go_id), "aspect": aspects.get(go_id),
-                 "genes": count, "sources": sorted(sources[go_id])}
-                for go_id, count in ranked[:API_TERMS]],
-    }
+    return terms_of, names, aspects, sources
 
 
 def _trimmed(classes: list[dict]) -> list[dict]:

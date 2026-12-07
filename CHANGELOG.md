@@ -2,6 +2,35 @@
 
 Decisions referred to as D-0xx are in [docs/decisions.md](docs/decisions.md).
 
+## 0.11.0 (7 December 2026)
+
+Filtering a genome's features, after the same co-author tested 0.10.1.
+Loading, checking and the database are those of 0.7.1.
+
+### Added
+
+- "Filter features" on each genome's page (D-126): the features of one type
+  by length, by GC content and, for genes, by GO term (an identifier, a
+  term's name, or words of names). The list says how many it looked at; a
+  page stops at 100 found, 20,000 looked at or 20 Mb read, and goes on where
+  it stopped. As JSON at `/api/v1/genomes/<id>/features` with `min_length`,
+  `max_length`, `min_gc`, `max_gc`, `go` and `after`.
+- Every list of features shows each feature's GC content.
+
+### Changed
+
+- Each GO term in a genome's summary chart leads to the genes that carry it,
+  as many as the chart counts; before, to a search for the term or to
+  QuickGO.
+- `paper/screenshots.py --summary` also follows the first bar of the GO chart
+  and photographs the genes it lists, as Figure 8b of the paper.
+
+### Fixed
+
+- A page or row number written in digits other than 0 to 9, such as `²`, is
+  refused in a sentence instead of giving a server error; so are such digits
+  in BLAST's form.
+
 ## 0.10.1 (4 December 2026)
 
 ### Changed

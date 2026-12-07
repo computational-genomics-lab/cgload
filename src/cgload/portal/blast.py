@@ -173,7 +173,7 @@ def make_request(form: dict, available) -> SearchRequest:
     if evalue not in EVALUES:
         raise QueryError(f"The E-value is one of {', '.join(EVALUES)}.")
     hits = one("max_hits", str(DEFAULT_HITS))
-    if not hits.isdigit() or int(hits) not in HIT_CHOICES:
+    if not (hits.isascii() and hits.isdigit()) or int(hits) not in HIT_CHOICES:
         raise QueryError(f"The number of hits is one of {', '.join(map(str, HIT_CHOICES))}.")
     available = sorted(set(available(program)))
     raw = form.get("genome", "all")
@@ -184,7 +184,7 @@ def make_request(form: dict, available) -> SearchRequest:
         ids = []
         for value in chosen:
             text = str(value)
-            if not text.isdigit() or int(text) not in available:
+            if not (text.isascii() and text.isdigit()) or int(text) not in available:
                 raise QueryError(f"{program} cannot search that genome here; choose another, "
                                  "or all of them.")
             ids.append(int(text))

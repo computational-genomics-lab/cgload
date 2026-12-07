@@ -210,9 +210,11 @@ def test_the_page_and_the_api_show_the_summary(portal):
     assert "<h2>Summary</h2>" in body and "85.8 kb" in body and "60 kb" in body
     assert body.count('<svg class="bars"') == 3
     assert "ATP binding" in body and "4 of 4 protein-coding genes (100%)" in body
-    # Indexed cross-references are searchable here; NCBI's go_ attributes are not.
-    assert 'href="/g/1/search?q=GO:0005524"' in body
-    assert 'href="https://www.ebi.ac.uk/QuickGO/term/GO:0006468"' in body
+    # Each term leads to the genes that carry it, however the file wrote it (D-126).
+    assert 'href="/g/1/features?type=gene&amp;go=GO:0005524"' in body
+    assert 'href="/g/1/features?type=gene&amp;go=GO:0006468"' in body
+    genes = client.get("/api/v1/genomes/1/features?type=gene&go=GO:0005524").get_json()
+    assert len(genes["features"]) == 2                  # as many as the chart says
     assert HOSTILE_TERM not in body and "&lt;script&gt;alert(1)&lt;/script&gt;" in body
     data = client.get("/api/v1/genomes/1/summary").get_json()
     assert data["genes"]["protein_coding"] == 4 and data["sequences"]["n50"] == 60_000

@@ -14,6 +14,7 @@ the database it serves.
 
 from __future__ import annotations
 
+import bisect
 import json
 import logging
 import re
@@ -291,6 +292,120 @@ def case_forms(name: str) -> list[str]:
     return list(dict.fromkeys(forms))
 
 
+#: How much one page of filtered features may look through before it stops
+#: and offers to go on (D-126): features looked at, and bases read for GC.
+FILTER_LOOK_LIMIT = 20_000
+FILTER_BASE_LIMIT = 20_000_000
+#: Features read from the database at a time while filtering.
+FILTER_BATCH = 500
+#: Bases a page reads to show its features' GC content when it does not filter
+#: by it; a feature past that shows none.
+SHOWN_GC_BASES = 20_000_000
+#: A GO term asked for by its ID: GO:0005524, or the seven digits alone.
+GO_ASKED = re.compile(r"(?:GO:?)?(\d{7})", re.IGNORECASE)
+#: How many GO terms a few words may stand for.
+MAX_GO_TERMS = 500
+
+
+@dataclass(frozen=True)
+class FeatureFilter:
+    """What the genome page's "Filter features" asks for (D-126). Any bound left
+    None does not narrow; ``go`` is a GO ID or words of a term's name."""
+
+    type_name: str
+    min_length: int | None = None
+    max_length: int | None = None
+    min_gc: float | None = None
+    max_gc: float | None = None
+    go: str | None = None
+
+    @property
+    def narrows(self) -> bool:
+        """Whether it asks for more than every feature of the type."""
+        return any(bound is not None for bound in (
+            self.min_length, self.max_length, self.min_gc, self.max_gc, self.go))
+
+    @property
+    def by_gc(self) -> bool:
+        return self.min_gc is not None or self.max_gc is not None
+
+    @property
+    def by_length(self) -> bool:
+        return self.min_length is not None or self.max_length is not None
+
+    def keeps(self, length: int, gc: float | None) -> bool:
+        """Whether a feature of this length and GC content passes the bounds."""
+        if self.min_length is not None and length < self.min_length:
+            return False
+        if self.max_length is not None and length > self.max_length:
+            return False
+        if self.by_gc:
+            if gc is None:
+                return False
+            if self.min_gc is not None and gc < self.min_gc:
+                return False
+            if self.max_gc is not None and gc > self.max_gc:
+                return False
+        return True
+
+
+@dataclass
+class FilteredFeatures:
+    """One page of filtered features (D-126)."""
+
+    #: Each feature with its GC content (None when not read).
+    rows: list[tuple[StoredFeature, float | None]]
+    #: How many features of the type this page looked at.
+    looked: int
+    #: The row after which the next page goes on; None when nothing is left.
+    after: int | None
+    #: The GO terms the filter's GO text stands for, with their names.
+    terms: list[tuple[str, str | None]] = field(default_factory=list)
+    #: How many genes carry one of those terms.
+    carriers: int = 0
+
+
+def gc_content(reader: AssemblySequence, item: StoredFeature) -> tuple[float | None, int]:
+    """The GC content of a feature's own rows (a gene's span; a CDS's coding
+    rows, joined), as a percentage of its A, C, G and T, and the bases read.
+    None for a feature with no A, C, G or T, all Ns."""
+    strong = known = read = 0
+    for segment in item.segments:
+        bases = reader.fetch(item.seqid, segment.start, segment.end).upper()
+        read += len(bases)
+        g_c = bases.count("G") + bases.count("C")
+        strong += g_c
+        known += g_c + bases.count("A") + bases.count("T")
+    return (round(100 * strong / known, 1) if known else None), read
+
+
+def _bases_of(item: StoredFeature) -> int:
+    """How many bases a feature's own rows hold, as GC content reads them."""
+    return sum(segment.end - segment.start + 1 for segment in item.segments)
+
+
+def go_terms_asked(text: str, terms_of: dict[int, set[str]],
+                   names: dict[str, str]) -> list[str]:
+    """The GO terms a filter's GO text stands for, among the genome's own: the
+    term whose ID it is; else the term whose name it is, whatever the case;
+    else every term whose name holds all its words."""
+    held = set().union(*terms_of.values()) if terms_of else set()
+    asked = GO_ASKED.fullmatch(text.strip())
+    if asked:
+        go_id = f"GO:{asked.group(1)}"
+        return [go_id] if go_id in held else []
+    words = text.lower().split()
+    if not words:
+        return []
+    named = {go_id: " ".join((names.get(go_id) or "").lower().split()) for go_id in held}
+    exact = sorted(go_id for go_id, name in named.items() if name == " ".join(words))
+    if exact:
+        return exact
+    found = sorted(go_id for go_id, name in named.items()
+                   if all(word in name for word in words))
+    return found[:MAX_GO_TERMS]
+
+
 class PortalData:
     """The portal's read-only view of one database and its data directory."""
 
@@ -303,6 +418,7 @@ class PortalData:
         self._genomes: dict[int, Genome] = {}
         self._summaries: dict[int, dict] = {}
         self._aliases: dict[int, dict[str, list[str]]] = {}
+        self._go_by_gene: dict[int, tuple[dict[int, set[str]], dict[str, str]]] = {}
         # One summary at a time: each reads a whole genome's genes and CDS.
         self._summary_lock = threading.Lock()
         self.refresh()
@@ -617,6 +733,104 @@ class PortalData:
                 .offset((max(page, 1) - 1) * per_page).limit(per_page)).scalars())
             features = _whole_features(connection, genome.assembly_id, ids)
         return [features[row] for row in ids if row in features], total
+
+    def go_by_gene(self, genome: Genome) -> tuple[dict[int, set[str]], dict[str, str]]:
+        """Each protein-coding gene's GO terms and the terms' names, as the
+        summary finds them; worked out once per genome (D-126)."""
+        with self._lock:
+            known = self._go_by_gene.get(genome.assembly_id)
+        if known is not None:
+            return known
+        with self.engine.connect() as connection:
+            made = genome_summary.go_by_gene(connection, genome.assembly_id)
+        with self._lock:
+            self._go_by_gene[genome.assembly_id] = made
+        return made
+
+    def gc_of(self, genome: Genome, items: list[StoredFeature]) -> list[float | None]:
+        """The GC content of each feature a page lists, while the bases read stay
+        under ``SHOWN_GC_BASES``; None past that, or without the assembly file."""
+        try:
+            reader = self.sequence(genome)
+        except FileNotFoundError:
+            return [None] * len(items)
+        shown: list[float | None] = []
+        budget = SHOWN_GC_BASES
+        for item in items:
+            size = _bases_of(item)
+            if size > budget:
+                shown.append(None)
+                continue
+            try:
+                gc, read = gc_content(reader, item)
+            except (ValueError, KeyError):
+                gc, read = None, 0
+            budget -= read
+            shown.append(gc)
+        return shown
+
+    def filter_features(self, genome: Genome, wanted: FeatureFilter, *, after: int = 0,
+                        per_page: int = 100) -> FilteredFeatures:
+        """The features of one type that pass the filter, a page at a time, in the
+        order they were loaded, starting after row ``after`` (D-126).
+
+        Length and GO terms are known to the database or worked out once; GC
+        content is read from the assembly as the features are looked at. So
+        that one page never reads a whole large genome, a page stops at
+        ``per_page`` features found, ``FILTER_LOOK_LIMIT`` looked at or
+        ``FILTER_BASE_LIMIT`` bases read, whichever comes first, and says
+        where the next one goes on.
+        """
+        terms: list[tuple[str, str | None]] = []
+        go_rows: list[int] | None = None
+        if wanted.go:
+            terms_of, names = self.go_by_gene(genome)
+            asked = go_terms_asked(wanted.go, terms_of, names)
+            terms = [(go_id, names.get(go_id)) for go_id in asked]
+            chosen = set(asked)
+            go_rows = sorted(gene for gene, held in terms_of.items() if held & chosen)
+        reader = self.sequence(genome) if wanted.by_gc else None
+        rows: list[tuple[StoredFeature, float | None]] = []
+        looked = bases = 0
+        last = after
+        spent = False
+        with self.engine.connect() as connection:
+            def batch_after(row: int) -> list[int]:
+                if go_rows is not None:
+                    begin = bisect.bisect_right(go_rows, row)
+                    return go_rows[begin : begin + FILTER_BATCH]
+                return list(connection.execute(
+                    select(feature.c.feature_id).where(
+                        feature.c.assembly_id == genome.assembly_id,
+                        feature.c.feature_type == wanted.type_name,
+                        feature.c.segment_index == 0, feature.c.feature_id > row)
+                    .order_by(feature.c.feature_id).limit(FILTER_BATCH)).scalars())
+
+            carriers = len(go_rows) if go_rows is not None else 0
+            while not spent:
+                batch = batch_after(last)
+                if not batch:
+                    return FilteredFeatures(rows, looked, None, terms, carriers)
+                whole = _whole_features(connection, genome.assembly_id, batch)
+                for row in batch:
+                    last = row
+                    looked += 1
+                    item = whole.get(row)
+                    if item is not None and item.feature_type == wanted.type_name:
+                        gc = None
+                        # One feature longer than a page's reading has no GC
+                        # content here, and so passes no GC bound.
+                        if reader is not None and _bases_of(item) <= FILTER_BASE_LIMIT:
+                            gc, read = gc_content(reader, item)
+                            bases += read
+                        if wanted.keeps(item.end - item.start + 1, gc):
+                            rows.append((item, gc))
+                    if (len(rows) >= per_page or looked >= FILTER_LOOK_LIMIT
+                            or bases >= FILTER_BASE_LIMIT):
+                        spent = True
+                        break
+            more = bool(batch_after(last))
+        return FilteredFeatures(rows, looked, last if more else None, terms, carriers)
 
     def region(self, genome: Genome, text: str):
         """The region asked for, and the top-level features with a row in it.
