@@ -2,6 +2,29 @@
 
 Decisions referred to as D-0xx are in [docs/decisions.md](docs/decisions.md).
 
+## 0.13.0 (12 December 2026)
+
+Reading the database from Python, after the same co-author's request, and a
+fix that the tests of it found.
+
+### Added
+
+- `cgload.open`, cgload's Python interface (D-128): a database opened
+  read-only, with no portal or server, whose genomes give their features by
+  ID or name (`find`), at a position or in a region (`features_at`), or of a
+  type with the portal's filters (`features`); and each feature its parent,
+  children, descendants, sequences, GC content and GO terms. `docs/python.md`
+  and four scripts in `examples/python` show it; it is kept between versions
+  as the commands are.
+
+### Fixed
+
+- InterProScan's GO terms (D-129): each row kept only the first of the terms
+  in its column 14, which lists them with `|`; it now keeps them all. A genome
+  loaded with InterProScan results before 0.13.0 has the first term of each
+  row only: remove it and load it again. Features, eggNOG-mapper's and
+  gene2go's terms were not affected.
+
 ## 0.12.0 (7 December 2026)
 
 A filter that asks for less typing, after the same co-author's suggestions.

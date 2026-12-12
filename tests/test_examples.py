@@ -10,12 +10,17 @@ What these assert, stated before they were written:
   every one of their proteins, and give the genome's page GO terms.
 * ``docs/organism-file.md`` names every key ``cgload.config`` reads, and has
   the section the genome page links to.
+* The scripts in ``examples/python`` run on the GenBank example, and say
+  what its record says: where each gene is, the genes at a position, and its
+  proteins, the record's own /translation (D-128).
 """
 
 from __future__ import annotations
 
 import re
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -94,3 +99,46 @@ def test_the_reference_names_every_key_and_the_linked_section():
         for key in keys:
             assert f"| `{key}` |" in text, (table, key)
     assert re.search(r"^## GO terms$", text, re.M)       # organism-file.md#go-terms
+
+
+def test_the_python_examples_say_what_the_record_says(tmp_path):
+    shutil.copytree(EXAMPLES / "genbank", tmp_path / "genbank")
+    database = tmp_path / "fly.db"
+    url = f"sqlite:///{database}"
+    _run("init", "--db-url", url)
+    _run("load", "--config", str(tmp_path / "genbank" / "organism.toml"),
+         "--data-dir", str(tmp_path / "data"), "--db-url", url)
+    _run("index", "--db-url", url)
+
+    def script(name: str, *args: str) -> list[list[str]]:
+        said = subprocess.run([sys.executable, str(EXAMPLES / "python" / name),
+                               str(database), *args], capture_output=True, text=True,
+                              check=True, cwd=tmp_path).stdout
+        return [line.split("\t") for line in said.splitlines()]
+
+    record = (EXAMPLES / "genbank" / "dscam1_region.gbff").read_text()
+    # gene complement(5001..68976) /gene="Dscam1" /locus_tag="Dmel_CG17800"
+    assert script("genes_by_name.py", "dscam1", "Dmel_CG12164") == [
+        ["Dmel_CG17800", "Dscam1", "NT_033778.4", "5001", "68976", "-"],
+        ["Dmel_CG12164", "CG12164", "NT_033778.4", "1", "572", "+"]]
+    assert script("genes_at.py", "NT_033778.4", "20000") == [["Dscam1", "-", "5001", "68976"]]
+    assert [row[:2] for row in script("long_genes.py", "10000")] == [["Dscam1", "63976"]]
+    fasta = subprocess.run([sys.executable, str(EXAMPLES / "python" / "proteins.py"),
+                            str(database)], capture_output=True, text=True, check=True,
+                           cwd=tmp_path).stdout
+    proteins = dict(zip(re.findall(r"^>(\S+)", fasta, re.M),
+                        re.findall(r"^([A-Z*]+)$", fasta, re.M), strict=True))
+    cds = {}                                    # each CDS of the record: partial?, /translation
+    for block in re.split(r"\n(?=     \S)", record.split("\nORIGIN", 1)[0]):
+        if re.match(r"\s+CDS\s", block):
+            location = re.split(r"\n\s+/", block, maxsplit=1)[0]
+            name = re.search(r'/protein_id="([^"]+)"', block).group(1)
+            text = re.search(r'/translation="([^"]+)"', block).group(1)
+            cds[name] = ("<" in location or ">" in location, re.sub(r"\s", "", text))
+    assert set(proteins) == set(cds) and len(cds) == 5
+    for name, protein in proteins.items():
+        partial, translation = cds[name]
+        if partial:                             # <1..96: the record holds its end only
+            assert translation.endswith(protein.rstrip("*")), name
+        else:
+            assert protein.rstrip("*") == translation, name

@@ -12,6 +12,18 @@ explained in [docs/organism-file.md](../docs/organism-file.md).
 | [`genbank/`](genbank/organism.toml) | *Drosophila melanogaster*, 74 kb of chromosome arm 2R around Dscam1 | a GenBank flat file as the annotation, instead of GFF3 | nothing |
 | [`refseq/`](refseq/organism.toml) | *Saccharomyces cerevisiae* S288C, RefSeq GCF_000146045.2, 12 Mb | a whole genome as NCBI serves it, and GO terms from NCBI Gene's gene2go | `sh get.sh`: 4 MB from NCBI |
 
+## From Python
+
+[`python/`](python) holds four scripts that read a loaded database with
+`cgload.open` ([docs/python.md](../docs/python.md)): a gene by name, the genes
+at a position, every protein as FASTA, and long genes with their GC content
+and GO terms. From a folder where `cgload portal` has run:
+
+```console
+python ../python/genes_by_name.py cgload.db GAL4
+python ../python/genes_at.py cgload.db chrXVI 79711
+```
+
 ## One genome
 
 From the example's folder, either step by step:

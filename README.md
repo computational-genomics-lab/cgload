@@ -304,6 +304,26 @@ deletes the data directory only when that directory's `manifest.json` names
 the assembly and its FASTA checksum (D-084). `--keep-files` removes only the
 rows.
 
+## From Python
+
+`cgload.open` reads a database from a script, read-only, with no portal or
+server running (D-128):
+
+```python
+import cgload
+
+yeast = cgload.open("cgload.db").genome()
+for gene in yeast.find("GAL4", type="gene"):                # by name or ID
+    print(gene.id, gene.seqid, gene.start, gene.end, gene.strand)
+for gene in yeast.features_at("chrXVI", 79_711, type="gene"):   # at a position
+    print(gene.name)
+proteins = {cds.id: cds.sequence("protein") for cds in yeast.features("CDS")}
+```
+
+[docs/python.md](docs/python.md) shows the rest: a gene's family and
+sequences, GC content, GO terms, and the portal's filters;
+[examples/python](examples/python) has four scripts that use it.
+
 ## Deliberately out of scope
 
 The portal reads; it does not edit, upload or keep accounts. Writing to the

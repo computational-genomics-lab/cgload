@@ -1208,3 +1208,23 @@ not what it does, and Figure 8b shows 0.11.0's form.
 
 Tests: 795 in `tests/` (782 in CI's selection). With BLAST+ on the path: 780
 passed, 1 skipped (pysam), 1 expected failure (D-059). Lint clean.
+
+## 12 December 2026: 0.13.0, reading the database from Python
+
+The co-author asked for a Python module that reads the database without the
+portal running, with examples like pyensembl's. cgload had the parts
+(`cgload query` and the portal's data layer) but no supported interface:
+`cgload.open` is one now (D-128), with `docs/python.md` and four scripts in
+`examples/python`, run in CI on the GenBank example.
+
+Its tests check every answer against the input files read in the test, and
+one check failed: a Fusarium gene's GO terms lacked terms that InterProScan
+gave its proteins. InterProScan separates the GO terms of a row with `|`, and
+cgload split them with eggNOG's comma, so each row kept its first term
+(D-129). Fixed, with a test that counts the terms with a pattern on the raw
+file. Features, eggNOG-mapper's and gene2go's terms were never affected, nor
+any result of the paper; but it is the kind of silent loss the paper is
+about, in a part `load` does not count, and the paper now says so.
+
+Tests: 806 in `tests/` (793 in CI's selection). With BLAST+ on the path: 791
+passed, 1 skipped (pysam), 1 expected failure (D-059). Lint clean.

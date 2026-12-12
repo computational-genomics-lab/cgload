@@ -1,5 +1,17 @@
-"""cgload: relational loading of genome annotations."""
+"""cgload: relational loading of genome annotations.
 
-__all__ = ["__version__"]
+From Python, ``cgload.open("cgload.db")`` reads a loaded database (D-128); see
+``cgload.api`` and ``docs/python.md``.
+"""
 
-__version__ = "0.12.0"
+__all__ = ["__version__", "open"]
+
+__version__ = "0.13.0"
+
+
+def open(location, *, data_dir=None):  # noqa: A001 - like gzip.open and tarfile.open
+    """Open a cgload database for reading from Python: a SQLite file, or a
+    SQLAlchemy URL. See ``cgload.api``."""
+    from cgload.api import open as open_database
+
+    return open_database(location, data_dir=data_dir)

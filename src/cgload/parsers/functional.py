@@ -232,7 +232,8 @@ def _split_terms(raw: str, analysis: str) -> Iterator[str]:
 
 #: The 11 mandatory TSV columns, in order. Columns 12-15 (InterPro accession and
 #: description, GO terms, pathways) are present only with the relevant flags, so
-#: they are read when there and not required.
+#: they are not required. The InterPro entry and the GO terms are read when there;
+#: the pathways (column 15) are not stored.
 INTERPRO_COLUMNS = (
     "protein_accession",
     "md5",
@@ -319,11 +320,15 @@ def parse_interproscan(path: Path) -> FunctionalFile:
                         protein_end=stop,
                     )
                 )
+        # Column 14: the GO terms of the InterPro entry, separated by "|", each
+        # with the source that gave it in newer versions:
+        # GO:0005515(InterPro)|GO:0016787(PANTHER). Read before 0.13.0 with
+        # eggNOG's comma, which kept the first term of each row only (D-129).
         if len(extra) > 2:
-            for accession in _split_terms(_clean(extra[2]) or "", "GO"):
-                hits.append(
-                    Hit(query_id=query, analysis="GO", accession=accession.split("(")[0])
-                )
+            for term in (_clean(extra[2]) or "").split("|"):
+                accession = term.split("(")[0].strip()
+                if accession and accession not in EMPTY_VALUES:
+                    hits.append(Hit(query_id=query, analysis="GO", accession=accession))
 
     if not queries:
         raise FunctionalParseError(path, 0, "contains no rows")

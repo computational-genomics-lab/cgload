@@ -3547,3 +3547,79 @@ the GFF3 file by hand, the same genes; a click elsewhere folds the list away;
 typing 1,000 in the box moves the length handle to step 105 of 200, where the
 log scale puts it; a type other than gene hides the GO terms and disables
 them; the address carries no empty box; the console shows no error.
+
+## D-128 — Reading the database from Python
+
+**Asked by the same co-author, after 0.12.0.** Researchers fetch genes,
+transcripts and exons for analyses of their own, and the JSON API needs the
+portal running; he asked for a Python module that queries the database
+directly, with examples, as pyensembl's `genes_by_name` and `genes_at_locus`.
+
+**Decided: `cgload.open`, a small interface kept like the command line.**
+`cgload.open(path_or_url)` opens a database read-only, through the same
+read-only engine as the portal (SQLite in read-only mode with `query_only`,
+PostgreSQL in read-only transactions), and returns a `Database`; its genomes
+are found by assembly ID, accession or name. A `Genome` answers what the
+portal and `cgload query` answer, with their code: `find` (an exact ID, or a
+name, symbol, locus tag or cross-reference in any case, through the search
+index, so names need `cgload index`, with a warning when it is missing);
+`features_at` (rows overlapping a position or region, the sequence named by
+any of its names, through `query.in_region`); `features` (every feature of a
+type in load order, with the portal's filter: length, GC content and GO terms,
+D-126, D-127); `sequence` (a stretch of the assembly). A `Feature` has its ID,
+name, canonical type, place, rows and attributes, and gives its `parent`,
+`children` and `descendants`, its sequences as the portal offers them
+(genomic, spliced, and for a CDS its coding sequence and protein), its GC
+content and, for a gene, its GO terms. Four scripts in `examples/python`
+use it, and `docs/python.md` shows each part on yeast.
+
+What this module names is cgload's Python interface, to be kept between
+versions as the commands are, with changes announced in the changelog; the
+rest of the package is not, and its classes stay free to change. A GO term
+asked for with a type other than gene is refused, where the portal lists
+genes: a script should say what it means.
+
+Not done: writing through Python (the database is changed only by `load` and
+`remove`, which check what they do); a pandas or Bioconductor layer, which a
+few lines on top give (`docs/python.md`).
+
+Tested in `tests/test_api.py` against the input files read in the test: the
+features at a place are those whose rows overlap it in the GFF3 file; every
+feature of a type is listed once, as many as the file has; parents, children
+and descendants follow the file's Parent links; each whole CDS's protein is
+the GenBank record's own /translation, and of a CDS that runs past the
+record (`<1..96`), the part the record holds, which ends it; a transcript's
+spliced sequence, GC content and stretches of a sequence are the record's
+bases; each gene's GO terms are those the functional files give its
+proteins. The file's bytes are the same after every question. In
+`tests/test_examples.py` the four scripts run on the GenBank example. On
+yeast, `find("GAL4")` took 0.6 s on first use, listing all 6,459 genes 0.6 s,
+and the genes with cytoplasm or nucleus, 3,422, 0.4 s.
+
+## D-129 — Every GO term of an InterProScan row
+
+**Found while testing D-128.** A gene's GO terms, checked against the
+eggNOG-mapper and InterProScan files read in the test, lacked terms that
+InterProScan gave its proteins. InterProScan's column 14 lists the GO terms of
+the InterPro entry separated by `|` (`GO:0016787(InterPro)|GO:0005975(InterPro)`),
+and cgload split it with eggNOG's comma, then cut each value at its `(`; so
+each row kept its first term and lost the others, without a message. Since
+the first version that read column 14.
+
+**Fixed:** column 14 is split on `|`, each term cut at its `(`, and an exact
+duplicate collapses as before. `tests/test_functional.py` counts the terms of
+the test file with a pattern on its raw lines, apart from the parser, and
+compares them with what the parser gives; `tests/test_api.py` compares each
+gene's terms with the files.
+
+What it touched: GO terms from InterProScan only. eggNOG-mapper's terms,
+which come comma-separated, gene2go's, and every feature, which `verify`
+counts, were never affected, and neither was any result of the paper, whose
+benchmark loaded no functional files and whose Figure 8 shows gene2go's terms.
+A genome loaded with InterProScan results by an earlier version has the first
+term of each row only, and is put right by removing it and loading it again.
+
+`load` checks that every protein of a functional file matched a feature, and
+records how many did; it does not count the assignments it stores against the
+file, which would have caught this. That count is on the roadmap
+(known-limitations.md).

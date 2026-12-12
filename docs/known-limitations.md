@@ -133,6 +133,13 @@ sequence in it.
 - **Excluding sequences requires filtering the input.** There is no
   `--exclude-sequences` flag yet; to load part of an assembly, filter the GFF3
   and FASTA beforehand.
+- **Functional assignments are not counted against their file** (D-129).
+  `load` checks that every protein of an eggNOG-mapper or InterProScan file
+  matched a feature, and records how many did, but it does not count the
+  assignments it stores against those in the file, as `verify` counts
+  features. Such a count would have caught the InterProScan GO terms that
+  versions before 0.13.0 dropped. InterProScan's pathways (column 15) are not
+  stored.
 - **Digits other than 0 to 9 stop two readers with a traceback** (D-126). A
   GenBank `/codon_start`, or a count in NCBI's `*_feature_count.txt`, written
   as `²` or the like passes Python's `isdigit` and fails `int`, so `load` or

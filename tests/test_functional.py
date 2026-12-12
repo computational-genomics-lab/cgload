@@ -105,6 +105,22 @@ def test_multi_valued_cells_become_several_hits():
     assert len(go) > len({hit.query_id for hit in go})
 
 
+def test_every_go_term_of_an_interproscan_row_becomes_a_hit():
+    """Column 14 lists its GO terms with "|" (D-129); before 0.13.0 they were
+    split with eggNOG's comma, and each row kept its first term only. Counted
+    here with a pattern on the raw file, apart from the parser."""
+    path = FIXTURES / "interproscan_fgraminearum.tsv"
+    expected = set()
+    for line in path.read_text().splitlines():
+        columns = line.split("\t")
+        if len(columns) > 13:
+            expected |= {(columns[0], term) for term in re.findall(r"GO:\d{7}", columns[13])}
+    parsed = parse_functional(path)
+    found = {(hit.query_id, hit.accession) for hit in parsed.hits if hit.analysis == "GO"}
+    assert found == expected
+    assert len(found) > sum(1 for line in path.read_text().splitlines() if "GO:" in line)
+
+
 def test_interproscan_column_count_is_validated(tmp_path):
     path = tmp_path / "short.tsv"
     path.write_text("XP_1.1\tmd5\t100\tPfam\tPF00067\n")
