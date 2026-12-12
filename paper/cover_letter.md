@@ -19,7 +19,8 @@ read-only portal, installing BLAST+ if the computer has none: search by gene
 name, product or functional term, features filtered by type, length, GC
 content or GO term, gene pages with a genome browser that also shows a
 visitor's own tracks, sequences and proteins, BLAST against the genomes and
-their proteins, and the record of how each genome was loaded.
+their proteins, and the record of how each genome was loaded. Python scripts
+can read the same database directly.
 
 We compared cgload with gffutils, txdbmaker and python-chado on 30 RefSeq
 genomes (18.0 million features), under a protocol fixed and tagged before the

@@ -10,7 +10,7 @@ repository's git history and can be checked there.
 
 ## Which model, and how it was used
 
-Claude (Anthropic), from 20 August to 7 December 2026, mainly the model
+Claude (Anthropic), from 20 August to 12 December 2026, mainly the model
 Claude Opus 5.5. The model worked on a copy of the repository and could not
 reach the lab server: every benchmark run was started by the authors on that
 server, and the authors sent the results back to the model. Every commit the
@@ -29,10 +29,11 @@ before the trailer was used; the model versions used for them were not
 recorded. The other two are small edits by the authors on 10 and 12 November
 2026 (the full text of the MIT licence, and the removal of internal review
 notes). The commits that the model wrote after `v0.2.2` carry the trailer too:
-up to version 0.11.0, the one the paper describes (with the portal, BLAST,
+up to version 0.13.0, the one the paper describes (with the portal, BLAST,
 `cgload portal`, the genome summaries, `cgload gene2go`, the exit status of
-`verify` and the portal's additions of versions 0.8.0 to 0.11.0), 119 of the
-132 commits carry one, 116 of them naming Claude Opus 5.5.
+`verify`, the portal's additions of versions 0.8.0 to 0.12.0 and the Python
+interface of 0.13.0), 122 of the 135 commits carry one, 119 of them naming
+Claude Opus 5.5.
 
 ## What the model did
 
@@ -78,9 +79,14 @@ up to version 0.11.0, the one the paper describes (with the portal, BLAST,
   clearer page for a genome without GO terms (version 0.8.0, D-123); sequences
   shown on the page, to copy or download (0.9.0, D-124); other names for
   sequences, and lists of features by type (0.10.0 and 0.10.1, D-125); and
-  filters of features by length, GC content and GO term (0.11.0, D-126). It
-  wrote each with its tests, and checked each in a browser on the yeast
-  genome.
+  filters of features by length, GC content and GO term (0.11.0, D-126);
+  sliders for those filters and GO terms to pick (0.12.0, D-127); and a
+  Python interface that reads the database without the portal (0.13.0,
+  D-128). It wrote each with its tests, and checked each in a browser or a
+  script on the yeast genome. The tests of the Python interface, which compare
+  each answer with the input files, found that cgload kept only the first GO
+  term of each InterProScan row; the model fixed it and the paper says so
+  (D-129).
 - **The census and the benchmark.** It helped write the census scripts
   (`survey/`). It drafted the benchmark protocol (`benchmark/PROTOCOL.md`) with
   the authors, wrote the benchmark scripts and their tests (`benchmark/`), wrote
@@ -97,7 +103,8 @@ up to version 0.11.0, the one the paper describes (with the portal, BLAST,
   the genome browser's tracks and the one-line key under the gene model, which
   the legend gives instead, and changes nothing else. On 30 November and
   1 December, at the authors' request, it added Figure 8 to the same script,
-  and on 5 December its panel b. Its inputs are
+  and on 5 December its panel b, made again on 12 December with the form of
+  version 0.13.0. Its inputs are
   *S. cerevisiae*'s RefSeq files, as the benchmark read them, and the lines of
   NCBI's gene2go file for its genes; the authors took them from the lab
   server. The script loads the genome with `cgload portal`, adds the GO terms
@@ -144,7 +151,7 @@ the repository, and every result in the paper comes from those runs
 (`paper/data/benchmark-run-2.2/`, `paper/data/columns-v0.2.2/`,
 `paper/data/portal-v0.3.0/`, `paper/data/blast-v0.4.0/`,
 `paper/data/blast-v0.4.1/` and, after the benchmark, `paper/data/gffbase-v0.7.1/`). The test suite
-(791 tests, and 33 more for the
+(806 tests, and 33 more for the
 benchmark) runs in continuous integration on every push, on Linux, macOS and
 Windows. The authors reviewed the code, the
 results and the text, and are responsible for them.

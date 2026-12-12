@@ -72,7 +72,7 @@ QUERY_PROTEIN, QUERY_FROM, QUERY_TO = "NP_001246173.1", 201, 320
 #: Figure 8: the summary of S. cerevisiae S288C, one of the benchmark's genomes.
 YEAST = "GCF_000146045.2"
 #: Figure 8b: how many genes of the list it shows.
-LISTED_ROWS = 8
+LISTED_ROWS = 6
 SURVEY = REPO / "survey" / "results" / "survey.tsv"
 GENOMES = REPO / "benchmark" / "genomes.tsv"
 

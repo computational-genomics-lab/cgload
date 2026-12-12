@@ -35,7 +35,8 @@ study measuring this with real files.
 SQLite or PostgreSQL in one transaction, compares what it stored with an
 independent count of the input, and rolls back a load that falls short.
 `cgload portal` serves it as a read-only web portal with search,
-feature filters, gene pages, a genome browser and BLAST. Under a protocol fixed beforehand, we
+feature filters, gene pages, a genome browser and BLAST; Python scripts can
+read it directly. Under a protocol fixed beforehand, we
 compared cgload with three loaders on 30 RefSeq genomes, against a reference
 reading sharing no code with any loader. cgload stored 18,017,606 features
 unchanged in every field compared, declared its 12 repairs and lost none.
@@ -402,7 +403,11 @@ file had it, from `source_type`, and adds no row that the input did not have.
 the dialect detected in it, its parent, and how the parent was found. `cgload stats` counts features by their original and
 canonical types, and `cgload remove` deletes an assembly's rows and folder in
 one transaction. Because the database is plain SQL, it can also be read with
-any SQL client.
+any SQL client. From Python, `cgload.open` reads it with the same code as the
+portal and `cgload query`, without either running: a genome's features by ID
+or name, at a position or of a type with the portal's filters, and each
+feature's parent, children, sequences, GC content and GO terms
+(`docs/python.md`).
 
 ## The portal
 
@@ -457,11 +462,11 @@ the server makes. It then gives the genome's
 counts by feature type and the record of its load, read from the manifest: the
 checks that `cgload load` ran and their outcome, any repairs, and the input
 files with their SHA-256 checksums (Figure 3c). Each feature type on that page
-leads to a list of its features, and a form there filters them by length, by
-GC content, which the portal reads from the assembly when asked, and, for
-genes, by GO term, given by its identifier, its name or words of names; each
-GO term of the summary's chart leads to the list of the genes that carry
-it.
+leads to a list of its features, and a form there filters them by length and
+by GC content, read from the assembly when asked, with sliders or exact
+values, and, for genes, by GO terms picked from those most genes carry or
+given by an identifier, a name or words of names; each GO term of the
+summary's chart leads to the list of the genes that carry it.
 
 *GO terms from NCBI.* RefSeq's annotation files carry no GO terms, but NCBI's
 Gene database [@ncbigene] assigns them to genes and publishes them for every
@@ -539,7 +544,7 @@ server that adds HTTPS and a password.
 ## Use of large language models
 
 We used Claude, a large language model made by Anthropic [@claude], mainly the
-model Claude Opus 5.5, from 20 August to 7 December 2026. Under the authors'
+model Claude Opus 5.5, from 20 August to 12 December 2026. Under the authors'
 direction it wrote and changed code, tests and documentation of cgload,
 including its portal, and of the census; drafted the benchmark protocol with
 us and wrote the benchmark scripts; analysed the results of each run; wrote
@@ -561,8 +566,8 @@ The authors ran every benchmark step on their own server, from the scripts in
 the repository, and every result in this paper comes from those runs. The
 authors reviewed the code, the results and this text, and are fully responsible
 for all of them. Claude's work is public in the repository's history: from 14
-October 2026 each commit it wrote names it in the commit message (119 of the
-132 commits up to version 0.11.0, the one described), and its draft of this manuscript is
+October 2026 each commit it wrote names it in the commit message (122 of the
+135 commits up to version 0.13.0, the one described), and its draft of this manuscript is
 `paper/manuscript.md`. Additional file 1 gives the details.
 
 # Results
@@ -744,12 +749,14 @@ its loading, checks, index and BLAST searches are those of 0.5.0. Version
 tier that applies did not run (D-122), where it had exited 0, and stops a
 genome's page from rounding a share of genes up to 100%. It also adds the
 scripts of the comparison with gffbase. Its loading, checks, index, BLAST and
-pages are otherwise those of 0.7.0. Versions 0.8.0 to 0.11.0, the last of
+pages are otherwise those of 0.7.0. Versions 0.8.0 to 0.13.0, the last of
 which this paper describes, add to the portal a visitor's own tracks,
 sequences shown on the page, other names for sequences, and lists of features
-by type with their filters (D-123 to D-126), and make `cgload load` name any
-key of an organism file that it does not know; what they load, check and
-store is that of 0.7.1.
+by type with their filters (D-123 to D-127); add a Python interface to the
+database (D-128); make `cgload load` name any key of an organism file that it
+does not know; and keep every GO term of an InterProScan row, where earlier
+versions kept the first of each row without a message (D-129). The features
+they load, their checks and their schema are those of 0.7.1.
 The query code changed between the two commits (see "Changes after the first
 run"), and the timing was measured after that change.
 
@@ -1415,7 +1422,7 @@ predicted. A user who needs those checked has to compare the database with the
 file feature by feature, as our round trip does, and that comparison is not
 part of `cgload verify`. Checking identity as well, for instance by comparing
 the set of IDs and of child and parent pairs, would close much of this gap at
-little cost; it is not in version 0.11.0. The same blind spot hid a fault in
+little cost; it is not in version 0.13.0. The same blind spot hid a fault in
 cgload itself. Its export rounded scores to six significant digits, which
 changed 52 scores in human and mouse and no count; only the later comparison
 of columns 2, 6 and 8 showed it.
@@ -1510,9 +1517,13 @@ disk, to be deleted by hand.
 
 The portal, Q9 and Q10 came after the benchmark. Their procedures were fixed
 before they were run, but on the same 30 genomes that cgload had been corrected on, and
-Figures 3 and 4 show the repository's own test record. The portal's
-additions of versions 0.8.0 to 0.11.0, such as the filters, were tested on the
-repository's test records and on yeast, not measured on the 30 genomes. The portal's times were
+Figures 3 and 4 show the repository's own test record. The additions of
+versions 0.8.0 to 0.13.0, such as the filters and the Python interface, were
+tested on the repository's test records and on yeast, not measured on the 30
+genomes. `cgload load` does not count the functional assignments it stores
+against their file, as `verify` counts features: until version 0.13.0 it kept
+only the first GO term of each InterProScan row, without a message, which
+such a count would have caught (D-129). The portal's times were
 measured with the client on the server, so they leave out the network and the
 time a browser takes to draw igv.js. They are also the times of one process,
 which answered about 40 requests a second however many clients asked at once;
@@ -1581,12 +1592,12 @@ other loaders and other files.
   {{blast:blast_version}}), which `cgload portal` installs on Linux and macOS
 - License: MIT
 - Any restrictions to use by non-academics: none
-- Version described: 0.11.0 (tag `v0.11.0`; source archive in Additional file 9)
+- Version described: 0.13.0 (tag `v0.13.0`; source archive in Additional file 9)
 - RRID:SCR_029282
 - bio.tools ID: biotools:cgload
-- Archived version: Software Heritage, swh:1:rel:aba22de07b5e5d202022708e77592822d99d733b (release v0.11.0),
-  https://archive.softwareheritage.org/swh:1:rel:aba22de07b5e5d202022708e77592822d99d733b;origin=https://github.com/computational-genomics-lab/cgload.
-  Release v0.7.1, whose loading, checks and database v0.11.0 keeps, is
+- Archived version: Software Heritage, swh:1:rel:41acd7af81e4f911569d1ad125ae8c0b4e051f22 (release v0.13.0),
+  https://archive.softwareheritage.org/swh:1:rel:41acd7af81e4f911569d1ad125ae8c0b4e051f22;origin=https://github.com/computational-genomics-lab/cgload.
+  Release v0.7.1, whose feature loading, checks and schema v0.13.0 keeps, is
   swh:1:rel:20c552e82c285515c77f691194dc9e84593f6bb3,
   https://archive.softwareheritage.org/swh:1:rel:20c552e82c285515c77f691194dc9e84593f6bb3;origin=https://github.com/computational-genomics-lab/cgload.
   Release v0.7.0, which differs from v0.7.1 in `verify`'s exit status, a share on
@@ -1604,10 +1615,10 @@ other loaders and other files.
 cgload is installed with pip from its repository, at the version described
 here; the portal comes with it:
 
-    pip install "git+https://github.com/computational-genomics-lab/cgload@v0.11.0"
+    pip install "git+https://github.com/computational-genomics-lab/cgload@v0.13.0"
 
 For PostgreSQL, add its driver:
-`pip install "cgload[postgres] @ git+https://github.com/computational-genomics-lab/cgload@v0.11.0"`.
+`pip install "cgload[postgres] @ git+https://github.com/computational-genomics-lab/cgload@v0.13.0"`.
 `cgload portal` installs BLAST+ itself on Linux and macOS when it is missing;
 elsewhere, install it from Bioconda or NCBI.
 
@@ -1616,7 +1627,7 @@ a small genome from its files to a running portal with BLAST in a few
 minutes, as a check that the installation works.
 
 The repository holds test data (`examples/minimal/`, `tests/fixtures/`) with
-expected outputs, a test suite of 791 tests, the benchmark protocol and
+expected outputs, a test suite of 806 tests, the benchmark protocol and
 scripts (`benchmark/`), and the portal's documentation (`docs/portal.md`).
 `paper/figures.py` and `paper/screenshots.py` make every figure and table of
 this paper from the results.
@@ -1662,8 +1673,8 @@ holds the superseded results of the repeated steps and the PostgreSQL server
 log. The test of gffbase, made afterwards, is `paper/data/gffbase-v0.7.1/` in
 the repository and Additional file 3. The reference readings are not
 included, because `benchmark/truth.py` rebuilds them from the input files.
-Release v0.11.0, the version described, is archived at Software Heritage as
-swh:1:rel:aba22de07b5e5d202022708e77592822d99d733b, release v0.7.1 as swh:1:rel:20c552e82c285515c77f691194dc9e84593f6bb3, and the source of
+Release v0.13.0, the version described, is archived at Software Heritage as
+swh:1:rel:41acd7af81e4f911569d1ad125ae8c0b4e051f22, release v0.7.1 as swh:1:rel:20c552e82c285515c77f691194dc9e84593f6bb3, and the source of
 release v0.7.0 at Zenodo, https://doi.org/10.5281/zenodo.24683469
 [@cgloadsoftware]. All
 input files are public RefSeq annotations, identified by accession, annotation
@@ -1861,8 +1872,8 @@ the genes' GeneIDs, added with `cgload gene2go`. The three root terms,
 molecular_function, biological_process and cellular_component, are annotations
 with the evidence code ND, which curators give a gene when they found nothing
 to annotate it with. (b) The page that the chart's first bar leads to: the
-genome's filter, filled in with that term, GO:0005737 (cytoplasm), the number
-of genes that carry it, 2,478, as the chart says, and the first eight of them
+genome's filter, with that term, GO:0005737 (cytoplasm), picked, the number
+of genes that carry it, 2,478, as the chart says, and the first six of them
 in the order of the annotation, each with its length and GC content.
 `paper/screenshots.py` loads the genome with `cgload portal`, adds the terms,
 serves the genome, photographs its page in Chromium and follows the first bar;
@@ -1903,7 +1914,7 @@ its coding sequences.
 build of its databases and their check, and how often its sampled proteins
 and stretches found themselves with each program, with the median time.
 
-**Additional file 9 (ZIP).** Source code of cgload, version 0.11.0: the
+**Additional file 9 (ZIP).** Source code of cgload, version 0.13.0: the
 repository at the time of submission, with its tests, the benchmark protocol
 and scripts, and the results of the benchmark and of the measurements of the
 portal and of BLAST.

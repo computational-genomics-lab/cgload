@@ -1228,3 +1228,18 @@ about, in a part `load` does not count, and the paper now says so.
 
 Tests: 806 in `tests/` (793 in CI's selection). With BLAST+ on the path: 791
 passed, 1 skipped (pysam), 1 expected failure (D-059). Lint clean.
+
+**The paper describes 0.13.0.** Reading the database adds a sentence on
+`cgload.open`, and the abstract says that Python scripts can read the
+database directly. Results says what 0.8.0 to 0.13.0 changed, D-129 among it;
+Limitations says that `load` does not count functional assignments, and that
+until 0.13.0 it kept only the first GO term of each InterProScan row without a
+message. Availability gives v0.13.0 and its SWHID
+(swh:1:rel:41acd7af81e4f911569d1ad125ae8c0b4e051f22). Figure 8 was made again
+from the same inputs with 0.13.0's form, the sliders and the GO terms to pick,
+and lists six genes instead of eight, to stay well under 225 mm: 170 × 214 mm.
+Figure 3 came out the same but for panel c, 2 pixels lower again, and Figure 4
+was not made again. The LLM statement counts 122 of the 135 commits up to
+v0.13.0 with a trailer, 119 of them naming Claude Opus 5.5. The changes went to
+the authors as tracked changes twice: on their Word file of 3 December, with
+everything since, and on the 0.11.0 version, with only what is new.
