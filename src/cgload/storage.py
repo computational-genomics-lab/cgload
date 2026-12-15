@@ -9,7 +9,8 @@ Layout, relative to the data directory root::
     <root>/
       .staging/<uuid>/            work in progress; never visible to a reader
       <organism>/<strain>/<assembly>/
-        assembly.fa               the copied assembly
+        assembly.fa               the copied assembly (decompressed, when the
+                                  file given was gzipped: D-131)
         assembly.fa.fai           the index (D-004)
         manifest.json             what was loaded, from where, under which
                                   vocabulary and cgload version
@@ -45,12 +46,14 @@ detected rather than silent, and the old directory is still under ``.staging``.
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import os
 import re
 import shutil
 import tempfile
+import zlib
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -58,7 +61,9 @@ from pathlib import Path
 
 from sqlalchemy import Connection, Engine, func, select
 
+from cgload.config import ConfigError
 from cgload.db.schema import assembly, vocabulary_meta
+from cgload.fasta import AssemblyReadError
 
 CHUNK = 1024 * 1024
 
@@ -73,6 +78,22 @@ def sha256_of(path: Path) -> str:
         while chunk := fh.read(CHUNK):
             h.update(chunk)
     return h.hexdigest()
+
+
+def is_gzip(path: Path) -> bool:
+    """Whether the file is gzip (or BGZF), by its first two bytes, not its name."""
+    with Path(path).open("rb") as fh:
+        return fh.read(2) == b"\x1f\x8b"
+
+
+def refuse_compressed_link(path: Path, *, copy: bool) -> None:
+    """A gzipped assembly is stored decompressed, so it cannot be hard-linked."""
+    if not copy and is_gzip(path):
+        raise ConfigError(
+            f"{Path(path).name} is gzipped, and --link would put the compressed file "
+            f"where cgload and genome browsers read plain FASTA. Load it without "
+            f"--link (it is then stored decompressed), or decompress it first."
+        )
 
 
 def slug(text: str) -> str:
@@ -104,16 +125,31 @@ class StagedLoad:
     replaces_interrupted: Path | None = None
 
     def place(self, source: Path, name: str, *, copy: bool = True) -> tuple[Path, str]:
-        """Copy (default) or hard-link a file into the staging directory.
+        """Copy (default) or hard-link a file into the staging directory; a
+        gzipped file is decompressed into it instead.
 
-        Returns the path relative to the data root, and the SHA-256. Copying
+        Returns the path relative to the data root, and the SHA-256 of the
+        file as stored. Copying
         is the default because the database and its data directory must stay
         self-contained: a referenced file that the user later edits or deletes
         makes every stored coordinate silently wrong.
         """
         destination = self.staging / name
         destination.parent.mkdir(parents=True, exist_ok=True)
-        if copy:
+        if is_gzip(source):
+            # Stored decompressed (D-131): pyfaidx, samtools and the portal's
+            # igv.js read a plain FASTA with its .fai; a gzipped one needs a
+            # .gzi index as well, and only BGZF has one.
+            refuse_compressed_link(source, copy=copy)
+            try:
+                with gzip.open(source, "rb") as packed, destination.open("wb") as plain:
+                    shutil.copyfileobj(packed, plain, CHUNK)
+            except (OSError, EOFError, zlib.error) as exc:
+                raise AssemblyReadError(
+                    f"{Path(source).name}: the gzipped assembly cannot be decompressed "
+                    f"({exc})"
+                ) from exc
+        elif copy:
             shutil.copy2(source, destination)
         else:
             os.link(source, destination)

@@ -23,7 +23,7 @@ from cgload.db.init import assert_vocabulary_current
 from cgload.db.removal import delete_assembly_rows
 from cgload.db.schema import assembly, organism, sequence_region, source_file, strain
 from cgload.fasta import index_and_read
-from cgload.storage import staged_load
+from cgload.storage import is_gzip, refuse_compressed_link, sha256_of, staged_load
 
 ASSEMBLY_FILENAME = "assembly.fa"
 
@@ -54,6 +54,7 @@ def register_assembly(
 
     if not config.fasta.exists():
         raise FileNotFoundError(f"assembly not found: {config.fasta}")
+    refuse_compressed_link(config.fasta, copy=copy)
 
     with staged_load(
         engine,
@@ -66,6 +67,7 @@ def register_assembly(
         conn = load.connection
 
         staged_fasta, fasta_hash = load.place(config.fasta, ASSEMBLY_FILENAME, copy=copy)
+        given_hash = sha256_of(config.fasta) if is_gzip(config.fasta) else fasta_hash
         index_path, regions = index_and_read(staged_fasta)
 
         organism_id = _upsert_organism(conn, config)
@@ -113,7 +115,7 @@ def register_assembly(
             insert(source_file).values(
                 assembly_id=assembly_id,
                 path=str(config.fasta),
-                sha256=fasta_hash,
+                sha256=given_hash,
                 file_format="fasta",
             )
         )

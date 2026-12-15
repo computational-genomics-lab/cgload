@@ -74,12 +74,26 @@ def unknown_keys(raw: dict) -> tuple[str, ...]:
 
 def assembly_name(genus: str, species: str, strain: str | None, assembly: str) -> str:
     """How the command line names an assembly: organism / strain / assembly,
-    without the strain when the organism file named none."""
-    parts = [f"{genus} {species}"]
+    without the strain when the organism file named none, and without the
+    assembly when it only repeats the strain or the organism (D-132): a genome
+    found by its file name, ``Phytophthora_infestans_T30-4.fa``, is
+    "Phytophthora infestans / T30-4", not "... / T30-4 / T30-4"."""
+    organism = f"{genus} {species}"
+    parts = [organism]
     if strain and strain != NO_STRAIN:
         parts.append(strain)
-    parts.append(assembly)
+    if not repeats(assembly, strain, organism):
+        parts.append(assembly)
     return " / ".join(parts)
+
+
+def repeats(assembly: str | None, strain: str | None, organism: str) -> bool:
+    """Whether an assembly's name says nothing its strain or organism did not."""
+    said = assembly.casefold().strip() if assembly else ""
+    return bool(said) and said in {
+        (strain or "").casefold().strip() if strain != NO_STRAIN else None,
+        organism.casefold().strip(),
+    }
 
 
 @dataclass(frozen=True)

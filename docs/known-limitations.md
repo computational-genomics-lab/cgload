@@ -105,6 +105,25 @@ sequence in it.
   the human annotation by type took 19.5 s, and writing out one *A. thaliana*
   chromosome 30.6 s (benchmark, query timing).
 - **Single-process only.** Concurrent loads against one database are untested.
+  Two `cgload sync` runs on one database at once are not supported: each
+  genome is still one transaction, but they would load the same genome twice
+  over, the second refused, and share one checksum cache.
+- **`sync` loads one genome at a time** (D-130). Every load is one transaction
+  on one connection, and SQLite takes one writer; 90 yeast-sized genomes took
+  the time given in the paper's Table S16. On SQLite, a portal that is reading
+  can hold the lock a replacement needs to commit, and that genome then fails
+  (and changes nothing); stop the portal during a sync that replaces genomes,
+  and restart it after, as after any load.
+- **`scan` names a genome from its base name first** (D-130). A base name that
+  starts with a genus and a species wins over what the files say, so
+  `Fusarium_graminearum.fa` holding another organism's genome is loaded under
+  the wrong name; `cgload scan` shows each name and where it came from before
+  anything loads, and a sheet corrects it. A genome nothing names is refused,
+  not guessed at.
+- **`sync` compares files by size and modification time between runs** (D-130).
+  A file replaced by another of the same size and modification time (a copy
+  made with its time preserved) is taken as unchanged until `--checksum` reads
+  it again.
 - **MySQL is untested at scale** and has no test at all. PostgreSQL 16 loaded
   and verified all 30 genomes of the benchmark, and runs a small end-to-end
   test in CI (`tests/test_postgresql.py`).

@@ -15,11 +15,13 @@ found, or that holds something else, stops the removal before anything changes;
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 from sqlalchemy import Engine, func, select
 
+from cgload.config import NO_STRAIN, assembly_name
 from cgload.db.removal import Footprint, delete_assembly_rows, footprint
 from cgload.db.schema import (
     annotation_run,
@@ -51,7 +53,7 @@ class RemovalPlan:
 
 def _label(row) -> str:
     version = f" {row.version}" if row.version else ""
-    return f"{row.genus} {row.species} / {row.strain} / {row.name}{version}"
+    return assembly_name(row.genus, row.species, row.strain, row.name) + version
 
 
 def plan_removal(
@@ -170,3 +172,67 @@ def remove_assembly(
                 + ". Nothing was removed. This is a bug in cgload; please report it."
             )
     return plan
+
+
+def _normal(text: str) -> str:
+    """A name as compared: case ignored, and ``/``, ``_``, ``·`` and runs of
+    spaces all one space, so a base name and a label compare equal."""
+    return " ".join(re.sub(r"[/_\u00b7]+", " ", text).casefold().split())
+
+
+def find_assemblies(engine: Engine, text: str) -> tuple[list[tuple[int, str]], bool]:
+    """The assemblies ``text`` names, as (assembly id, label), and whether it
+    named an organism (so may mean all of that organism's assemblies).
+
+    ``text`` is an accession (GCF_000146045.2), a genome's name as cgload prints
+    it (Phytophthora infestans / T30-4), with or without the assembly and its
+    version, the same with underscores (a file's base name), or an organism
+    (Saccharomyces cerevisiae), which names each of its assemblies.
+    """
+    wanted = _normal(text)
+    with engine.connect() as connection:
+        rows = connection.execute(
+            select(assembly.c.assembly_id, assembly.c.name, assembly.c.version,
+                   assembly.c.accession, strain.c.name.label("strain"), organism.c.genus,
+                   organism.c.species)
+            .select_from(assembly.join(strain).join(organism))
+            .order_by(assembly.c.assembly_id)
+        ).all()
+    exact, organism_named = [], []
+    for row in rows:
+        organism_name = f"{row.genus} {row.species}"
+        strain_name = "" if row.strain == NO_STRAIN else row.strain
+        version = row.version or ""
+        forms = {
+            row.accession or "",
+            f"{organism_name} {strain_name} {row.name} {version}",
+            f"{organism_name} {strain_name} {row.name}",
+            f"{organism_name} {row.strain} {row.name} {version}",
+            f"{organism_name} {row.strain} {row.name}",
+            assembly_name(row.genus, row.species, row.strain, row.name),
+        }
+        if strain_name:
+            forms.add(f"{organism_name} {strain_name}")
+        if {_normal(form) for form in forms if form.strip()} & {wanted}:
+            exact.append((row.assembly_id, _label(row)))
+        elif _normal(organism_name) == wanted:
+            organism_named.append((row.assembly_id, _label(row)))
+    if exact:
+        return exact, False
+    return organism_named, bool(organism_named)
+
+
+def near(engine: Engine, text: str, limit: int = 8) -> list[tuple[int, str]]:
+    """Assemblies whose names share a word with ``text``, to suggest."""
+    words = set(_normal(text).split())
+    with engine.connect() as connection:
+        rows = connection.execute(
+            select(assembly.c.assembly_id, assembly.c.name, assembly.c.version,
+                   strain.c.name.label("strain"), organism.c.genus, organism.c.species)
+            .select_from(assembly.join(strain).join(organism))
+            .order_by(assembly.c.assembly_id)
+        ).all()
+    found = [(row.assembly_id, _label(row)) for row in rows
+             if words & set(_normal(_label(row)).split())]
+    return found[:limit]
+

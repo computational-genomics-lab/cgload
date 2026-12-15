@@ -30,7 +30,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
 
 from cgload.assembly import ASSEMBLY_FILENAME
-from cgload.config import NO_STRAIN
+from cgload.config import NO_STRAIN, repeats
 from cgload.db.counts import feature_count_expression
 from cgload.db.engine import validated_url
 from cgload.db.export_source import StoredFeature, features_where
@@ -160,6 +160,9 @@ class Genome:
 
     @property
     def label(self) -> str:
+        # The assembly's name only where it adds to the organism's (D-132).
+        if repeats(self.name, self.strain, self.organism):
+            return self.full_name
         return f"{self.full_name} · {self.name}"
 
     def path(self, name: str) -> Path | None:

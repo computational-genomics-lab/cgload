@@ -32,6 +32,7 @@ the previous one is green in CI.
 | 19c | A filter that asks for less typing: sliders for length and GC content, GO terms to pick (D-127) | Each type's range is the file's; picked terms list the union of their genes, the same as gene2go and the GFF3 file give by hand | **done** in 0.12.0 |
 | 19d | Reading the database from Python: `cgload.open` (D-128) | Every answer matches the input files read in the test; the database's file is unchanged | **done** in 0.13.0 |
 | 19e | Counting functional assignments against their file at load, as `verify` counts features (D-129) | A dropped or added assignment fails the load | planned |
+| 19f | Many genomes at once: `scan`, `sync`, `remove --genome`; gzipped assemblies (D-130 to D-133) | A folder of 90 genomes loads with no organism file; a changed, renamed or deleted genome is replaced, moved or removed and every other assembly's rows and files are unchanged | **done** in 0.14.0 |
 | 20 | Alias files the portal's maintainer supplies: UCSC `chromAlias`, igv.js alias tables, NCBI's assembly report | A file naming GenBank accessions (`BK006935.2`) adds them to the annotation's own aliases, and a name that would mean two sequences is still refused | planned |
 | 21 | Sample-level data: expression, variants and other measurements of samples against a loaded reference | to be designed | planned for 1.1 |
 

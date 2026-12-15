@@ -3,8 +3,10 @@
 It runs, in order, what the separate commands do, and skips what is done:
 
 1. the database: created if there is none and genomes are given;
-2. each genome given (an organism TOML, as for ``cgload load``): loaded, with
-   every check of ``cgload load``, unless it is already in the database;
+2. each genome given: loaded, with every check of ``cgload load``, unless it
+   is already in the database. A genome is given as an organism file (TOML,
+   as for ``cgload load``), or as a folder or a sheet of many, as for
+   ``cgload sync``, whose changed genomes are replaced (D-130);
 3. the search index of every genome that has none (``cgload index``);
 4. BLAST+: found on the computer, or installed into cgload's own folder
    (``cgload.portal.install``), unless ``--no-blast``;
@@ -12,9 +14,10 @@ It runs, in order, what the separate commands do, and skips what is done:
    (``cgload blastdb``);
 6. the portal (``cgload serve``), read-only, with BLAST.
 
-A step that fails says why in a sentence. A genome that does not load stops
-the command before anything is served; a missing index or BLAST leaves the
-portal running without them, and says so. Run it again at any time: it does
+A step that fails says why in a sentence. Every genome given is tried; if any
+does not load, nothing is served, and the command lists each that did not
+(those that loaded stay loaded). A missing index or BLAST leaves the portal
+running without them, and says so. Run it again at any time: it does
 only what is not done yet. ``--prepare-only`` stops before step 6, for a
 portal that a service starts with ``cgload serve``.
 """
@@ -50,8 +53,8 @@ def _say(text: str) -> None:
     click.echo(text, err=True)
 
 
-def _plural(number: int, word: str) -> str:
-    return f"{number:,} {word}{'' if number == 1 else 's'}"
+def _plural(number: int, word: str, many: str | None = None) -> str:
+    return f"{number:,} {word if number == 1 else (many or word + 's')}"
 
 
 def loaded_assembly(engine, config) -> int | None:
@@ -97,7 +100,11 @@ def _load(engine, paths: tuple[Path, ...], data_dir: Path) -> None:
     from cgload.config import ignored_words, load_config
     from cgload.loader import load_organism
 
+    failed: list[str] = []
     for path in paths:
+        if path.is_dir() or path.suffix.lower() in (".tsv", ".tab"):
+            failed.extend(_sync(engine, path, data_dir))
+            continue
         try:
             config = load_config(path)
             if ignored_words(config):
@@ -112,14 +119,51 @@ def _load(engine, paths: tuple[Path, ...], data_dir: Path) -> None:
             report = load_organism(engine, config, data_dir)
         except INPUT_ERRORS as exc:
             _say(f"cgload portal: {path}: {exc}")
-            _say("  Nothing is served until every genome given loads; the genomes loaded "
-                 "before this one stay loaded.")
-            sys.exit(2)
+            failed.append(str(path))
+            continue
         checks = ", ".join(sorted({tier.name for tier in report.verification})) or "counts"
         _say(f"    assembly {report.assembly_id}: {_plural(report.region_count, 'sequence')}, "
              f"{_plural(report.feature_count, 'feature')}; every check passed ({checks})")
         for warning in report.warnings:
             _say(f"    warning: {warning}")
+    if failed:
+        _say(f"cgload portal: {_plural(len(failed), 'genome')} did not load: "
+             + "; ".join(failed) + ".")
+        _say("  Nothing is served until every genome given loads; the genomes that "
+             "loaded stay loaded, and the next run does only what is left.")
+        sys.exit(2)
+
+
+def _sync(engine, source: Path, data_dir: Path) -> list[str]:
+    """A folder or a sheet of genomes, as ``cgload sync`` without ``--prune``;
+    the names of those that did not load."""
+    from cgload.collection import Checksums, SheetError, apply, collect, plan
+
+    try:
+        found = collect(source)
+    except (SheetError, OSError, UnicodeDecodeError) as exc:
+        _say(f"cgload portal: {exc}")
+        return [str(source)]
+    checksums = Checksums(data_dir)
+    steps = plan(engine, found, checksums)
+    kept = len(steps.of("keep"))
+    _say(f"  genomes in {source}: {_plural(len(found.genomes), 'genome')}; "
+         f"{len(steps.of('load')):,} to load, {len(steps.of('replace')):,} to replace, "
+         f"{kept:,} loaded already")
+    failed = [f"{step.genome.label if step.genome.genus else step.genome.key} "
+              f"({step.why})" for step in steps.of("cannot")]
+    for name in failed:
+        _say(f"    cannot load {name}")
+    for step in steps.of("stay"):
+        _say(f"    assembly {step.loaded.assembly_id}, {step.loaded.label}: {step.why}")
+    steps.steps = [step for step in steps.steps if step.action != "remove"]
+    outcomes = apply(engine, steps, data_dir, checksums, log=lambda line: _say(f"  {line}"))
+    failed += [step_label(outcome.step) for outcome in outcomes if not outcome.ok]
+    return failed
+
+
+def step_label(step) -> str:
+    return step.genome.label if step.genome is not None else step.loaded.label
 
 
 def _index(engine) -> None:
@@ -185,8 +229,7 @@ def _blast(resolved: str, from_environment: bool) -> str | None:
 
 
 @click.command("portal")
-@click.argument("organisms", nargs=-1,
-                type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.argument("organisms", nargs=-1, type=click.Path(exists=True, path_type=Path))
 @click.option("--db-url", default=None,
               help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}, then {DEFAULT_DB_URL}.")
 @click.option("--data-dir", default="data", show_default=True,
@@ -205,10 +248,11 @@ def portal_command(ctx: click.Context, organisms: tuple[Path, ...], db_url: str 
                    blast_threads: int, blast_timeout: int) -> None:
     """Load genomes, index them, set up BLAST, and serve the portal: one command.
 
-    ORGANISMS are organism files (TOML), as cgload load reads them; none to
-    serve what the database holds. Each step is skipped when it is done
-    already, so the same command starts the portal again later. BLAST+ is
-    installed into cgload's own folder if the computer has none.
+    ORGANISMS are organism files (TOML), as cgload load reads them, or folders
+    or sheets of genomes, as cgload sync reads them; none to serve what the
+    database holds. Each step is skipped when it is done already, so the same
+    command starts the portal again later. BLAST+ is installed into cgload's
+    own folder if the computer has none.
     """
     from_environment = db_url is None and ENV_DB_URL in os.environ
     resolved = db_url or os.environ.get(ENV_DB_URL) or DEFAULT_DB_URL
@@ -218,7 +262,14 @@ def portal_command(ctx: click.Context, organisms: tuple[Path, ...], db_url: str 
     except click.UsageError as exc:
         _say(f"cgload portal: {exc.message}")
         sys.exit(2)
-    steps = [f"{_plural(len(organisms), 'genome')} to load" if organisms else None,
+    single = [path for path in organisms
+              if not (path.is_dir() or path.suffix.lower() in (".tsv", ".tab"))]
+    many = len(organisms) - len(single)
+    given_words = " and ".join(word for word in (
+        _plural(len(single), "genome") if single else None,
+        f"the genomes of {_plural(many, 'folder or sheet', 'folders or sheets')}"
+        if many else None) if word)
+    steps = [f"{given_words} to load" if organisms else None,
              "the search index", None if no_blast or not jobs else "BLAST",
              None if prepare_only else "the portal"]
     _say("cgload portal: " + ", then ".join(step for step in steps if step) + ".")

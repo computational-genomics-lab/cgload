@@ -59,7 +59,7 @@ from cgload.parsers.normalise import (
     normalise,
 )
 from cgload.parsers.tokenizer import tokenize
-from cgload.storage import sha256_of, staged_load
+from cgload.storage import is_gzip, refuse_compressed_link, sha256_of, staged_load
 from cgload.verify import Outcome, TierResult, naive_counts
 
 ANNOTATION_DIRECTORY = "annotation"
@@ -139,6 +139,7 @@ def load_organism(
     for entry in config.functional:
         if not entry.path.exists():
             raise FileNotFoundError(f"functional annotation not found: {entry.path}")
+    refuse_compressed_link(config.fasta, copy=copy)
 
     parsed = [_parse(annotation, repair_envelopes=repair_envelopes)
               for annotation in config.annotation]
@@ -157,6 +158,9 @@ def load_organism(
         connection = load.connection
 
         staged_fasta, fasta_hash = load.place(config.fasta, ASSEMBLY_FILENAME, copy=copy)
+        # The file as given, which is what `cgload sync` compares; for a gzipped
+        # assembly it is not the stored copy's (D-131).
+        given_hash = sha256_of(config.fasta) if is_gzip(config.fasta) else fasta_hash
         index_path, regions = index_and_read(staged_fasta)
 
         organism_id = _upsert_organism(connection, config)
@@ -183,7 +187,7 @@ def load_organism(
             insert(source_file).values(
                 assembly_id=assembly_id,
                 path=str(config.fasta),
-                sha256=fasta_hash,
+                sha256=given_hash,
                 file_format="fasta",
             )
         )
@@ -286,8 +290,10 @@ def load_organism(
                         "source": str(config.fasta),
                         "stored": load.relative(staged_fasta),
                         "sha256": fasta_hash,
-                        "mode": "copy" if copy else "link",
-                    },
+                        "mode": ("decompressed" if given_hash != fasta_hash
+                                 else "copy" if copy else "link"),
+                    }
+                    | ({"source_sha256": given_hash} if given_hash != fasta_hash else {}),
                     {"role": "index", "stored": load.relative(index_path)},
                 ]
                 + [

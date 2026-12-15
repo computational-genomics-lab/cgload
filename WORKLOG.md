@@ -1243,3 +1243,27 @@ was not made again. The LLM statement counts 122 of the 135 commits up to
 v0.13.0 with a trailer, 119 of them naming Claude Opus 5.5. The changes went to
 the authors as tracked changes twice: on their Word file of 3 December, with
 everything since, and on the 0.11.0 version, with only what is new.
+
+## 15 December 2026: 0.14.0, many genomes at once
+
+A colleague testing cgload on her own, to build a portal of 90 organisms, found
+that she would need 90 organism files, and asked for an uploader that finds an
+organism's files in a folder by a shared base name, loads each organism in
+turn, and lets one organism's records be corrected or deleted without touching
+the rest. Done as `cgload scan`, which finds the genomes and changes nothing,
+and `cgload sync`, which makes the database hold what the folder holds: it
+loads what is new, replaces what changed in one transaction per genome, and
+removes, with `--prune`, what was taken out of the folder (D-130). A sync is
+run again after every change, and an interrupted one is run again to finish,
+which an uploader would not do. With it: `cgload remove --genome` (D-133),
+gzipped assemblies (D-131), names that do not repeat themselves (D-132), and
+`cgload portal` taking folders and sheets.
+
+The first rule for matching files of different base names took the longest
+common start, at least one word; written out as a test, it gave
+`Phytophthora_sojae.gff3` to `Phytophthora_infestans_T30-4.fa`. It was replaced,
+before any release, by a rule that one base name must begin the other.
+
+Tests: 844 in `tests/` (831 in CI's selection). With BLAST+ on the path: 829
+passed, 1 skipped (pysam), 1 expected failure (D-059). Lint clean. The test of
+90 genomes for the paper is in the next entry.

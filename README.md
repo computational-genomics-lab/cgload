@@ -66,7 +66,26 @@ GFF3 or GenBank annotation, and any eggNOG-mapper or InterProScan results.
 the same with functional annotation, a GenBank record of *Drosophila*, and a
 whole RefSeq genome of yeast fetched from NCBI. Every key is explained in
 [docs/organism-file.md](docs/organism-file.md). Then `cgload portal
-mygenome.toml`, or several at once: `cgload portal genomes/*.toml`. The database is a single SQLite file
+mygenome.toml`, or several at once: `cgload portal genomes/*.toml`.
+
+**Many genomes, no organism files.** Name each genome's files with one base
+name, `Phytophthora_infestans_T30-4.fa.gz`, `Phytophthora_infestans_T30-4.gff3`,
+`Phytophthora_infestans_T30-4.emapper.annotations`, or keep them as NCBI,
+Ensembl or VEuPathDB name them, and give the folder:
+
+```console
+cgload scan genomes/            # the genomes it finds, and the name of each; changes nothing
+cgload sync genomes/            # load them; again after any change: only what changed is redone
+cgload sync genomes/ --prune    # and remove those whose files were taken out of the folder
+cgload remove --genome "Phytophthora infestans / T30-4"   # or one by name
+cgload portal genomes/          # sync, then index, BLAST and serve
+```
+
+A genome whose file changed is replaced in one transaction and no other genome
+is touched; `cgload scan --sheet genomes.tsv` writes the names to a sheet to
+correct and load instead. See [docs/many-genomes.md](docs/many-genomes.md).
+
+The database is a single SQLite file
 (`cgload.db`), with no server and no credentials; PostgreSQL works through
 the same code with `--db-url` and `pip install "cgload[postgres] @ git+https://github.com/computational-genomics-lab/cgload"`.
 
@@ -274,13 +293,18 @@ step, with eggNOG-mapper output loaded as well.
 ```
 cgload init      create the schema
 cgload load      load an organism; transactional
+cgload scan      find the genomes of a folder by their file names; changes nothing
+cgload sync      load, replace or remove genomes until the database holds the folder's
 cgload verify    completeness checks
 cgload explain   why one feature was linked the way it was
 cgload stats     counts per organism, assembly, feature type
 cgload export    write back out as GFF3
 cgload query     features by identifier, region or functional term; read-only
-cgload remove    remove an assembly, rows and files together; transactional
+cgload remove    remove an assembly, by ID or name, rows and files together; transactional
+cgload gene2go   add NCBI Gene's GO terms to the genomes NCBI annotated
 cgload index     build and check the portal's search index
+cgload blastdb   build and check the portal's BLAST databases
+cgload portal    from genome files or folders to a running portal, in one command
 cgload serve     the web portal; read-only
 ```
 
@@ -302,7 +326,7 @@ inside the file. Accessions match exactly, apart from a few listed spellings
 `remove` asks before it deletes anything; `--dry-run` shows what would go. It
 deletes the data directory only when that directory's `manifest.json` names
 the assembly and its FASTA checksum (D-084). `--keep-files` removes only the
-rows.
+rows. `--genome` names the assembly instead of its ID (D-133).
 
 ## From Python
 

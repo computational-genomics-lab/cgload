@@ -12,22 +12,26 @@ same answers as JSON. It only reads. Decisions D-111 to D-118 in
 $ cgload portal organism.toml
 ```
 
-From an organism file (the TOML that `cgload load` reads) to a running portal
-with BLAST, `cgload portal` does, in order, what the separate commands below
-do, and skips what is done already (D-118):
+From an organism file (the TOML that `cgload load` reads), or a folder or
+sheet of many genomes (as `cgload sync` reads them, [many genomes](many-genomes.md)),
+to a running portal with BLAST, `cgload portal` does, in order, what the
+separate commands below do, and skips what is done already (D-118):
 
 1. creates the database, if there is none and genomes are given;
 2. loads each genome given, with every check of `cgload load`, unless it is
-   loaded already; one that does not load stops the command, in a sentence,
-   before anything is served;
+   loaded already; a genome of a folder whose files changed is replaced, as
+   `cgload sync` replaces it, and none is removed. Every genome is tried; if
+   any does not load, the command lists each that did not, in a sentence, and
+   serves nothing;
 3. builds the search index of every genome that has none (`cgload index`);
 4. finds BLAST+, or installs it for itself (below);
 5. builds the BLAST databases of every genome that has none (`cgload blastdb`);
 6. starts the portal, read-only (`cgload serve`).
 
 Run it again and it does only what is not done: `cgload portal` alone starts
-the portal over what the database holds, and `cgload portal new.toml` adds a
-genome first. It takes every option of `cgload serve` (`--host`, `--port`,
+the portal over what the database holds, `cgload portal new.toml` adds a
+genome first, and `cgload portal genomes/` loads what the folder gained or
+changed. It takes every option of `cgload serve` (`--host`, `--port`,
 the BLAST settings), and:
 
 | Option | | |

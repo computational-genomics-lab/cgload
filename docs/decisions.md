@@ -3623,3 +3623,124 @@ term of each row only, and is put right by removing it and loading it again.
 records how many did; it does not count the assignments it stores against the
 file, which would have caught this. That count is on the roadmap
 (known-limitations.md).
+
+## D-130 — Many genomes: found by their file names, kept in step with a folder
+
+**Asked for by a colleague testing cgload,** who was building a portal of 90
+organisms and had to write 90 organism files, one per genome, each repeating
+its file names. She asked for an uploader that finds an organism's files in a
+folder by a shared base name, loads each organism in turn, and lets one
+organism's records be corrected or deleted without touching the rest.
+
+**Done as two commands rather than one uploader.** `cgload scan FOLDER` finds
+the genomes and changes nothing; `cgload sync FOLDER` makes the database hold
+what the folder holds. An uploader that loads what it finds answers the first
+run; the runs after it (a corrected annotation, a genome added, one taken
+away) would need a second tool, or a user who remembers which genomes are
+loaded. A sync that compares the folder with the database answers every run
+the same way, and stopped half-way, it is run again.
+
+Finding: files that share a base name are one genome, the base name being the
+name without compression, format and a short list of role words (`genomic`,
+`dna`, `toplevel`, `interproscan`); a folder that holds one assembly is one
+genome, which is how NCBI Datasets and a folder per genome lay them out;
+otherwise a file goes with the one assembly whose base name begins its own, or
+is begun by it, word by word. A rule that took the longest common start of the
+names, at least one word, was written first and dropped before it was used: it
+gave `Phytophthora_sojae.gff3` to `Phytophthora_infestans_T30-4.fa`, which share
+only the genus. Organism files (TOML) in the folder are read as `cgload load`
+reads them.
+
+Naming: from the base name when it starts with a genus and a species
+(`Genus_species_strain`, Ensembl's `Genus_species.Assembly`); otherwise from an
+NCBI Datasets report, a GenBank record, the GFF3's pragmas and `region` row,
+or the FASTA's first header (NCBI's description, VEuPathDB's `organism=`). A
+genome nothing names is reported, not named after its file: a wrong organism
+would be loaded under a name that looks right. Two genomes with the same
+names are both refused. `scan --sheet` writes what it found to a TSV that a
+spreadsheet edits and `sync` takes instead of the folder, for the names no
+file gives.
+
+Syncing: a genome is the same as a loaded assembly when organism, strain,
+assembly name and version are, as `load` decides. It is loaded when absent;
+left alone when every file it would load from has the SHA-256 recorded at its
+load, and its accession is the same; and replaced otherwise, through `load
+--force`, inside the transaction that loads it again (D-073), so a
+replacement that fails leaves the old version. Removal needs `--prune`, and
+only an assembly whose assembly file was loaded from below the folder (for a
+sheet, below the folder holding the sheet and its files) is ever removed: a
+database that holds genomes from several folders keeps those of the others.
+A genome renamed in the sheet, or whose files were renamed on disk, is loaded
+under its new name and then removed under its old one; renamed means the same
+assembly file, or, the old file gone, one with its SHA-256. Each genome is its
+own transaction, loads before removals; a genome that fails is reported and
+the rest go on, and the exit status says so.
+
+Checksums of the input files are kept in the data directory with each file's
+size and modification time, and a file is read again only when either
+changed, so an unchanged collection is compared without reading it;
+`--checksum` reads everything, as rsync's option does. A checksum that a load
+computed is kept only if the file's size and time are those it had before the
+load began.
+
+After a replacement, gene2go's terms (D-121) are added again from the file the
+old version had them from, if it is there and unchanged; otherwise sync says
+to run `gene2go`. `portal` takes folders and sheets as it takes organism files,
+without `--prune`, and now tries every genome given before it refuses to serve,
+listing each that failed, where it stopped at the first.
+
+Not done: loading genomes in parallel (each load is one transaction on one
+connection, and SQLite takes one writer); GTF; a name taken from a file's
+contents when its base name gives one (the base name wins, and the sheet
+corrects it).
+
+Tested in `tests/test_collection.py`: base names and file roles for NCBI,
+Ensembl and VEuPathDB names; grouping, including a file sharing only a genus;
+naming from each source; refusals; the sheet's round trip; and for sync, one
+load per genome, no file read on an unchanged run, a changed file replacing
+its genome with every other assembly's rows and stored files unchanged, a
+failing genome changing nothing while the others load, a failed replacement
+leaving the old version, pruning only when asked and only this folder's, a
+rename on disk and in a sheet, a dry run, `--only`, and gene2go's terms after
+a replacement. Measured on 90 genomes in the paper (Additional file 1, Text
+S3.11; Additional file 2, Table S16).
+
+## D-131 — A gzipped assembly is stored decompressed
+
+An assembly FASTA had to be given uncompressed, while NCBI, Ensembl and most
+providers distribute it gzipped; a folder of 90 genomes meant 90 `gunzip`
+commands first. An assembly that starts with gzip's magic bytes (gzip or BGZF,
+whatever its name) is now decompressed into the data directory as
+`assembly.fa`, with its `.fai`. It is stored plain, not as BGZF with a `.gzi`,
+because the portal, `query` and every genome browser read plain FASTA with a
+`.fai`, and only BGZF, not gzip, can be indexed.
+
+The source record (`source_file`) keeps the SHA-256 of the file as given,
+which is what `sync` compares; the assembly row and the manifest keep the
+stored copy's, which `verify` and `remove` check, and the manifest records
+both. `--link` refuses a gzipped assembly, which would link the compressed
+file where plain FASTA is read. A file that cannot be decompressed stops the
+load, naming it. Tested in `tests/test_collection.py`.
+
+## D-132 — A name that repeats itself is shown once
+
+A genome named from its file name, `Phytophthora_infestans_T30-4.fa`, has an
+assembly name only if a file gives one; otherwise its assembly is named after
+its strain, so that organism, strain and assembly name still identify it.
+Printed as before it read "Phytophthora infestans / T30-4 / T30-4". Where the
+command line and the portal name a genome, the assembly's name is left out
+when it is the strain's or the organism's, ignoring case. What is stored is
+unchanged, and so is every name that says something new.
+
+## D-133 — `remove` takes a genome by its name
+
+`cgload remove` needed an assembly ID, which a collection of 90 genomes does
+not make easy to know. `--genome` takes the accession, the name as cgload
+prints it (with or without the assembly and its version), the same with
+underscores (a base name), or an organism's name, which names each of its
+assemblies; case and spacing are ignored. A text that fits no assembly is
+refused, listing those that share a word with it; one that fits several is
+refused, listing them, unless `--all`. Each assembly is planned before any is
+removed, so a refusal (D-084) of one removes none, and each is then removed in
+its own transaction, touching no other assembly's rows or files. Tested in
+`tests/test_collection.py`.

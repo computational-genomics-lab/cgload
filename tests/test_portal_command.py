@@ -86,6 +86,34 @@ def test_a_genome_that_does_not_load_stops_it_before_serving(here):
     assert "Traceback" not in result.output and "portal is running" not in result.output
 
 
+def test_a_folder_of_genomes_is_loaded_once_and_its_changes_replaced(here):
+    folder = here / "genomes"
+    folder.mkdir()
+    for strain in ("DEMO-1", "DEMO-2"):
+        shutil.copy(here / "assembly.fa", folder / f"Demonstratus_minimalis_{strain}.fa")
+        shutil.copy(here / "annotation.gff3", folder / f"Demonstratus_minimalis_{strain}.gff3")
+    first = run("genomes", "--prepare-only", "--no-blast")
+    assert first.exit_code == 0, first.output
+    assert "2 to load" in first.output
+    assert "search index: assembly 1" in first.output and "search index: assembly 2" in first.output
+    gff = folder / "Demonstratus_minimalis_DEMO-2.gff3"
+    gff.write_text(gff.read_text() + "# corrected\n")
+    again = run("genomes", "--prepare-only", "--no-blast")
+    assert again.exit_code == 0, again.output
+    assert "0 to load, 1 to replace, 1 loaded already" in again.output
+    assert "search index: assembly" in again.output  # the replacement's, built again
+
+
+def test_every_genome_is_tried_before_the_portal_refuses_to_serve(here):
+    (here / "broken.toml").write_text((here / "organism.toml").read_text()
+                                      .replace("assembly.fa", "missing.fa"))
+    result = run("broken.toml", "organism.toml", "--no-blast")
+    assert result.exit_code == 2
+    assert "1 genome did not load: broken.toml" in result.output
+    assert "assembly 1: 1 sequence, 12 features" in result.output  # the other one loaded
+    assert "portal is running" not in result.output
+
+
 def test_a_failed_blast_install_leaves_the_portal_without_blast(here, monkeypatch):
     from cgload.portal import blast
 

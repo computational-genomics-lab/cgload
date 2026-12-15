@@ -42,6 +42,7 @@ def test_help_lists_every_v1_command(run):
         "init", "load", "verify", "explain",
         "stats", "query", "export", "remove",
         "index", "serve", "blastdb", "portal", "gene2go",
+        "scan", "sync",
     }
     result = run.invoke(cli, ["--help"])
     listed = set(cli.commands)

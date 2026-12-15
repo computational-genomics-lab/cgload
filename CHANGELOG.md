@@ -2,6 +2,44 @@
 
 Decisions referred to as D-0xx are in [docs/decisions.md](docs/decisions.md).
 
+## 0.14.0 (15 December 2026)
+
+Many genomes at once, after a colleague building a portal of 90 organisms
+found that she needed an organism file for each.
+
+### Added
+
+- `cgload scan FOLDER` (D-130): the genomes of a folder, found by their file
+  names (files that share a base name are one genome; a folder of one
+  assembly is one genome, as NCBI Datasets lays them out), each named from its
+  base name (`Genus_species_strain`) or from what its files say, with where
+  each name came from, what cannot be loaded and why, and the files of no
+  genome. It changes nothing. `--sheet genomes.tsv` writes them to a sheet to
+  check or edit.
+- `cgload sync FOLDER|SHEET` (D-130): makes the database hold what the folder
+  holds. A genome not loaded is loaded; one whose files changed is replaced in
+  the transaction that loads it again; one unchanged is left alone; one renamed
+  moves to its new name; with `--prune`, one loaded from the folder whose
+  files are gone is removed. Each genome is its own transaction, and one that
+  fails changes nothing while the others go on. Checksums are remembered
+  between runs, so an unchanged collection is compared without being read.
+  `--dry-run`, `--only`, `--reload`, `--checksum`, `--yes`.
+- `cgload remove --genome NAME` (D-133): an assembly by its name, base name or
+  accession; `--all` with an organism's name removes each of its assemblies.
+  A name that fits none or several is refused, with the candidates.
+- `cgload portal` takes folders and sheets as well as organism files.
+- `docs/many-genomes.md`.
+
+### Changed
+
+- A gzipped assembly FASTA loads (D-131), here and in organism files; it is
+  stored decompressed, and its source record keeps the checksum of the file
+  as given. `--link` refuses one.
+- A genome's name leaves out an assembly name that only repeats its strain or
+  organism (D-132): "Phytophthora infestans / T30-4", not ".../ T30-4 / T30-4".
+- `cgload portal` tries every genome given before it refuses to serve, and
+  lists each that did not load; it stopped at the first.
+
 ## 0.13.0 (12 December 2026)
 
 Reading the database from Python, after the same co-author's request, and a

@@ -9,6 +9,12 @@ organism file itself, not to where the command runs.
 Worked examples, from a made-up genome that runs anywhere to a RefSeq genome
 from NCBI, are in [`examples/`](../examples/README.md).
 
+For many genomes, no organism file is needed: `cgload sync` finds them in a
+folder by their file names, and a sheet names those the files do not
+([many genomes](many-genomes.md)). An organism file in that folder is still
+read, for a genome that needs a key no file name gives (a `dialect`, an
+`id_prefix`, a lower `minimum_match_rate`).
+
 ## Every key at once
 
 ```toml
@@ -22,7 +28,7 @@ ncbi_taxon_id = 559292             # optional; stored, never looked up
 name = "R64"                       # required
 version = "2"                      # optional
 accession = "GCF_000146045.2"      # optional; shown with the genome
-fasta = "GCF_000146045.2_R64_genomic.fna"   # required; uncompressed FASTA
+fasta = "GCF_000146045.2_R64_genomic.fna.gz"   # required; plain or gzipped FASTA
 
 [[files.annotation]]               # one block per file; usually one
 path = "GCF_000146045.2_R64_genomic.gff.gz" # required; GFF3 or GenBank, gzipped or not
@@ -51,7 +57,7 @@ path = "proteins.emapper.annotations"       # eggNOG-mapper or InterProScan outp
 | `name` | required | The assembly's name: `R64`, `ASM24013v3`. Organism, strain, name and version together identify a genome in the database. `cgload load` refuses to load the same one twice; `cgload portal` skips it. |
 | `version` | optional | Kept with the name. |
 | `accession` | optional | `GCF_...` or `GCA_...`, stored and shown with the genome. |
-| `fasta` | required | The assembly as **uncompressed** FASTA (`gunzip` NCBI's `.fna.gz` first). cgload copies it into its data directory and indexes it there; sequence names must be unique and no sequence may be empty. The annotation's sequence names must be the FASTA's. |
+| `fasta` | required | The assembly as FASTA, plain or gzipped (NCBI's `.fna.gz` as downloaded). cgload copies it into its data directory, decompressed, and indexes it there (D-131); sequence names must be unique and no sequence may be empty. The annotation's sequence names must be the FASTA's. |
 
 ## `[[files.annotation]]`
 

@@ -24,6 +24,7 @@ from cgload.cli.commands.query import query_command
 from cgload.cli.commands.remove import remove_command
 from cgload.cli.commands.serve import blastdb_command, index_command, serve_command
 from cgload.cli.commands.stats import stats_command
+from cgload.cli.commands.sync import scan_command, sync_command
 from cgload.cli.commands.verify import verify_command
 
 # Milestone numbers refer to docs/roadmap.md. Update the entry, and delete it
@@ -68,6 +69,8 @@ def cli() -> None:
 
 cli.add_command(init_command)
 cli.add_command(load_command)
+cli.add_command(scan_command)
+cli.add_command(sync_command)
 cli.add_command(verify_command)
 cli.add_command(explain_command)
 cli.add_command(export_command)
