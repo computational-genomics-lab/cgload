@@ -1,0 +1,21 @@
+{
+  "genomes": 90,
+  "first_sync_seconds": 465.6,
+  "load_seconds_each": {
+    "min": 4.6,
+    "median": 5.1,
+    "max": 6.5
+  },
+  "feature_rows": 2442150,
+  "database_bytes": 2737741824,
+  "data_bytes": 1326555630,
+  "environment": {
+    "cgload": "cgload, version 0.14.0",
+    "python": "3.13.18",
+    "sqlite": "3.53.1",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 2,
+    "memory_gib": 7.8,
+    "system": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+  }
+}

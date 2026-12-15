@@ -87,8 +87,9 @@ line-length = 100
 target-version = "py311"
 src = ["cgload", "tests"]
 # The survey scripts are frozen at tag survey-v1 and must stay byte-identical
-# to the run the survey reports (provenance.tsv records their MD5).
-extend-exclude = ["survey"]
+# to the run the survey reports (provenance.tsv records their MD5); a script kept
+# with its results in paper/data is the one that ran, likewise.
+extend-exclude = ["survey", "paper/data"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM", "RET", "ARG"]

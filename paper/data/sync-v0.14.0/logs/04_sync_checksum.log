@@ -1,0 +1,7 @@
+$ cgload sync genomes --checksum --db-url sqlite:///demo.db --data-dir data
+90 genomes in genomes.
+Compared 180 files with the checksums they had when loaded: 180 read.
+Plan: 90 unchanged.
+Nothing to change: the database holds what the folder holds.
+
+MAXRSS_KB 46644

@@ -1267,3 +1267,23 @@ before any release, by a rule that one base name must begin the other.
 Tests: 844 in `tests/` (831 in CI's selection). With BLAST+ on the path: 829
 passed, 1 skipped (pysam), 1 expected failure (D-059). Lint clean. The test of
 90 genomes for the paper is in the next entry.
+
+**The paper describes 0.14.0.** Implementation has a paragraph on `cgload sync`
+and Results a subsection, "Many genomes at once", of one sentence: 90 genomes,
+one yeast genome under 90 names, loaded, and a corrected, a deleted and a
+renamed genome each changed alone, every other assembly's rows and stored files
+unchanged by their SHA-256. The test is `paper/data/sync-v0.14.0/` (its script,
+logs and results) and Table S16, made by `paper/sync_table.py`; it ran in the
+model's workspace, a two-core virtual machine, not on the benchmark's server,
+and the paper, Additional files 1 to 3 and the data statement say so. The
+first sync took 7.8 min, a median of 5.1 s per genome; a second read no file
+and changed nothing in 0.5 s. To stay under 4,000 words (Background to
+Conclusions, headings included, Table 1 and its note left out: 3,997), eleven
+passages that said again what another paragraph or Additional file 1 says were
+shortened or taken out. Availability gives v0.14.0 and its SWHID
+(swh:1:rel:b641567aaee101c4040f375e5b8bac2f894109b3), 844 tests; the
+acknowledgements thank the colleague, her name to be filled in; CITATION.cff
+gives the co-author's affiliation as the paper does. The LLM statement counts
+124 of the 137 commits up to v0.14.0 with a trailer, 121 of them naming Claude
+Opus 5.5. From 15 December the manuscript is a Word file, revised as tracked
+changes, and `paper/manuscript.md` is its draft of 12 December.

@@ -1,4 +1,4 @@
-25 November 2026
+15 December 2026
 
 The Editor, *BMC Bioinformatics*
 
@@ -20,7 +20,9 @@ name, product or functional term, features filtered by type, length, GC
 content or GO term, gene pages with a genome browser that also shows a
 visitor's own tracks, sequences and proteins, BLAST against the genomes and
 their proteins, and the record of how each genome was loaded. Python scripts
-can read the same database directly.
+can read the same database directly, and a folder of many genomes loads with
+one more command, `cgload sync`, which afterwards replaces only the genomes
+whose files change and leaves the others untouched.
 
 We compared cgload with gffutils, txdbmaker and python-chado on 30 RefSeq
 genomes (18.0 million features), under a protocol fixed and tagged before the
@@ -55,14 +57,14 @@ https://github.com/computational-genomics-lab/cgload, and reviewers can
 install it and run the portal on their own computer anonymously from there.
 The portal of the benchmark's 30 genomes, with BLAST, is public at
 http://cgload.eumicrobedb.org and needs no account. The source code, with the benchmark protocol, scripts and results, is also
-supplied as Additional file 9. The source of version 0.7.0 and the
+supplied as Additional file 4. The source of version 0.7.0 and the
 benchmark's results are also archived at Zenodo, at
 https://doi.org/10.5281/zenodo.24683469 and
 https://doi.org/10.5281/zenodo.24683721.
 
 On journal policy: we used large language models, as the section "Use of
 large language models" in Implementation, which takes the place of a Methods
-section in a Software article, and Additional file 1 describe. Claude (Anthropic)
+section in a Software article, and Additional file 3 describe. Claude (Anthropic)
 wrote code, including the portal, benchmark scripts and a draft of the text
 under our direction, and checked drafts and the submission files for errors;
 ChatGPT (OpenAI) also reviewed drafts for errors. All authors have reviewed

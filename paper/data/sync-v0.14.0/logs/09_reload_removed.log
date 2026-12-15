@@ -1,0 +1,12 @@
+$ cgload sync genomes --db-url sqlite:///demo.db --data-dir data
+89 genomes in genomes.
+Compared 176 files with the checksums they had when loaded: 0 read, 176 unchanged in size and time since the last run.
+Plan: 1 to load, 88 unchanged.
+  load    Saccharomyces cerevisiae / Y13 / R64: not in the database
+
+  [1/1] load    Saccharomyces cerevisiae / Y13 / R64: assembly 92, 26,776 features; every check passed (6.6 s)
+
+Done in 6.7 s: 1 loaded, 88 unchanged.
+Next, for the portal: cgload portal (it indexes the new genomes and builds their BLAST databases), or cgload index and cgload blastdb.
+
+MAXRSS_KB 334660

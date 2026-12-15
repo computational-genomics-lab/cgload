@@ -1,0 +1,9 @@
+$ cgload remove --genome Saccharomyces cerevisiae / Y13 / R64 --yes --db-url sqlite:///demo.db
+assembly 13: Saccharomyces cerevisiae / Y13 / R64
+  26,776 features in 27,135 rows, 331,110 attributes
+  0 functional assignments from 0 file(s)
+  17 sequence regions, 2 source file record(s)
+  data directory data/saccharomyces_cerevisiae/y13/r64
+Removed assembly 13.
+
+MAXRSS_KB 55304

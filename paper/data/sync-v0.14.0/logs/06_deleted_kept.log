@@ -1,0 +1,8 @@
+$ cgload sync genomes --db-url sqlite:///demo.db --data-dir data
+89 genomes in genomes.
+Compared 178 files with the checksums they had when loaded: 0 read, 178 unchanged in size and time since the last run.
+Plan: 89 unchanged, 1 not in the folder, kept.
+  stay    Saccharomyces cerevisiae / Y07 / R64 (assembly 7): its files are no longer in the folder; --prune removes it
+Nothing loaded or removed: 1 assembly no longer in genomes kept; --prune removes them.
+
+MAXRSS_KB 44856

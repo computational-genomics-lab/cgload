@@ -8,12 +8,12 @@ abstract: >-
   input files, and serves the database as a read-only web portal with BLAST.
 type: software
 license: MIT
-version: "0.13.0"
-date-released: 2026-12-12
+version: "0.14.0"
+date-released: 2026-12-15
 identifiers:
   - type: swh
-    value: "swh:1:rel:41acd7af81e4f911569d1ad125ae8c0b4e051f22"
-    description: "Release 0.13.0, the version the paper describes, at Software Heritage"
+    value: "swh:1:rel:b641567aaee101c4040f375e5b8bac2f894109b3"
+    description: "Release 0.14.0, the version the paper describes, at Software Heritage"
   - type: doi
     value: 10.5281/zenodo.24683469
     description: "The source of release 0.7.0, at Zenodo"
@@ -30,7 +30,7 @@ authors:
     affiliation: "CSIR-Indian Institute of Chemical Biology, Kolkata; AcSIR, Ghaziabad"
   - family-names: Panda
     given-names: Arijit
-    affiliation: "Mayo Clinic, Rochester, MN"
+    affiliation: "Department of Laboratory Medicine and Pathology, University of Minnesota, Minneapolis, MN"
   - family-names: Tripathy
     given-names: Sucheta
     affiliation: "CSIR-Indian Institute of Chemical Biology, Kolkata; AcSIR, Ghaziabad"

@@ -1,0 +1,14 @@
+$ cgload sync genomes.tsv --yes --db-url sqlite:///demo.db --data-dir data
+89 genomes in genomes.tsv.
+Compared 176 files with the checksums they had when loaded: 0 read, 176 unchanged in size and time since the last run.
+Plan: 1 to load, 88 unchanged, 1 to remove.
+  load    Saccharomyces cerevisiae / Y90-b / R64: not in the database
+  remove  Saccharomyces cerevisiae / Y90 / R64 (assembly 90): renamed: its assembly is now Saccharomyces cerevisiae / Y90-b / R64
+
+  [1/2] load    Saccharomyces cerevisiae / Y90-b / R64: assembly 93, 26,776 features; every check passed (5.1 s)
+  [2/2] remove  Saccharomyces cerevisiae / Y90 / R64: assembly 90 removed, rows and files (0.9 s)
+
+Done in 6.0 s: 1 loaded, 1 removed, 88 unchanged.
+Next, for the portal: cgload portal (it indexes the new genomes and builds their BLAST databases), or cgload index and cgload blastdb.
+
+MAXRSS_KB 337480
