@@ -93,4 +93,4 @@ $ cgload scan genomes --sheet genomes.tsv
 
 Wrote 89 genomes to genomes.tsv. Correct any name there, then: cgload sync genomes.tsv
 
-MAXRSS_KB 43152
+MAXRSS_KB 39680

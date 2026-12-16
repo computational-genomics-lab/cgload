@@ -10,7 +10,7 @@ repository's git history and can be checked there.
 
 ## Which model, and how it was used
 
-Claude (Anthropic), from 20 August to 15 December 2026, mainly the model
+Claude (Anthropic), from 20 August to 16 December 2026, mainly the model
 Claude Opus 5.5. The model worked on a copy of the repository and could not
 reach the lab server: every benchmark run was started by the authors on that
 server, and the authors sent the results back to the model. Every commit the
@@ -92,12 +92,12 @@ commits carry one, 121 of them naming Claude Opus 5.5.
   file for each and proposed an uploader that finds each organism's files in
   a folder, the authors asked the model to build it. It wrote `cgload scan`
   and `cgload sync`, `cgload remove --genome` and the loading of gzipped
-  assemblies (version 0.14.0, D-130 to D-133), with their tests, and ran the
-  test of `cgload sync` on 90 genomes that Additional file 1 (Text S3.11) and
-  Table S16 of Additional file 2 report. That test ran in the model's own
-  workspace, a two-core virtual machine, and not on the lab server; its
-  script, logs and results are `paper/data/sync-v0.14.0/`, and the authors
-  can run it again with that script.
+  assemblies (version 0.14.0, D-130 to D-133), with their tests, and the
+  test of `cgload sync` on 90 genomes, which it ran first in its own
+  workspace, a two-core virtual machine. On 16 December the authors ran that
+  test on their server, with the script the model wrote for it, and the paper
+  reports their run (Additional file 1, Text S3.11; Table S16 of Additional
+  file 2); the model's run is in the repository's history (commit 83ab244).
 - **The census and the benchmark.** It helped write the census scripts
   (`survey/`). It drafted the benchmark protocol (`benchmark/PROTOCOL.md`) with
   the authors, wrote the benchmark scripts and their tests (`benchmark/`), wrote
@@ -135,7 +135,10 @@ commits carry one, 121 of them naming Claude Opus 5.5.
   literature search found; the authors reviewed the result. Later that day it
   described `cgload sync` and its test in the main text, Additional files 1
   to 3 and the cover letter, and shortened other sentences of the main text,
-  whose detail Additional file 1 keeps, to stay under 4,000 words.
+  whose detail Additional file 1 keeps, to stay under 4,000 words. On
+  16 December it put the authors' run of that test in place of its own, and
+  corrected the small inconsistencies that a reading of the whole manuscript
+  found; the authors reviewed both.
 - **Checking.** It checked every number in the manuscript against the results
   with a script, and searched the literature for related tools. On 11 and 23
   November 2026 the authors asked it to review the draft, and then the
@@ -168,14 +171,13 @@ paper's results (https://doi.org/10.5281/zenodo.24683721).
 
 ## How the authors checked the work
 
-The authors ran every benchmark step on their own server, from the scripts in
-the repository, and every result of the benchmark comes from those runs
-(`paper/data/benchmark-run-2.2/`, `paper/data/columns-v0.2.2/`,
-`paper/data/portal-v0.3.0/`, `paper/data/blast-v0.4.0/`,
-`paper/data/blast-v0.4.1/` and, after the benchmark, `paper/data/gffbase-v0.7.1/`).
-The one result that does not is the test of `cgload sync` on 90 genomes
-(`paper/data/sync-v0.14.0/`), which the model ran in its workspace, as said
-above. The test suite (844 tests, and 33 more for the
+The authors ran every benchmark step, and the test of `cgload sync` on 90
+genomes, on their own server, from the scripts in the repository, and every
+result in the paper comes from those runs (`paper/data/benchmark-run-2.2/`,
+`paper/data/columns-v0.2.2/`, `paper/data/portal-v0.3.0/`,
+`paper/data/blast-v0.4.0/`, `paper/data/blast-v0.4.1/` and, after the
+benchmark, `paper/data/gffbase-v0.7.1/` and `paper/data/sync-v0.14.0/`). The
+test suite (844 tests, and 33 more for the
 benchmark) runs in continuous integration on every push, on Linux, macOS and
 Windows. The authors reviewed the code, the
 results and the text, and are responsible for them.

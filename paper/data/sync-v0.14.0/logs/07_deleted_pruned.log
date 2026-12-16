@@ -4,8 +4,8 @@ Compared 178 files with the checksums they had when loaded: 0 read, 178 unchange
 Plan: 89 unchanged, 1 to remove.
   remove  Saccharomyces cerevisiae / Y07 / R64 (assembly 7): its files are no longer in the folder
 
-  [1/1] remove  Saccharomyces cerevisiae / Y07 / R64: assembly 7 removed, rows and files (1.0 s)
+  [1/1] remove  Saccharomyces cerevisiae / Y07 / R64: assembly 7 removed, rows and files (2.5 s)
 
-Done in 1.1 s: 1 removed, 89 unchanged.
+Done in 2.7 s: 1 removed, 89 unchanged.
 
-MAXRSS_KB 56228
+MAXRSS_KB 53120

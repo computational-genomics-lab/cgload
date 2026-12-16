@@ -6,4 +6,4 @@ assembly 13: Saccharomyces cerevisiae / Y13 / R64
   data directory data/saccharomyces_cerevisiae/y13/r64
 Removed assembly 13.
 
-MAXRSS_KB 55304
+MAXRSS_KB 53120

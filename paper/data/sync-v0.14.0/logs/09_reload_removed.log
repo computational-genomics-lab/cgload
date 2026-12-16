@@ -4,9 +4,9 @@ Compared 176 files with the checksums they had when loaded: 0 read, 176 unchange
 Plan: 1 to load, 88 unchanged.
   load    Saccharomyces cerevisiae / Y13 / R64: not in the database
 
-  [1/1] load    Saccharomyces cerevisiae / Y13 / R64: assembly 92, 26,776 features; every check passed (6.6 s)
+  [1/1] load    Saccharomyces cerevisiae / Y13 / R64: assembly 92, 26,776 features; every check passed (5.0 s)
 
-Done in 6.7 s: 1 loaded, 88 unchanged.
+Done in 5.2 s: 1 loaded, 88 unchanged.
 Next, for the portal: cgload portal (it indexes the new genomes and builds their BLAST databases), or cgload index and cgload blastdb.
 
-MAXRSS_KB 334660
+MAXRSS_KB 337532

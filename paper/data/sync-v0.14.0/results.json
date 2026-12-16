@@ -4,109 +4,109 @@
     {
       "step": "scan",
       "command": "cgload scan genomes --sheet genomes.tsv",
-      "seconds": 0.57,
+      "seconds": 0.52,
       "exit": 0,
-      "max_rss_mb": 41.8
+      "max_rss_mb": 38.8
     },
     {
       "step": "first_sync",
       "command": "cgload sync genomes --db-url sqlite:///demo.db --data-dir data",
-      "seconds": 465.6,
+      "seconds": 456.16,
       "exit": 0,
-      "max_rss_mb": 335.4
+      "max_rss_mb": 338.4
     },
     {
       "step": "second_sync",
       "command": "cgload sync genomes --db-url sqlite:///demo.db --data-dir data",
-      "seconds": 0.51,
+      "seconds": 0.5,
       "exit": 0,
-      "max_rss_mb": 43.7
+      "max_rss_mb": 41.2
     },
     {
       "step": "sync_checksum",
       "command": "cgload sync genomes --checksum --db-url sqlite:///demo.db --data-dir data",
-      "seconds": 0.94,
+      "seconds": 1.04,
       "exit": 0,
-      "max_rss_mb": 45.6
+      "max_rss_mb": 43.4
     },
     {
       "step": "update_one",
       "command": "cgload sync genomes --db-url sqlite:///demo.db --data-dir data",
-      "seconds": 6.95,
+      "seconds": 9.67,
       "exit": 0,
-      "max_rss_mb": 326.9
+      "max_rss_mb": 332.8
     },
     {
       "step": "deleted_kept",
       "command": "cgload sync genomes --db-url sqlite:///demo.db --data-dir data",
-      "seconds": 0.43,
+      "seconds": 0.51,
       "exit": 0,
-      "max_rss_mb": 43.8
+      "max_rss_mb": 41.2
     },
     {
       "step": "deleted_pruned",
       "command": "cgload sync genomes --prune --yes --db-url sqlite:///demo.db --data-dir data",
-      "seconds": 1.44,
+      "seconds": 3.08,
       "exit": 0,
-      "max_rss_mb": 54.9
+      "max_rss_mb": 51.9
     },
     {
       "step": "remove_by_name",
       "command": "cgload remove --genome Saccharomyces cerevisiae / Y13 / R64 --yes --db-url sqlite:///demo.db",
-      "seconds": 1.4,
+      "seconds": 3.02,
       "exit": 0,
-      "max_rss_mb": 54.0
+      "max_rss_mb": 51.9
     },
     {
       "step": "reload_removed",
       "command": "cgload sync genomes --db-url sqlite:///demo.db --data-dir data",
-      "seconds": 7.11,
+      "seconds": 5.64,
       "exit": 0,
-      "max_rss_mb": 326.8
+      "max_rss_mb": 329.6
     },
     {
       "step": "sheet_again",
       "command": "cgload scan genomes --sheet genomes.tsv",
-      "seconds": 0.46,
+      "seconds": 0.47,
       "exit": 0,
-      "max_rss_mb": 42.1
+      "max_rss_mb": 38.8
     },
     {
       "step": "rename_in_sheet",
       "command": "cgload sync genomes.tsv --yes --db-url sqlite:///demo.db --data-dir data",
-      "seconds": 6.29,
+      "seconds": 8.49,
       "exit": 0,
-      "max_rss_mb": 329.6
+      "max_rss_mb": 332.7
     }
   ],
   "environment": {
     "cgload": "cgload, version 0.14.0",
-    "python": "3.13.18",
-    "sqlite": "3.53.1",
-    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-    "cores": 2,
-    "memory_gib": 7.8,
-    "system": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+    "python": "3.11.4",
+    "sqlite": "3.41.2",
+    "cpu": "Intel(R) Xeon(R) Platinum 8380 CPU @ 2.30GHz",
+    "cores": 80,
+    "memory_gib": 125.4,
+    "system": "Linux-6.5.0-35-generic-x86_64-with-glibc2.35"
   },
   "inputs": {
-    "fasta": "assembly.fa.gz",
-    "fasta_bytes": 3963050,
-    "gff": "genomic.gff.gz",
-    "gff_bytes": 2218119
+    "fasta": "GCF_000146045.2_R64_genomic.fna.gz",
+    "fasta_bytes": 3843460,
+    "gff": "GCF_000146045.2_R64_genomic.gff.gz",
+    "gff_bytes": 2203839
   },
   "after_first_sync": {
     "assemblies": 90,
     "features": 2442150,
     "feature_attributes": 29799900,
-    "database_bytes": 2737741824,
-    "data_bytes": 1326555630,
+    "database_bytes": 2737725440,
+    "data_bytes": 1326760830,
     "load_seconds_each": {
-      "min": 4.6,
-      "median": 5.1,
-      "max": 6.5
+      "min": 4.8,
+      "median": 5.0,
+      "max": 6.0
     }
   },
-  "fingerprint_seconds": 60.4,
+  "fingerprint_seconds": 59.2,
   "unchanged_runs": {
     "compared": 90,
     "differ": []
@@ -132,22 +132,22 @@
     "old_name_gone": true,
     "new_name_loaded": true,
     "output_tail": [
-      "  [2/2] remove  Saccharomyces cerevisiae / Y90 / R64: assembly 90 removed, rows and files (0.9 s)",
+      "  [2/2] remove  Saccharomyces cerevisiae / Y90 / R64: assembly 90 removed, rows and files (2.8 s)",
       "",
-      "Done in 6.0 s: 1 loaded, 1 removed, 88 unchanged.",
+      "Done in 8.1 s: 1 loaded, 1 removed, 88 unchanged.",
       "Next, for the portal: cgload portal (it indexes the new genomes and builds their BLAST databases), or cgload index and cgload blastdb.",
       "",
-      "MAXRSS_KB 337480"
+      "MAXRSS_KB 340660"
     ]
   },
   "verify_all": {
     "assemblies": 89,
     "failed": [],
-    "seconds": 45.9
+    "seconds": 40.9
   },
   "final": {
     "assemblies": 89,
     "features": 2415011,
-    "database_bytes": 2739130368
+    "database_bytes": 2739113984
   }
 }

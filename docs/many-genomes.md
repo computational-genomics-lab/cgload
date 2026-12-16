@@ -103,9 +103,9 @@ Compared 180 files with the checksums they had when loaded: 1 read, 179 unchange
 Plan: 1 to replace, 89 unchanged.
   replace Saccharomyces cerevisiae / Y42 / R64 (assembly 42): changed or new: Saccharomyces_cerevisiae_Y42.gff.gz
 
-  [1/1] replace Saccharomyces cerevisiae / Y42 / R64: assembly 91, replacing assembly 42, 26,772 features; every check passed (6.4 s)
+  [1/1] replace Saccharomyces cerevisiae / Y42 / R64: assembly 91, replacing assembly 42, 26,772 features; every check passed (9.1 s)
 
-Done in 6.6 s: 1 replaced, 89 unchanged.
+Done in 9.3 s: 1 replaced, 89 unchanged.
 ```
 
 * **Not in the database:** loaded, with every check of `cgload load`.

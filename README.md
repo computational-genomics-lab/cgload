@@ -380,9 +380,11 @@ way it does.
 
 ## Citing cgload
 
-Please cite the version you used. Release 0.7.0 is archived at Zenodo,
-https://doi.org/10.5281/zenodo.24683469, and at Software Heritage,
-swh:1:rel:fd41bfa40462d1146332d28d60ea303bd1a93f9e;
+Please cite the version you used. Release 0.14.0, the one the paper
+describes, is archived at Software Heritage,
+swh:1:rel:b641567aaee101c4040f375e5b8bac2f894109b3; release 0.7.0 is archived
+at Zenodo, https://doi.org/10.5281/zenodo.24683469, and at Software Heritage,
+swh:1:rel:fd41bfa40462d1146332d28d60ea303bd1a93f9e.
 [CITATION.cff](CITATION.cff) gives the details. The results of the paper's
 benchmark, with the census of its 30 genomes, are archived at Zenodo,
 https://doi.org/10.5281/zenodo.24683721.

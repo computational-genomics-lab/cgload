@@ -1287,3 +1287,31 @@ gives the co-author's affiliation as the paper does. The LLM statement counts
 124 of the 137 commits up to v0.14.0 with a trailer, 121 of them naming Claude
 Opus 5.5. From 15 December the manuscript is a Word file, revised as tracked
 changes, and `paper/manuscript.md` is its draft of 12 December.
+
+## 16 December 2026: the authors' run of the 90-genome test
+
+The authors ran the test of `cgload sync` on 90 genomes on the benchmark's
+server (80 cores, 125.4 GiB, Python 3.11.4, SQLite 3.41.2), with a script that
+downloaded the yeast files from NCBI, made an environment with cgload 0.14.0
+and ran `run_demo.py`. Their run is now `paper/data/sync-v0.14.0/` and Table
+S16; the model's, which it replaces, is at commit 83ab244. Every step ended as
+in the model's run, and every comparison found the other assemblies unchanged;
+the first sync took 456 s (the model's 466 s), a median of 5.0 s per genome.
+The first attempt of the script stopped because the server's `python3` is
+3.10; the script now looks for a Python of 3.11 or later, the public portal's
+among them, and installs one with cgload's micromamba when there is none. The
+paper, Text S3.11, Table S16 and `paper/llm_use.md` now say that the authors
+ran it.
+
+A reading of the whole manuscript found: `cgload portal` was said to take
+genomes from organism files only (it takes folders too since 0.14.0); the use
+of the model was dated to 15 December; the data statement said that the model
+had run the 90-genome test; Additional file 4 was described without the tests
+of gffbase and of `cgload sync`; and the heading "Figure legends" began with a
+space. Each is corrected, as a tracked change. In Additional file 1, Texts
+S2.5, S4.1 and S4.2 still named 0.13.0 as the version described, and Text S1.8
+said that `cgload portal` takes organism files only; they now name 0.14.0 and
+its additions, and folders and sheets. In Additional file 2, a number keeps
+the decimals its script wrote (Table S16's 1.0 s had shown as 1). The README's
+note on citing gave release 0.7.0 alone; it now gives 0.14.0, the one the
+paper describes, first.
