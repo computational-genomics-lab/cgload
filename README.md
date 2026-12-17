@@ -185,6 +185,21 @@ and counted. A corruption that preserves counts — a wrong strand, a swapped
 coordinate — is not something a counting check can see, and cgload does not
 claim otherwise.
 
+The same holds for genes put on the wrong sequence. If a script that renamed
+the sequences in a GFF3 gave a gene another contig's name, cgload stores the
+gene there and every check passes, as long as the gene fits within that contig;
+it refuses the file only when some row runs past the end of its contig. So
+before loading files whose sequence names a script has changed:
+
+- check a few genes against the assembly: nearly every complete coding
+  sequence should start with ATG on the contig it names;
+- write a `;` inside an attribute value as `%3B`, as GFF3 requires
+  (`product=A%3B domain 2`); a bare `;` splits the value and cgload refuses the
+  row ("has no '=' separator");
+- read the sheet that `cgload scan --sheet` writes before running
+  `cgload sync`: a FASTA header that ends in a sequence name such as
+  `contig_1` can leave that name at the end of the strain.
+
 The naive counting pass shares no code with the parser. A verifier built from
 the parser can only catch storage mistakes; the mistakes that matter happen
 during parsing and are invisible to a check that parses the same way.
