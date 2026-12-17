@@ -191,14 +191,17 @@ gene there and every check passes, as long as the gene fits within that contig;
 it refuses the file only when some row runs past the end of its contig. So
 before loading files whose sequence names a script has changed:
 
-- check a few genes against the assembly: nearly every complete coding
-  sequence should start with ATG on the contig it names;
+- check a few genes from several contigs, not only the first ones, against the
+  assembly: nearly every complete coding sequence should start with ATG on the
+  contig it names;
 - write a `;` inside an attribute value as `%3B`, as GFF3 requires
-  (`product=A%3B domain 2`); a bare `;` splits the value and cgload refuses the
-  row ("has no '=' separator");
+  (`product=A%3B domain 2`); a bare `;` splits the value, and cgload refuses
+  the file ("has no '=' separator");
 - read the sheet that `cgload scan --sheet` writes before running
   `cgload sync`: a FASTA header that ends in a sequence name such as
-  `contig_1` can leave that name at the end of the strain.
+  `contig_1` can leave that name at the end of the strain. `cgload scan` does
+  not check the rows of a GFF3, so a genome it lists as loadable can still be
+  refused by `cgload sync`.
 
 The naive counting pass shares no code with the parser. A verifier built from
 the parser can only catch storage mistakes; the mistakes that matter happen
