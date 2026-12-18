@@ -59,6 +59,16 @@ from cgload.parsers.normalise import (
     normalise,
 )
 from cgload.parsers.tokenizer import tokenize
+from cgload.portal.sequence import AssemblySequence
+from cgload.sequence_check import (
+    Annotation,
+    FastaFormatError,
+    SequenceCheck,
+    check_annotation,
+    indexed_sequences,
+    pseudo_rule,
+    stream_fasta,
+)
 from cgload.storage import is_gzip, refuse_compressed_link, sha256_of, staged_load
 from cgload.verify import Outcome, TierResult, naive_counts
 
@@ -89,6 +99,8 @@ class FileReport:
     unexpected_types: set[str] = field(default_factory=set)
     missing_types: set[str] = field(default_factory=set)
     protein_count: int = 0
+    #: Whether the genes fit the assembly's sequence (D-134).
+    sequence: SequenceCheck | None = None
 
 
 @dataclass
@@ -105,10 +117,21 @@ class LoadReport:
     #: the origin of a circular sequence (D-091).
     envelope_exceptions: list[dict] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    #: The sequence check of each annotation file, in the order of the files
+    #: (D-134). Its warnings are in ``warnings`` too, and also here, so that a
+    #: command can show them more prominently than the rest.
+    sequence: list[SequenceCheck] = field(default_factory=list)
+    sequence_warnings: list[str] = field(default_factory=list)
 
     @property
     def feature_count(self) -> int:
         return sum(report.feature_count for report in self.files)
+
+    @property
+    def sequence_warned(self) -> bool:
+        """Whether the sequence check warns for any file: then the load must not
+        be described as one in which every check passed."""
+        return any(check.warned for check in self.sequence)
 
 
 def load_organism(
@@ -120,6 +143,7 @@ def load_organism(
     force: bool = False,
     repair_envelopes: bool = False,
     strict_vocabulary: bool = False,
+    strict_sequence: bool = False,
 ) -> LoadReport:
     """Load one organism: assembly, then every annotation file.
 
@@ -128,6 +152,11 @@ def load_organism(
     identified or a hierarchy that cannot be resolved stops the load before the
     database is touched at all. Parent resolution across files happens once,
     against the union of features (D-014).
+
+    The genes are checked against the sequence before any feature is
+    inserted (D-134). A result that is abnormal is a warning, or, with
+    ``strict_sequence``, a refusal that leaves the database and the data
+    directory as they were.
     """
     assert_vocabulary_current(engine)
 
@@ -229,11 +258,25 @@ def load_organism(
                 f"this load replaces it (D-095)."
             )
 
+        # Every file's coordinates against the FASTA's lengths, then every
+        # file's genes against its bases, before any feature is inserted.
+        checked = {
+            parse.path: _check_declared_regions(parse, regions, config)
+            + _check_sequence_bounds(parse, regions)
+            for parse in parsed
+        }
         for parse in parsed:
-            report.warnings.extend(
-                _check_declared_regions(parse, regions, config)
-            )
-            report.warnings.extend(_check_sequence_bounds(parse, regions))
+            _check_known_sequences(parse, region_ids)
+        report.sequence = _check_sequence(
+            parsed, AssemblySequence(staged_fasta, circular=circular),
+            [region.source_id for region in regions], circular)
+        report.sequence_warnings = [check.warning() for check in report.sequence
+                                    if check.warned]
+        if strict_sequence and report.sequence_warnings:
+            raise LoadError(_strict_refusal(report.sequence))
+
+        for parse, sequence_check in zip(parsed, report.sequence, strict=True):
+            report.warnings.extend(checked[parse.path])
             try:
                 file_id = connection.execute(
                     insert(source_file).values(
@@ -258,10 +301,13 @@ def load_organism(
 
             file_ids[parse.path] = file_id
             _insert_features(connection, assembly_id, file_id, region_ids, parse)
-            report.files.append(parse.as_report())
+            file_report = parse.as_report()
+            file_report.sequence = sequence_check
+            report.files.append(file_report)
             report.envelope_repairs.extend(parse.envelope_repairs)
             report.envelope_exceptions.extend(parse.envelope_exceptions)
             report.warnings.extend(parse.warnings)
+        report.warnings.extend(report.sequence_warnings)
 
         proteins = {
             gene: sequence
@@ -312,6 +358,10 @@ def load_organism(
                 ],
                 "proteins": len(proteins),
                 "warnings": report.warnings,
+                # Whether the genes fit the sequence (D-134). `verify` works
+                # its own figures out again from the stored rows; these are
+                # the load's, for the record.
+                "sequence_check": [check.as_dict() for check in report.sequence],
             }
         )
 
@@ -906,6 +956,137 @@ def _check_sequence_bounds(parse: ParsedFile, regions) -> list[str]:
     ]
 
 
+def _check_known_sequences(parse: ParsedFile, names) -> None:
+    """Every sequence an annotation names must be in the assembly."""
+    unknown = {item.seqid for item in parse.normalised.features if item.seqid not in names}
+    if unknown:
+        raise LoadError(
+            f"{parse.path.name}: {len(unknown)} sequence name(s) in the annotation are "
+            f"absent from the assembly, first is {sorted(unknown)[0]!r}. The annotation "
+            f"and the FASTA describe different assemblies."
+        )
+
+
+def _check_sequence(parsed: list[ParsedFile], reader: AssemblySequence, order: list[str],
+                    circular: set[str]) -> list[SequenceCheck]:
+    """The sequence check of every file, reading each sequence of the stored
+    assembly once (D-134)."""
+    try:
+        return check_annotation(_annotations(parsed), indexed_sequences(reader, order),
+                                circular=circular)
+    finally:
+        reader.close()
+
+
+def _annotations(parsed: list[ParsedFile]) -> list[Annotation]:
+    """Each file's features for the sequence check. A parent may be in another
+    file (D-014), so a pseudogene is looked for among every file's features."""
+    rule = pseudo_rule([item for parse in parsed for item in parse.normalised.features])
+    return [Annotation(parse.path.name, parse.normalised.features, rule) for parse in parsed]
+
+
+def _strict_refusal(checks: list[SequenceCheck]) -> str:
+    lines = []
+    for check in checks:
+        if check.warned:
+            lines.extend(check.explanation())
+    return ("--strict-sequence refuses this genome, because its genes do not fit its "
+            "sequence; nothing was loaded and nothing was changed.\n"
+            + "\n".join(lines))
+
+
+# --------------------------------------------------------------------------
+# Checking files without loading them (`cgload check`, D-134)
+# --------------------------------------------------------------------------
+
+
+@dataclass
+class CheckReport:
+    """What ``load`` would find in an organism's files, with nothing written."""
+
+    region_count: int
+    total_length: int
+    files: list[FileReport] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    sequence: list[SequenceCheck] = field(default_factory=list)
+    sequence_warnings: list[str] = field(default_factory=list)
+
+    @property
+    def feature_count(self) -> int:
+        return sum(report.feature_count for report in self.files)
+
+    @property
+    def sequence_warned(self) -> bool:
+        return any(check.warned for check in self.sequence)
+
+
+def check_organism(
+    config: OrganismConfig,
+    *,
+    repair_envelopes: bool = False,
+    strict_vocabulary: bool = False,
+    strict_sequence: bool = False,
+) -> CheckReport:
+    """The checks ``load`` makes on an organism's files, then the sequence check;
+    no database, and nothing written, not even a ``.fai`` beside the FASTA.
+
+    Raises what ``load`` would raise for a file it refuses. The functional
+    files are not read: attaching them needs the features in a database.
+    """
+    from cgload.fasta import AssemblyReadError, Region
+
+    if not config.fasta.exists():
+        raise FileNotFoundError(f"assembly not found: {config.fasta}")
+    for annotation in config.annotation:
+        if not annotation.path.exists():
+            raise FileNotFoundError(f"annotation not found: {annotation.path}")
+
+    parsed = [_parse(annotation, repair_envelopes=repair_envelopes)
+              for annotation in config.annotation]
+    _reject_cross_file_collisions(parsed)
+    if strict_vocabulary:
+        _reject_undeclared_types(parsed)
+
+    circular = set().union(
+        *(_circular_sequences(parse) for parse in parsed if not parse.is_genbank)
+    )
+    lengths: dict[str, int] = {}
+    stream = stream_fasta(config.fasta, lengths)
+    try:
+        checks = check_annotation(_annotations(parsed), lambda _wanted: stream,
+                                  circular=circular)
+        for _name, _bases in stream:  # the rest, for their names and lengths
+            pass
+    except (FastaFormatError, OSError, EOFError, UnicodeDecodeError) as exc:
+        raise AssemblyReadError(f"{config.fasta.name}: {exc}") from exc
+    if not lengths:
+        raise AssemblyReadError(f"{config.fasta.name}: contains no sequences")
+    empty = [name for name, length in lengths.items() if length == 0]
+    if empty:
+        raise AssemblyReadError(
+            f"{config.fasta.name}: {len(empty)} zero-length sequence(s), first is {empty[0]!r}"
+        )
+    regions = [Region(source_id=name, length=length) for name, length in lengths.items()]
+
+    report = CheckReport(region_count=len(regions),
+                         total_length=sum(region.length for region in regions))
+    for parse, sequence_check in zip(parsed, checks, strict=True):
+        report.warnings.extend(_check_declared_regions(parse, regions, config))
+        report.warnings.extend(_check_sequence_bounds(parse, regions))
+        _check_known_sequences(parse, lengths)
+        file_report = parse.as_report()
+        file_report.sequence = sequence_check
+        report.files.append(file_report)
+        report.warnings.extend(parse.warnings)
+    report.sequence = checks
+    report.sequence_warnings = [check.warning() for check in checks if check.warned]
+    if strict_sequence and report.sequence_warnings:
+        raise LoadError(_strict_refusal(checks).replace("nothing was loaded and nothing "
+                                                        "was changed", "it would not load"))
+    report.warnings.extend(report.sequence_warnings)
+    return report
+
+
 # --------------------------------------------------------------------------
 # Insertion
 # --------------------------------------------------------------------------
@@ -924,15 +1105,7 @@ def _insert_features(
     parent in the file, and because ``feature.parent_id`` points at a row that
     may not exist yet on the first pass.
     """
-    unknown = {
-        item.seqid for item in parse.normalised.features if item.seqid not in region_ids
-    }
-    if unknown:
-        raise LoadError(
-            f"{parse.path.name}: {len(unknown)} sequence name(s) in the annotation are "
-            f"absent from the assembly, first is {sorted(unknown)[0]!r}. The annotation "
-            f"and the FASTA describe different assemblies."
-        )
+    _check_known_sequences(parse, region_ids)
 
     rows = []
     for item in parse.normalised.features:

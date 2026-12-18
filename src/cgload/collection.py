@@ -1082,11 +1082,13 @@ class Outcome:
     features: int = 0
     message: str = ""
     warnings: list[str] = field(default_factory=list)
+    #: The genome loaded, but its genes do not fit its sequence (D-134).
+    sequence_warned: bool = False
 
 
 def apply(engine, found: Plan, data_dir: Path, checksums: Checksums, *, copy: bool = True,
           repair_envelopes: bool = False, strict_vocabulary: bool = False,
-          log=print) -> list[Outcome]:
+          strict_sequence: bool = False, log=print) -> list[Outcome]:
     """Load and replace, then remove, each genome in a transaction of its own.
 
     Removals come last, so that a run stopped half-way has lost nothing; a
@@ -1131,7 +1133,8 @@ def apply(engine, found: Plan, data_dir: Path, checksums: Checksums, *, copy: bo
             report = load_organism(engine, config, data_dir, copy=copy,
                                    force=step.action == "replace",
                                    repair_envelopes=repair_envelopes,
-                                   strict_vocabulary=strict_vocabulary)
+                                   strict_vocabulary=strict_vocabulary,
+                                   strict_sequence=strict_sequence)
         except INPUT_ERRORS as exc:
             failed.add(id(genome))
             kept = (f"; assembly {step.loaded.assembly_id} is as it was"
@@ -1147,14 +1150,21 @@ def apply(engine, found: Plan, data_dir: Path, checksums: Checksums, *, copy: bo
             continue
         seconds = time.perf_counter() - started
         outcome = Outcome(step, True, report.assembly_id, seconds, report.feature_count,
-                          warnings=list(report.warnings))
+                          warnings=list(report.warnings),
+                          sequence_warned=report.sequence_warned)
         replaced = ("" if step.action != "replace" else " (replaced)"
                     if report.assembly_id == step.loaded.assembly_id
                     else f", replacing assembly {step.loaded.assembly_id}")
         repairs = (f", {len(report.envelope_repairs)} extents repaired (in the manifest)"
                    if report.envelope_repairs else "")
+        # Not "every check passed" when the genes do not fit the sequence: that
+        # line is what a reader of 90 genomes' output looks for (D-134).
+        checked = ("loaded, but the SEQUENCE CHECK WARNS (below)" if report.sequence_warned
+                   else "every check passed")
         log(f"{head} {genome.label}: assembly {report.assembly_id}{replaced}, "
-            f"{report.feature_count:,} features{repairs}; every check passed ({seconds:.1f} s)")
+            f"{report.feature_count:,} features{repairs}; {checked} ({seconds:.1f} s)")
+        for check in report.sequence:
+            log(f"      sequence check [{check.file}]: {check.figures()}")
         for warning in report.warnings:
             log(f"      warning: {warning}")
         if step.action == "replace" and step.loaded.gene2go:

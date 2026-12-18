@@ -123,6 +123,9 @@ def scan_command(folder: Path, sheet: Path | None, no_recursive: bool, verbose: 
     elif found.genomes:
         click.echo(f"\nNext: cgload sync {folder}   (or write a sheet to edit first: "
                    f"cgload scan {folder} --sheet genomes.tsv)")
+    if found.genomes:
+        click.echo(f"scan looks only at file names. To test the files themselves, genes "
+                   f"against sequence included, without loading: cgload check {folder}")
     if any(not genome.loadable for genome in found.genomes):
         sys.exit(1)
 
@@ -184,12 +187,15 @@ def show_plan(found_plan, *, echo=click.echo, verbose: bool = False) -> None:
               help="Hard-link plain assemblies instead of copying them, as for cgload load.")
 @click.option("--repair-envelopes", is_flag=True, help="As for cgload load (D-055).")
 @click.option("--strict-vocabulary", is_flag=True, help="As for cgload load.")
+@click.option("--strict-sequence", is_flag=True,
+              help="As for cgload load: a genome whose genes do not fit its sequence is "
+              "refused, and the others go on (D-134).")
 @click.option("--no-recursive", is_flag=True, help="Only the folder itself, not its folders.")
 @click.option("--verbose", "-v", is_flag=True, help="List unchanged genomes too.")
 def sync_command(source: Path, db_url: str | None, data_dir: Path, prune: bool, dry_run: bool,
                  yes: bool, only: tuple[str, ...], reload: bool, checksum: bool, link: bool,
-                 repair_envelopes: bool, strict_vocabulary: bool, no_recursive: bool,
-                 verbose: bool) -> None:
+                 repair_envelopes: bool, strict_vocabulary: bool, strict_sequence: bool,
+                 no_recursive: bool, verbose: bool) -> None:
     """Make the database hold the genomes of a folder, or of a sheet.
 
     SOURCE is a folder, which is scanned as cgload scan scans it, or a sheet
@@ -255,7 +261,7 @@ def sync_command(source: Path, db_url: str | None, data_dir: Path, prune: bool, 
     click.echo("")
     outcomes = apply(engine, found_plan, data_dir, checksums, copy=not link,
                      repair_envelopes=repair_envelopes, strict_vocabulary=strict_vocabulary,
-                     log=click.echo)
+                     strict_sequence=strict_sequence, log=click.echo)
     done = Counter(outcome.step.action for outcome in outcomes if outcome.ok)
     failed = [outcome for outcome in outcomes if not outcome.ok]
     kept = len(found_plan.of("keep"))
@@ -275,6 +281,15 @@ def sync_command(source: Path, db_url: str | None, data_dir: Path, prune: bool, 
             step = outcome.step
             label = step.genome.label if step.genome is not None else step.loaded.label
             click.echo(f"  {label}: {outcome.message}")
+    warned = [outcome for outcome in outcomes if outcome.ok and outcome.sequence_warned]
+    if warned:
+        # Named again here, so that a warning is not lost among ninety genomes.
+        click.echo(f"Loaded, but the genes do not fit the sequence "
+                   f"({_plural(len(warned), 'genome')}; the warnings above say why):")
+        for outcome in warned:
+            click.echo(f"  {outcome.step.genome.label} (assembly {outcome.assembly_id})")
+        click.echo("  cgload check tests a genome's files without loading them; "
+                   "--strict-sequence refuses such genomes.")
     if done["load"] or done["replace"]:
         click.echo("Next, for the portal: cgload portal (it indexes the new genomes and "
                    "builds their BLAST databases), or cgload index and cgload blastdb.")

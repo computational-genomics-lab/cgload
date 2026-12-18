@@ -48,12 +48,14 @@ from cgload.db.schema import (
 from cgload.portal import search as search_index
 from cgload.portal import summary as genome_summary
 from cgload.portal.sequence import (
-    GENETIC_CODES,
     AssemblySequence,
     Piece,
     coding_sequence,
+    genetic_code_of,
+    partial_at_start,
     transcript_order,
     translate,
+    translation_exceptions,
 )
 from cgload.query import QueryError, _rows_in_region, by_id, resolve_region
 
@@ -920,14 +922,7 @@ def display_name(item: StoredFeature | None) -> str:
 
 def genetic_code(item: StoredFeature) -> int:
     """The NCBI table a CDS names in ``transl_table``, else the standard code."""
-    for value in item.attributes.get("transl_table", []):
-        try:
-            table = int(value)
-        except ValueError:
-            continue
-        if table in GENETIC_CODES:
-            return table
-    return 1
+    return genetic_code_of(item.attributes)
 
 
 def file_name(path: str) -> str:
@@ -937,21 +932,11 @@ def file_name(path: str) -> str:
 
 def exceptions(item: StoredFeature) -> list[str]:
     """What the file says a plain translation of this CDS does not account for."""
-    notes = []
-    for key in ("transl_except", "exception", "ribosomal_slippage"):
-        for value in item.attributes.get(key, []):
-            notes.append(f"{key}={value}")
-    return notes
+    return translation_exceptions(item.attributes)
 
 
 def _partial_start(item: StoredFeature) -> bool:
-    start_range = item.attributes.get("start_range", [])
-    end_range = item.attributes.get("end_range", [])
-    # NCBI marks a CDS incomplete at its 5' end with start_range=.,N on the plus
-    # strand and end_range=N,. on the minus strand.
-    if item.strand == "-":
-        return any(value.endswith(",.") for value in end_range)
-    return any(value.startswith(".,") for value in start_range)
+    return partial_at_start(item.attributes, item.strand)
 
 
 def _pieces(item: StoredFeature) -> list[Piece]:

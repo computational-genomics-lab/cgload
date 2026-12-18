@@ -33,6 +33,7 @@ the previous one is green in CI.
 | 19d | Reading the database from Python: `cgload.open` (D-128) | Every answer matches the input files read in the test; the database's file is unchanged | **done** in 0.13.0 |
 | 19e | Counting functional assignments against their file at load, as `verify` counts features (D-129) | A dropped or added assignment fails the load | planned |
 | 19f | Many genomes at once: `scan`, `sync`, `remove --genome`; gzipped assemblies (D-130 to D-133) | A folder of 90 genomes loads with no organism file; a changed, renamed or deleted genome is replaced, moved or removed and every other assembly's rows and files are unchanged | **done** in 0.14.0 |
+| 19g | Whether the genes fit the DNA, in `load`, `sync`, `portal` and `verify`, and `cgload check` for files not yet loaded (D-134) | Two contigs of one length with their names swapped warn, and are refused with `--strict-sequence`; 38 correct genomes do not warn | **done**, unreleased |
 | 20 | Alias files the portal's maintainer supplies: UCSC `chromAlias`, igv.js alias tables, NCBI's assembly report | A file naming GenBank accessions (`BK006935.2`) adds them to the annotation's own aliases, and a name that would mean two sequences is still refused | planned |
 | 21 | Sample-level data: expression, variants and other measurements of samples against a loaded reference | to be designed | planned for 1.1 |
 

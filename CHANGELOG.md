@@ -2,6 +2,39 @@
 
 Decisions referred to as D-0xx are in [docs/decisions.md](docs/decisions.md).
 
+## Unreleased
+
+Whether the genes fit the DNA, after genomes whose contigs a script had renamed
+loaded with every check passed and their genes on the wrong contigs.
+
+### Added
+
+- The sequence check (D-134). `load`, `sync` and `portal` read every coding
+  sequence from the assembly and print how many begin with a start codon (and
+  with ATG), end with a stop codon and have a stop codon inside. A genome whose
+  genes do not fit is loaded with a prominent warning that names the contigs,
+  some genes, the likely causes and what to do; the figures are in the load's
+  manifest. `--strict-sequence` refuses it instead, and changes nothing.
+- `cgload verify` has a sequence check tier, worked out from what is stored, so
+  it also works on databases loaded before. Its new outcome, WARN, leaves the exit
+  status as it was; `--strict-sequence` makes it a failure (exit status 2).
+- `cgload check FILES|FOLDER|SHEET` makes the checks of `load` on the files, and
+  the sequence check, with no database and without writing anything. Exit status
+  0, 1 for warnings only, 2 when a genome would be refused.
+
+### Changed
+
+- `sync` and `portal` do not say "every check passed" of a genome that the
+  sequence check warned about, and name such genomes at the end.
+- `cgload scan` ends by pointing to `cgload check`.
+
+### Fixed
+
+- The portal did not recognise NCBI's mark of a coding sequence whose start is
+  missing (`start_range=.,N`, or `end_range=N,.` on the minus strand), so it could
+  read the first codon of such a protein as a start codon, and show M for a codon
+  such as TTG. It now translates that codon as it stands.
+
 ## 0.14.0 (15 December 2026)
 
 Many genomes at once, after a colleague building a portal of 90 organisms

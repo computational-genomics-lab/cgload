@@ -75,6 +75,24 @@ A genome that nothing names (`pinf_v3.fa`, whose FASTA header is `>scaffold_1`)
 is reported, not guessed at. Two genomes that would get the same names are
 both refused, since loading the second would replace the first.
 
+`scan` looks only at file names. `cgload check genomes/` (or `genomes.tsv`, or
+organism files) reads the files: it makes the checks that `load` makes on them,
+then tests whether the genes fit the DNA (D-134). It needs no database and writes
+nothing, not even a FASTA index. One genome's problem does not stop the others,
+and it ends with a line for each:
+
+```
+Result, 3 genomes:
+  OK       ...  would load; sequence check: starts 100.0%, stops 100.0%, internal stops 0.0%
+  WARNING  ...  the genes do not fit the sequence: ...
+  REFUSED  ...  load would refuse this genome, and why
+```
+
+Its exit status is 0 when every genome is fine, 1 when there are only warnings and
+2 when a genome would be refused; `--strict-sequence` counts genes that do not fit
+the sequence as a refusal. Run it before the first `sync` of files whose sequence
+names a script has changed.
+
 ### The sheet
 
 `cgload scan genomes/ --sheet genomes.tsv` also writes what it found to a
@@ -107,6 +125,11 @@ Plan: 1 to replace, 89 unchanged.
 
 Done in 9.3 s: 1 replaced, 89 unchanged.
 ```
+
+That output is from 0.14.0. `sync` now also prints each loaded file's sequence
+check. A genome whose genes do not fit its sequence is loaded with a warning, is
+not said to have passed every check, and is named again at the end; with
+`--strict-sequence` it fails instead, and nothing of it is stored.
 
 * **Not in the database:** loaded, with every check of `cgload load`.
 * **Loaded, and its files unchanged:** left alone. A genome is the same

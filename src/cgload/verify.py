@@ -52,6 +52,11 @@ class Outcome(Enum):
     #: Preconditions not met. Not a soft failure -- the check did not run, and
     #: the reason is printed so the gap is visible rather than assumed away.
     SKIPPED = "skipped"
+    #: The check ran and found the files, not cgload, probably wrong: the
+    #: genes do not fit the sequence (D-134). FAIL means cgload is wrong, so
+    #: this is kept apart from it, and leaves the exit status alone unless
+    #: ``--strict-sequence`` makes it a failure.
+    WARN = "warn"
 
 
 @dataclass(frozen=True)
@@ -675,9 +680,8 @@ def render(results: list[TierResult]) -> str:
     lines: list[str] = []
     width = max(len(r.name) for r in results) if results else 0
     for result in results:
-        symbol = {Outcome.PASS: "PASS", Outcome.FAIL: "FAIL", Outcome.SKIPPED: "----"}[
-            result.outcome
-        ]
+        symbol = {Outcome.PASS: "PASS", Outcome.FAIL: "FAIL", Outcome.SKIPPED: "----",
+                  Outcome.WARN: "WARN"}[result.outcome]
         lines.append(f"  {result.name:<{width}}  {symbol}  {result.detail}")
         for feature_type, (expected, actual) in result.mismatches.items():
             lines.append(
@@ -708,16 +712,37 @@ def exit_code(results: list[TierResult]) -> int:
 
 
 def verdict(results: list[TierResult]) -> str:
-    """The report's last line: what the exit status means, in words."""
+    """The report's last line: what the exit status means, in words.
+
+    A warning leaves the exit status alone, so the line names it: a script
+    reads the status, and a person reads this line (D-134).
+    """
     code = exit_code(results)
+    warned = [r.name for r in results if r.outcome is Outcome.WARN]
+    also = (f"; {', '.join(warned)} also warns that the genes do not fit the sequence"
+            if warned else "")
     if code == 2:
-        return "FAIL: at least one check failed (exit status 2)"
+        return f"FAIL: at least one check failed{also} (exit status 2)"
     if code == INCOMPLETE:
         missed = ", ".join(r.name for r in results
                            if r.outcome is Outcome.SKIPPED and r.applies)
-        return (f"INCOMPLETE: {missed} did not run, so this is not a pass "
+        return (f"INCOMPLETE: {missed} did not run, so this is not a pass{also} "
                 f"(exit status {INCOMPLETE})")
+    if warned:
+        return (f"PASS, WITH A WARNING: every check that applies ran, and none failed, but "
+                f"{', '.join(warned)} warns that the genes do not fit the sequence "
+                f"(exit status 0; --strict-sequence makes it 2)")
     return "PASS: every check that applies ran and passed (exit status 0)"
+
+
+def strict(results: list[TierResult]) -> list[TierResult]:
+    """``--strict-sequence``: a sequence warning becomes a failure (exit status 2)."""
+    return [
+        TierResult(r.name, Outcome.FAIL, "--strict-sequence: " + r.detail, r.expected,
+                   r.actual, applies=r.applies)
+        if r.outcome is Outcome.WARN else r
+        for r in results
+    ]
 
 
 # ---------------------------------------------------------------------------

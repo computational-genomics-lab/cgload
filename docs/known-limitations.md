@@ -57,6 +57,39 @@ lying wholly past the end is stored as written and named in a warning (D-081).
 NCBI writes such rows for trans-spliced organelle genes, for example
 *Arabidopsis* *nad5* and rice *rps12*.
 
+### Genes that do not fit the sequence
+
+The sequence check (D-134) reads every coding sequence from the assembly and
+reports how many begin with a start codon, end with a stop codon and have a stop
+codon inside. What it cannot do:
+
+- **Good percentages show that the genes fit the sequence, not that every gene
+  model is right.** A wrong exon boundary that keeps the reading frame, a missing
+  exon or a wrong gene name passes.
+- **A few misplaced genes do not warn.** The check judges a whole file. Of 71
+  older oomycete genomes measured, one with 1.1% of its coding sequences holding
+  an internal stop codon (*Aphanomyces invadans* NJM9701) passes the sequence
+  check, where 38 correct genomes have 0.0%; `load` refuses that file for another
+  reason, rows past the end of their sequence. The percentages are printed for
+  every genome, so a figure such as 1.1% can be seen and asked about.
+- **Fewer than 100 tested coding sequences are not judged.** The percentages are
+  printed and said to be too few.
+- **Some coding sequences are left out, and counted:** pseudogenes, and those
+  marked `transl_except`, `exception` or ribosomal slippage, whose translation is
+  not the plain one. Ends marked partial are not tested. A file that has
+  incomplete genes and does not mark them can warn although it is correct.
+- **GenBank says less than GFF3.** `<` and `>` mark a partial coding sequence, but
+  cgload does not keep which end, so neither end is tested.
+
+### GenBank files of several records
+
+The GenBank reader puts every feature of a file on the sequence of its last
+record, so a file holding several records (a whole genome from NCBI) is not read
+correctly. The seven whole genomes from NCBI that were tried were all refused,
+three of them because rows run past the end of that sequence; the sequence check
+is there for one whose rows happen to fit. Use the GFF3 of the same
+assembly, or one GenBank file per record.
+
 ### Organelle genes without a transcript layer
 
 A CDS attached directly to its gene is accepted on a sequence whose `region` row

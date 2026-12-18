@@ -30,7 +30,7 @@ from pathlib import Path
 
 import click
 
-from cgload.cli.commands.load import INPUT_ERRORS
+from cgload.cli.commands.load import INPUT_ERRORS, show_sequence_warnings
 from cgload.cli.commands.serve import (
     DEFAULT_DB_URL,
     ENV_DB_URL,
@@ -101,9 +101,10 @@ def _load(engine, paths: tuple[Path, ...], data_dir: Path) -> None:
     from cgload.loader import load_organism
 
     failed: list[str] = []
+    warned: list[str] = []
     for path in paths:
         if path.is_dir() or path.suffix.lower() in (".tsv", ".tab"):
-            failed.extend(_sync(engine, path, data_dir))
+            failed.extend(_sync(engine, path, data_dir, warned))
             continue
         try:
             config = load_config(path)
@@ -122,10 +123,22 @@ def _load(engine, paths: tuple[Path, ...], data_dir: Path) -> None:
             failed.append(str(path))
             continue
         checks = ", ".join(sorted({tier.name for tier in report.verification})) or "counts"
+        passed = ("loaded, but the SEQUENCE CHECK WARNS (below)" if report.sequence_warned
+                  else f"every check passed ({checks})")
         _say(f"    assembly {report.assembly_id}: {_plural(report.region_count, 'sequence')}, "
-             f"{_plural(report.feature_count, 'feature')}; every check passed ({checks})")
+             f"{_plural(report.feature_count, 'feature')}; {passed}")
+        for check in report.sequence:
+            _say(f"    sequence check [{check.file}]: {check.figures()}")
         for warning in report.warnings:
-            _say(f"    warning: {warning}")
+            if warning not in report.sequence_warnings:
+                _say(f"    warning: {warning}")
+        show_sequence_warnings(report.sequence, echo=_say, indent="    ")
+        if report.sequence_warned:
+            warned.append(name)
+    if warned:
+        _say(f"cgload portal: the genes do not fit the sequence in "
+             f"{_plural(len(warned), 'genome')}, loaded with a warning (above): "
+             + "; ".join(warned) + ".")
     if failed:
         _say(f"cgload portal: {_plural(len(failed), 'genome')} did not load: "
              + "; ".join(failed) + ".")
@@ -134,7 +147,7 @@ def _load(engine, paths: tuple[Path, ...], data_dir: Path) -> None:
         sys.exit(2)
 
 
-def _sync(engine, source: Path, data_dir: Path) -> list[str]:
+def _sync(engine, source: Path, data_dir: Path, warned: list[str]) -> list[str]:
     """A folder or a sheet of genomes, as ``cgload sync`` without ``--prune``;
     the names of those that did not load."""
     from cgload.collection import Checksums, SheetError, apply, collect, plan
@@ -159,6 +172,8 @@ def _sync(engine, source: Path, data_dir: Path) -> list[str]:
     steps.steps = [step for step in steps.steps if step.action != "remove"]
     outcomes = apply(engine, steps, data_dir, checksums, log=lambda line: _say(f"  {line}"))
     failed += [step_label(outcome.step) for outcome in outcomes if not outcome.ok]
+    warned += [step_label(outcome.step) for outcome in outcomes
+               if outcome.ok and outcome.sequence_warned]
     return failed
 
 

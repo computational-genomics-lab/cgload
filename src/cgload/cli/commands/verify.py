@@ -22,6 +22,7 @@ from cgload.db.verification import (
     count_database_for_file,
     count_database_rows_for_file,
     parent_edge_tier,
+    sequence_tiers,
     sequences_loaded,
     stored_assembly_tier,
 )
@@ -36,6 +37,7 @@ from cgload.verify import (
     naive_counts,
     parse_ncbi_feature_counts,
     render,
+    strict,
     verdict,
 )
 
@@ -89,6 +91,13 @@ ENV_DB_URL = "CGLOAD_DB_URL"
     help="Data directory holding the stored assembly. Defaults to where it was when "
     "the assembly was loaded; pass this if the directory has moved since.",
 )
+@click.option(
+    "--strict-sequence",
+    is_flag=True,
+    help="Make the sequence check's warning (the genes do not fit the assembly's "
+    "sequence) a failure, exit status 2. Without it the warning is shown and leaves the "
+    "exit status alone (D-134).",
+)
 def verify_command(
     assembly_id: int,
     db_url: str | None,
@@ -98,8 +107,10 @@ def verify_command(
     assembly_unit: str | None,
     sequences_in_assembly: int | None,
     data_dir: Path | None,
+    strict_sequence: bool,
 ) -> None:
-    """Count what was stored and compare it against what the files said."""
+    """Count what was stored and compare it against what the files said, and
+    check the stored genes against the stored sequence."""
     from_environment = db_url is None and ENV_DB_URL in os.environ
     resolved = db_url or os.environ.get(ENV_DB_URL) or DEFAULT_DB_URL
 
@@ -126,6 +137,8 @@ def verify_command(
         click.echo(f"cgload verify: {exc}", err=True)
         sys.exit(2)
 
+    if strict_sequence:
+        results = strict(results)
     click.echo(render(results))
     click.echo(verdict(results))
     sys.exit(exit_code(results))
@@ -246,7 +259,12 @@ def run_verification(
             )
         results.append(result)
 
-    results.append(stored_assembly_tier(connection, assembly_id, data_dir=data_dir))
+    stored = stored_assembly_tier(connection, assembly_id, data_dir=data_dir)
+    results.append(stored)
+    # Whether the genes fit the sequence, worked out again from what is stored
+    # (D-134).
+    results.extend(sequence_tiers(connection, assembly_id, data_dir=data_dir,
+                                  stored_tier=stored))
 
     if against is not None:
         primary = Path(files[0][1])

@@ -81,6 +81,13 @@ INPUT_ERRORS = (
     "declare, listing them all, instead of storing them verbatim with a warning.",
 )
 @click.option(
+    "--strict-sequence",
+    is_flag=True,
+    help="Refuse the load, changing nothing, when the genes do not fit the assembly's "
+    "sequence (too few start or stop codons, too many internal stops), instead of "
+    "loading with a warning (D-134).",
+)
+@click.option(
     "--force",
     is_flag=True,
     help="Replace an assembly already loaded under this name. Destroys its features.",
@@ -92,6 +99,7 @@ def load_command(
     link: bool,
     repair_envelopes: bool,
     strict_vocabulary: bool,
+    strict_sequence: bool,
     force: bool,
 ) -> None:
     """Load one organism: assembly and annotation, together or not at all."""
@@ -111,6 +119,7 @@ def load_command(
             force=force,
             repair_envelopes=repair_envelopes,
             strict_vocabulary=strict_vocabulary,
+            strict_sequence=strict_sequence,
         )
     except INPUT_ERRORS as exc:
         click.echo(f"cgload load: {exc}", err=True)
@@ -136,6 +145,8 @@ def load_command(
                 f"    {entry.protein_count:,} declared proteins checked against the CDS "
                 f"spans and written to annotation/proteins.faa"
             )
+        if entry.sequence is not None:
+            click.echo(f"    sequence check: {entry.sequence.figures()}")
 
     for item in report.envelope_repairs:
         click.echo(
@@ -156,6 +167,22 @@ def load_command(
         click.echo(f"    {shown}")
 
     for warning in report.warnings:
-        click.echo(f"  warning: {warning}", err=True)
+        if warning not in report.sequence_warnings:
+            click.echo(f"  warning: {warning}", err=True)
+    show_sequence_warnings(report.sequence)
 
     click.echo(f"  data directory: {report.data_directory}")
+
+
+def show_sequence_warnings(checks, *, echo=None, indent: str = "  ") -> None:
+    """The sequence check's warnings, set apart from the rest (D-134): a
+    genome whose genes lie on the wrong sequence loads, and nothing else says so."""
+    echo = echo or (lambda text: click.echo(text, err=True))
+    for check in checks:
+        if not check.warned:
+            continue
+        rule = "!" * 78
+        echo(f"{indent}{rule}")
+        for line in check.explanation():
+            echo(f"{indent}{line}")
+        echo(f"{indent}{rule}")

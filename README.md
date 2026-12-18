@@ -75,6 +75,7 @@ Ensembl or VEuPathDB name them, and give the folder:
 
 ```console
 cgload scan genomes/            # the genomes it finds, and the name of each; changes nothing
+cgload check genomes/           # test their files, genes against DNA included; writes nothing
 cgload sync genomes/            # load them; again after any change: only what changed is redone
 cgload sync genomes/ --prune    # and remove those whose files were taken out of the folder
 cgload remove --genome "Phytophthora infestans / T30-4"   # or one by name
@@ -93,6 +94,7 @@ the same code with `--db-url` and `pip install "cgload[postgres] @ git+https://g
 
 ```console
 cgload init                          # an empty database, ./cgload.db
+cgload check organism.toml           # test the files first; needs no database
 cgload load --config organism.toml   # load, count, keep it only if the counts agree
 cgload verify --assembly-id 1        # check it again, at any time
 cgload index                         # the portal's search index
@@ -166,16 +168,20 @@ What it does:
 | source count | an independent pass over your file against the database | every feature, and every row of a feature written on several rows, reached the database, and none was invented |
 | parent edges | the stored links against the `Parent=` statements the same independent pass counts in your file | every parent the file names is stored as a link, not merely the features |
 | stored assembly | the stored FASTA and its index against the checksum taken at load | the sequence every coordinate refers to is still there, unchanged |
+| sequence check | the coding sequences against the DNA they lie on | the genes fit this assembly: they start with a start codon, end with a stop codon and have none inside |
 | cross-parser | the same assembly as GFF3 and as GenBank | the two files describe the same feature counts |
 | reference | the provider's published totals against the file | the file matches what the provider says it published |
 
 `load` runs the source count, and for GFF3 the parent-edge tier, itself, and
-rolls back if either fails. `verify` runs every tier again later.
+rolls back if either fails. It also runs the sequence check, which warns rather
+than fails unless `--strict-sequence` is given. `verify` runs every tier again
+later.
 
 **What this does and does not establish.** The first three tiers compare the
 database against the input, and a failure there means cgload is wrong, or that
-something changed the database or the data directory afterwards. The last two
-compare two descriptions of an assembly to each other — they are consistency
+something changed the database or the data directory afterwards. The sequence
+check compares the input's two halves, annotation and FASTA, and a warning there
+means the files do not belong together. The last two compare two descriptions of an assembly to each other — they are consistency
 checks on the *provider's* outputs, which is useful and is how four defects in a
 published reference annotation were found, but a failure there is not
 necessarily a cgload defect.
@@ -185,15 +191,21 @@ and counted. A corruption that preserves counts — a wrong strand, a swapped
 coordinate — is not something a counting check can see, and cgload does not
 claim otherwise.
 
-The same holds for genes put on the wrong sequence. If a script that renamed
-the sequences in a GFF3 gave a gene another contig's name, cgload stores the
-gene there and every check passes, as long as the gene fits within that contig;
-it refuses the file only when some row runs past the end of its contig. So
-before loading files whose sequence names a script has changed:
+**Genes on the wrong sequence.** If a script that renamed the sequences in a GFF3
+gave a gene another contig's name, every count still agrees, as long as the gene
+fits within that contig. The sequence check is there for this. `load`, `sync`,
+`portal` and `verify` print the share of coding sequences that begin with a start
+codon, end with a stop codon and have a stop codon inside, and warn when a share
+is not one a correct annotation gives (fewer than 97% starts, ATG starts or
+stops, or more than 2% with an internal stop, among at least 100 tested).
+`--strict-sequence` makes the warning a refusal. Good percentages show that the
+genes fit the sequence, not that every gene model is right, and a few misplaced
+genes among thousands do not move a percentage enough to warn
+([docs/known-limitations.md](docs/known-limitations.md)). Before loading files
+whose sequence names a script has changed:
 
-- check a few genes from several contigs, not only the first ones, against the
-  assembly: nearly every complete coding sequence should start with ATG on the
-  contig it names;
+- run `cgload check` on them: it makes the checks of `load` on the files, the
+  sequence check included, without a database and without writing anything;
 - write a `;` inside an attribute value as `%3B`, as GFF3 requires
   (`product=A%3B domain 2`); a bare `;` splits the value, and cgload refuses
   the file ("has no '=' separator");
@@ -201,7 +213,7 @@ before loading files whose sequence names a script has changed:
   `cgload sync`: a FASTA header that ends in a sequence name such as
   `contig_1` can leave that name at the end of the strain. `cgload scan` does
   not check the rows of a GFF3, so a genome it lists as loadable can still be
-  refused by `cgload sync`.
+  refused by `cgload sync`; `cgload check` does check them.
 
 The naive counting pass shares no code with the parser. A verifier built from
 the parser can only catch storage mistakes; the mistakes that matter happen
@@ -312,6 +324,7 @@ step, with eggNOG-mapper output loaded as well.
 cgload init      create the schema
 cgload load      load an organism; transactional
 cgload scan      find the genomes of a folder by their file names; changes nothing
+cgload check     test genome files, genes against DNA included, without a database; writes nothing
 cgload sync      load, replace or remove genomes until the database holds the folder's
 cgload verify    completeness checks
 cgload explain   why one feature was linked the way it was

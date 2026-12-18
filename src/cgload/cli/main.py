@@ -14,6 +14,7 @@ from __future__ import annotations
 import click
 
 from cgload import __version__
+from cgload.cli.commands.check import check_command
 from cgload.cli.commands.explain import explain_command
 from cgload.cli.commands.export import export_command
 from cgload.cli.commands.gene2go import gene2go_command
@@ -70,6 +71,7 @@ def cli() -> None:
 cli.add_command(init_command)
 cli.add_command(load_command)
 cli.add_command(scan_command)
+cli.add_command(check_command)
 cli.add_command(sync_command)
 cli.add_command(verify_command)
 cli.add_command(explain_command)

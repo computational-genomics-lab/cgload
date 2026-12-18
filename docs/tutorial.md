@@ -88,10 +88,11 @@ Loaded Demonstratus minimalis / DEMO-1 / Demo_v1 (assembly_id=1)
   1 sequence regions, 5,000 bp
   annotation.gff3: funannotate (high) -- 12 features
     CDS 2, exon 4, gene 3, mRNA 2, tRNA 1
+    sequence check: start codons 0.0% of 2 (ATG 0.0%); stop codons 0.0% of 2; internal stops 100.0% of 2 (2 of 2 CDSs tested); too few to judge: a percentage needs at least 100 CDSs tested
   data directory: ./data/demonstratus_minimalis/demo-1/demo_v1
 ```
 
-Three things happened worth noticing.
+Four things happened worth noticing.
 
 **The format was identified, not assumed.** `funannotate (high)` means cgload
 recognised the dialect with high confidence. It did not guess: an unrecognised
@@ -116,6 +117,15 @@ delete cannot silently invalidate every coordinate in your database. The `.fai`
 index lets any region be fetched without reading the whole file. The
 annotation is there too, compressed and indexed the way genome browsers expect,
 so JBrowse 2, IGV and `tabix` can read it directly.
+
+**The genes were compared with the DNA.** A coding sequence should begin with a
+start codon, end with a stop codon and have none inside. Here the percentages are
+as bad as they can be, because this example's DNA is made up and its genes were
+never in it. cgload shows them and does not judge them: two coding sequences are
+too few. On a real genome nearly all starts and stops are right, and if they are
+not, cgload prints a warning that the annotation and the FASTA do not belong
+together. `cgload check organism.toml` makes the same test before you load, with
+no database, and `--strict-sequence` makes `load` refuse such a genome.
 
 **A receipt was written.** `manifest.json` records which version of cgload
 loaded this, when, from which files, what each was recognised as, and a
@@ -151,6 +161,7 @@ cgload verify --assembly-id 1
   source count      PASS  12 features in the file, 12 in the database, across 5 type(s); 13 rows in each
   parent edges      PASS  9 edge(s), all accounted for (explicit_parent 9); the file states 9
   stored assembly   PASS  ./data/demonstratus_minimalis/demo-1/demo_v1/assembly.fa and its index are present; SHA-256 matches the load
+  sequence check    ----  start codons 0.0% of 2 (ATG 0.0%); stop codons 0.0% of 2; internal stops 100.0% of 2 (2 of 2 CDSs tested); too few to judge: a percentage needs at least 100 CDSs tested
   cross-parser      ----  no second format supplied; pass --against with a GenBank or GFF3 file describing the same assembly
   reference (NCBI)  ----  no published counts supplied; pass --reference-counts and --accession
 PASS: every check that applies ran and passed (exit status 0)
@@ -167,6 +178,9 @@ The second line says every parent the file names is stored as a link. The
 same simple counter counted the `Parent=` statements in your file, so this too
 is checked against the file rather than against the parser. The third line says
 the DNA in the data directory is the DNA that was loaded.
+
+The sequence check reads the coding sequences from the stored DNA again. It shows
+the figures `load` showed, and `----` because two are too few to judge.
 
 The last two tiers say why they did not run. A check that disappears when it
 cannot run looks exactly like one that passed.
@@ -197,6 +211,7 @@ cgload verify --assembly-id 1
   parent edges      FAIL  the parents the file states and the links stored differ for 1 feature type(s): exon: the file gives 4 a parent, the database links 3
       exon                 expected        4   found        3   (-1)
   stored assembly   PASS  ./data/demonstratus_minimalis/demo-1/demo_v1/assembly.fa and its index are present; SHA-256 matches the load
+  sequence check    ----  start codons 0.0% of 2 (ATG 0.0%); stop codons 0.0% of 2; internal stops 100.0% of 2 (2 of 2 CDSs tested); too few to judge: a percentage needs at least 100 CDSs tested
   cross-parser      ----  no second format supplied; pass --against with a GenBank or GFF3 file describing the same assembly
   reference (NCBI)  ----  no published counts supplied; pass --reference-counts and --accession
 FAIL: at least one check failed (exit status 2)

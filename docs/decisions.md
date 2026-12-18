@@ -3744,3 +3744,69 @@ refused, listing them, unless `--all`. Each assembly is planned before any is
 removed, so a refusal (D-084) of one removes none, and each is then removed in
 its own transaction, touching no other assembly's rows or files. Tested in
 `tests/test_collection.py`.
+
+## D-134 — Do the genes fit the DNA?
+
+A script that renamed contigs gave genes the names of other contigs. Where the
+genes fitted within the contigs they were put on, the files loaded and every
+check passed: the tiers count, and no count was wrong. The DNA shows it: a coding
+sequence read from the wrong place does not begin with a start codon, does not
+end with a stop codon, and has stop codons inside.
+
+**What is tested.** `cgload/sequence_check.py` joins the CDS rows of each
+transcript in transcript order and reads them with the portal's own code
+(`portal/sequence.py`: genetic codes, order, phase), so the check and the protein
+pages cannot disagree. Rows are grouped by parent, since AUGUSTUS files converted
+to GFF3 give each row an ID of its own. Where the file has `start_codon` and
+`stop_codon` rows they are read too, joined when an intron splits them. A stop
+codon just after the CDS (GTF's convention) counts as a stop.
+
+**What is not.** Pseudogenes, `transl_except`, `exception` and ribosomal slippage
+are left out and counted. An end is not tested when it is marked partial
+(`start_range`, `end_range`, GenBank `<` and `>`), when the first phase is not 0
+(start), or when a file that has codon rows gives the transcript none at that end.
+A codon with an ambiguous base neither passes nor fails. A file with no CDS that
+can be tested is "not checked", which is not a pass.
+
+**The thresholds** come from measurements of 18 December 2026:
+
+| genomes | start codons | ATG (standard code) | stop codons | internal stops |
+|---|---|---|---|---|
+| 30 RefSeq genomes, yeast to human (the benchmark's) | 99.99% or more | 99.49% or more | 99.99% or more | 0.00% |
+| 8 funannotate fungal genomes | 99.94% or more | | 99.73% or more | 0.00% |
+| 71 oomycete genomes from the folder whose names had been changed | 5% to 99.1% | 1% to 99.1% | 3% to 99.1% | 1.1% to 98% |
+
+A file warns below 97% for start codons, ATG starts, stop codons or codon rows, or
+above 2% for internal stops, when at least 100 coding sequences were tested. The
+room between 97% and 99.5% is for correct annotations made with less care than
+these; 90% would have passed *Albugo laibachii* Nc14 (91.9% starts, 9.5% internal
+stops). 70 of the 71 oomycete genomes warn; another 18 of that folder cannot be
+parsed. *Aphanomyces astaci* APO3 warns on internal stops alone (2.8%; its starts
+are 98.0%). *Aphanomyces invadans* NJM9701 does not warn (99.1%, 99.1%, 1.1%). It
+is unlike any correct genome measured, but a limit that caught it would leave
+little room for an honest annotation with some poor models. `load` refuses it
+because rows run past the end of their sequence. The corrected oomycete files were
+not on the computer where this was measured, so the correct genomes here are
+others. ATG is judged only under the standard code; the other codes start
+elsewhere more often.
+
+**Why it warns and does not refuse.** The files are consistent as files, and only
+the user knows whether an odd annotation is meant. `--strict-sequence` refuses,
+inside the load's transaction, for those who load unattended.
+
+**In `verify`** the check is worked out from the stored features and assembly, not
+from the manifest, so older databases have it and no schema changed. It is skipped
+when the stored assembly is missing or is not the one that was loaded. WARN is a
+new outcome: exit statuses are read by scripts, and a database that passed
+yesterday should not fail today without being asked to.
+
+**A defect found on the way.** cgload stores `start_range=.,100` as a list of two
+values, and the rule shared with the portal looked for the text `.,`, so it never
+saw a partial start in GFF3. Correct RefSeq genomes with many partial genes
+(*Anopheles gambiae*) warned until it was put right. The portal's proteins of such
+genes can change in their first residue.
+
+**Cost.** `load` of *Fusarium graminearum* (13,312 coding sequences) took 18.7 s
+with the check and 16.6 s without, medians of three; *Drosophila melanogaster*
+(30,802) 71.8 s and 66.7 s, once each. Peak memory did not change. Tested in
+`tests/test_sequence_check.py`.

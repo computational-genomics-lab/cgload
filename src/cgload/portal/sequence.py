@@ -28,6 +28,28 @@ def reverse_complement(sequence: str) -> str:
     return sequence.translate(_COMPLEMENT)[::-1]
 
 
+def read_span(record, seqid: str, start: int, end: int, *, circular: bool = False) -> str:
+    """Bases ``start`` to ``end`` (1-based, inclusive) of ``record``: a pyfaidx
+    record or a plain string holding a whole sequence.
+
+    On a circular sequence a row may end past the sequence's length, as GFF3
+    writes a row that crosses the origin (D-081); the bases past the end are
+    read from its beginning. Shared by the portal, which reads through the
+    ``.fai`` index, and the sequence check, which holds one sequence at a time
+    (D-134).
+    """
+    if start < 1 or end < start:
+        raise ValueError(f"cannot read {seqid}:{start}-{end}")
+    length = len(record)
+    if end <= length:
+        return str(record[start - 1 : end])
+    if not circular or end - start + 1 > length:
+        raise ValueError(f"{seqid}:{start}-{end} runs past the end of {seqid}")
+    if start > length:
+        return str(record[start - length - 1 : end - length])
+    return str(record[start - 1 : length]) + str(record[0 : end - length])
+
+
 #: NCBI's genetic codes, by table number: the amino acid of each of the 64
 #: codons in TCAG order (TTT, TTC, TTA, TTG, TCT, ...), the codons that may
 #: start a protein, and the table's name. From NCBI's gc.prt; ``*`` is a stop.
@@ -212,14 +234,14 @@ class AssemblySequence:
             raise ValueError(f"cannot read {seqid}:{start}-{end}")
         with self._lock:
             record = self._handle()[seqid]
-            length = len(record)
-            if end <= length:
-                return str(record[start - 1 : end])
-            if seqid not in self.circular or end - start + 1 > length:
-                raise ValueError(f"{seqid}:{start}-{end} runs past the end of {seqid}")
-            if start > length:
-                return str(record[start - length - 1 : end - length])
-            return str(record[start - 1 : length]) + str(record[0 : end - length])
+            return read_span(record, seqid, start, end, circular=seqid in self.circular)
+
+    def whole(self, seqid: str) -> str:
+        """Every base of one sequence, read at once: for a pass over a whole
+        genome, which reads each sequence once instead of seeking for every
+        feature (D-134)."""
+        with self._lock:
+            return str(self._handle()[seqid][:])
 
     def piece(self, seqid: str, piece: Piece) -> str:
         bases = self.fetch(seqid, piece.start, piece.end)
@@ -246,6 +268,61 @@ def coding_sequence(sequence: AssemblySequence, seqid: str, ordered: Sequence[Pi
     bases = sequence.spliced(seqid, ordered)
     skip = (ordered[0].phase or 0) if ordered else 0
     return bases[skip:]
+
+
+def genetic_code_of(attributes: dict[str, list[str]]) -> int:
+    """The NCBI table a CDS names in ``transl_table``, else the standard code."""
+    for value in attributes.get("transl_table", []):
+        try:
+            table = int(value)
+        except ValueError:
+            continue
+        if table in GENETIC_CODES:
+            return table
+    return 1
+
+
+#: The attributes saying that a plain translation of a CDS does not give its
+#: protein: an amino acid fixed by hand, an exception, a frameshift.
+TRANSLATION_EXCEPTION_KEYS = ("transl_except", "exception", "ribosomal_slippage")
+
+
+def translation_exceptions(attributes: dict[str, list[str]]) -> list[str]:
+    """What a file says a plain translation of this CDS does not account for."""
+    notes = []
+    for key in TRANSLATION_EXCEPTION_KEYS:
+        for value in attributes.get(key, []):
+            notes.append(f"{key}={value}")
+    return notes
+
+
+def _range(attributes: dict[str, list[str]], key: str) -> str:
+    """``start_range`` or ``end_range`` as written. cgload stores the value
+    ``.,2725`` split at its comma, as ``['.', '2725']`` (GFF3 separates the
+    values of a multi-valued attribute with commas); the two parts are joined
+    again here, so that the rule reads the stored form and the written one."""
+    return ",".join(attributes.get(key, []))
+
+
+def partial_at_start(attributes: dict[str, list[str]], strand: str | None) -> bool:
+    """Does NCBI's ``start_range``/``end_range`` mark the 5' end incomplete?
+
+    NCBI marks a CDS incomplete at its 5' end with start_range=.,N on the plus
+    strand and end_range=N,. on the minus strand. Until D-134 this read the
+    stored values one by one, never found ``.,`` in either, and so took every
+    partial CDS for complete at its 5' end.
+    """
+    if strand == "-":
+        return _range(attributes, "end_range").endswith(",.")
+    return _range(attributes, "start_range").startswith(".,")
+
+
+def partial_at_end(attributes: dict[str, list[str]], strand: str | None) -> bool:
+    """The same for the 3' end: end_range=N,. on the plus strand, start_range=.,N
+    on the minus strand."""
+    if strand == "-":
+        return _range(attributes, "start_range").startswith(".,")
+    return _range(attributes, "end_range").endswith(",.")
 
 
 def fasta_text(header: str, bases: str, width: int = 60) -> str:
