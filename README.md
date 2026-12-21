@@ -7,44 +7,67 @@ on the web for people to search, browse and download.**
 
 cgload counts what it stored and checks that count against the file it read,
 using code that shares nothing with its parser. `cgload portal` then makes the
-database a genome portal, in one command: search by gene name, product or GO
-term, a gene's model drawn to scale, a genome browser, sequences and proteins,
-BLAST, a summary of each genome (N50, sequence and gene lengths, GO terms), a
-JSON API.
+database a genome portal: search by gene name, product or GO term, a gene's
+model drawn to scale, a genome browser, sequences and proteins, BLAST, a
+summary of each genome (N50, sequence and gene lengths, GO terms), a JSON API.
 
 See it with the 30 RefSeq genomes of the paper's benchmark at
 http://cgload.eumicrobedb.org. What changed in each version, from 0.1.0 on,
-is in [CHANGELOG.md](CHANGELOG.md); the paper describes version 0.7.1.
+is in [CHANGELOG.md](CHANGELOG.md); the paper describes release 0.14.0.
 
-## Quick start
+**Contents:** [Install](#install) ·
+[Try it](#try-it-with-a-small-genome) ·
+[Your genomes, step by step](#your-genomes-step-by-step) ·
+[Everyday tasks](#everyday-tasks-at-a-glance) ·
+[If something goes wrong](#if-something-goes-wrong) ·
+[The checks](#the-checks) ·
+[Other ways to run cgload](#other-ways-to-run-cgload) ·
+[Commands](#commands) ·
+[Citing](#citing-cgload)
 
-You need Python 3.11 or newer. Install cgload from GitHub, best into a fresh
-virtual or conda environment:
+## Install
+
+You need Python 3.11 or newer, on Linux or macOS. On Windows, WSL is
+simplest, since cgload cannot install BLAST+ for itself there. In a terminal,
+make an environment for cgload and install it there:
 
 ```console
+python3 -m venv cgload-env
+source cgload-env/bin/activate
 pip install git+https://github.com/computational-genomics-lab/cgload
+cgload --version
 ```
 
-That installs the loader and the portal. Then one command takes a genome to a
-running portal with BLAST. Try it on the small genome in the repository:
+This installs the loader and the portal. In every new terminal, run
+`source cgload-env/bin/activate` again before using cgload. (A conda
+environment works as well.)
+
+## Try it with a small genome
+
+The repository holds a small genome: 74 kb of *Drosophila melanogaster*, as
+a FASTA file and a GenBank file. These commands put it in a portal:
 
 ```console
 git clone https://github.com/computational-genomics-lab/cgload
-cd cgload/examples/minimal
-cgload portal organism.toml
+mkdir -p myportal/genomes
+cp cgload/examples/genbank/dscam1_region.fa   myportal/genomes/Drosophila_melanogaster_Dscam1.fa
+cp cgload/examples/genbank/dscam1_region.gbff myportal/genomes/Drosophila_melanogaster_Dscam1.gbff
+cd myportal
+cgload sync genomes/ --prune
+cgload portal
 ```
 
+`cgload sync` creates the database and loads the genome. `cgload portal`
+builds the search index and BLAST, and then starts the portal:
+
 ```
-cgload portal: 1 genome to load, then the search index, then BLAST, then the portal.
-  database: created, 11 tables, at sqlite:///cgload.db
-  load: Demonstratus minimalis / DEMO-1 / Demo_v1 ...
-    assembly 1: 1 sequence, 12 features; every check passed (parent edges [annotation.gff3], source count [annotation.gff3])
-  search index: assembly 1, 17 terms; every count matches
+cgload portal: the search index, then BLAST, then the portal.
+  search index: assembly 1, 195 terms; every count matches
   BLAST+: not on this computer; cgload installs it for itself, once (about 900 MB)
   downloading micromamba 2.10.0-0, which installs BLAST+ from Bioconda
   installing BLAST+ 2.17.0 into .../share/cgload/blast (once; a few minutes)
   BLAST databases: building for 1 genome
-    assembly 1 (Demonstratus minimalis · DEMO-1 · Demo_v1): 1 sequence, 2 proteins: PASS
+    assembly 1 (Drosophila melanogaster Dscam1): 1 sequence, 5 proteins: PASS
 cgload portal: the portal is running, read-only, with 1 genome.
   Open it on this computer:   http://127.0.0.1:8000/
   or from another computer:   http://192.0.2.10:8000/
@@ -54,82 +77,193 @@ cgload portal: the portal is running, read-only, with 1 genome.
   BLAST: 1 of 1 genome, 2 searches at a time.
 ```
 
-Open one of the addresses it prints in a web browser. Each step is done once:
-run `cgload portal` again and it starts the portal at once; give it another
-organism file and it loads that genome first. BLAST+ goes into cgload's own
-folder (inside the environment), not onto the system; `--no-blast` leaves
-BLAST out. On Windows, install BLAST+ yourself, or run cgload in WSL.
+Open one of the addresses it prints in a web browser, and search for
+`Dscam1`. Stop the portal with Ctrl-C. Your own genomes take the same steps.
 
-**Your own genomes.** An organism file names the assembly's FASTA and its
-GFF3 or GenBank annotation, and any eggNOG-mapper or InterProScan results.
-[`examples/`](examples/README.md) has four to copy: the made-up genome above,
-the same with functional annotation, a GenBank record of *Drosophila*, and a
-whole RefSeq genome of yeast fetched from NCBI. Every key is explained in
-[docs/organism-file.md](docs/organism-file.md). Then `cgload portal
-mygenome.toml`, or several at once: `cgload portal genomes/*.toml`.
+## Your genomes, step by step
 
-**Many genomes, no organism files.** Name each genome's files with one base
-name, `Phytophthora_infestans_T30-4.fa.gz`, `Phytophthora_infestans_T30-4.gff3`,
-`Phytophthora_infestans_T30-4.emapper.annotations`, or keep them as NCBI,
-Ensembl or VEuPathDB name them, and give the folder:
+You work in one folder, your **portal folder** (`myportal` here). Your genome
+files go in `genomes/` inside it. cgload keeps the database (`cgload.db`) and
+its own copy of each genome (`data/`) beside them:
 
-```console
-cgload scan genomes/            # the genomes it finds, and the name of each; changes nothing
-cgload check genomes/           # test their files, genes against DNA included; writes nothing (on main, not in 0.14.0)
-cgload sync genomes/            # load them; again after any change: only what changed is redone
-cgload sync genomes/ --prune    # and remove those whose files were taken out of the folder
-cgload remove --genome "Phytophthora infestans / T30-4"   # or one by name
-cgload portal genomes/          # sync, then index, BLAST and serve
+```
+myportal/                 your portal folder: run every cgload command here
+├── genomes/              your files: add, replace and delete them here
+├── cgload.db             the database (made by step 3)
+└── data/                 cgload's copy of each genome (made by step 3)
 ```
 
-A genome whose file changed is replaced in one transaction and no other genome
-is touched; `cgload scan --sheet genomes.tsv` writes the names to a sheet to
-correct and load instead. See [docs/many-genomes.md](docs/many-genomes.md).
+Do not edit `cgload.db` or `data/` by hand. In a new terminal, start with
+`source cgload-env/bin/activate` and `cd myportal`.
 
-The database is a single SQLite file
-(`cgload.db`), with no server and no credentials; PostgreSQL works through
-the same code with `--db-url` and `pip install "cgload[postgres] @ git+https://github.com/computational-genomics-lab/cgload"`.
+### Step 1. Put each genome's files in `genomes/`
 
-**Step by step.** `cgload portal` runs commands you can also run yourself:
-
-```console
-cgload init                          # an empty database, ./cgload.db
-cgload check organism.toml           # test the files first; needs no database (on main, not in 0.14.0)
-cgload load --config organism.toml   # load, count, keep it only if the counts agree
-cgload verify --assembly-id 1        # check it again, at any time
-cgload index                         # the portal's search index
-cgload blastdb                       # the BLAST databases (BLAST+ needed)
-cgload serve                         # the portal, read-only
+```
+genomes/
+├── Phytophthora_infestans_T30-4.fa.gz
+├── Phytophthora_infestans_T30-4.gff3
+├── Phytophthora_infestans_T30-4.emapper.annotations
+├── Phytophthora_sojae_P6497.fna
+└── Phytophthora_sojae_P6497.gff3.gz
 ```
 
-**GO terms for genomes NCBI annotated.** RefSeq's annotation files carry no GO
-terms, but NCBI's Gene database gives them, for every organism, in one file.
-`cgload gene2go` matches them to genes by the GeneID each gene carries:
+- **One genome is the files that share a name**, apart from the ending: the
+  assembly (FASTA, gzipped or not), its annotation (GFF3, or GenBank when
+  there is no GFF3), and, if you have them, eggNOG-mapper and InterProScan
+  results.
+- **Name the files `Genus_species_strain`.** That becomes the genome's name in
+  the portal: here *Phytophthora infestans* T30-4 and *Phytophthora sojae*
+  P6497.
+- **Files from NCBI, Ensembl or VEuPathDB can keep the names they were
+  downloaded with**, and each genome can have a folder of its own inside
+  `genomes/`. Every layout cgload understands is in
+  [docs/many-genomes.md](docs/many-genomes.md).
+
+### Step 2. Check the files
+
+These two commands change nothing:
 
 ```console
-curl -O https://ftp.ncbi.nlm.nih.gov/gene/DATA/gene2go.gz   # every organism, one file
+cgload scan genomes/      # the genomes found, and the name each will get
+cgload check genomes/     # reads the files: would each load, and do its genes fit its DNA?
+```
+
+`cgload scan` lists each genome and the files it will be loaded from. Read
+the names: if one is wrong, correct it in a sheet
+([below](#correct-a-genomes-name)). In release 0.14.0 a name taken from a
+FASTA header can end with a sequence name such as `contig_1` (fixed on main).
+
+`cgload check` (on main, not in 0.14.0) ends with one line per genome:
+
+| line | meaning | what to do |
+|---|---|---|
+| `OK` | the genome will load | nothing |
+| `WARNING` | it will load, but its genes do not fit its DNA, most often because the sequence names in the annotation are not those of the FASTA | use the FASTA the annotation was made on; see [Genes on the wrong sequence](#genes-on-the-wrong-sequence) |
+| `REFUSED` | it will not load; the line says why | correct the file, and run step 2 again |
+
+### Step 3. Load the genomes
+
+```console
+cgload sync genomes/ --prune
+```
+
+This makes the database hold what `genomes/` holds. The first time, it
+creates the database. It shows its plan and then loads each genome, checks
+that every feature reached the database, and keeps the genome only if every
+check passes. A genome that fails is reported and leaves nothing behind; the
+others still load. A large genome takes minutes ([Scale](#scale)).
+
+### Step 4. Start the portal
+
+```console
+cgload portal
+```
+
+The first time, this also builds the search index and the BLAST databases,
+and installs BLAST+ (about 900 MB, once) if the computer has none. Open the
+address it prints in a web browser. Stop the portal with Ctrl-C; start it
+again later with the same command, in your portal folder.
+
+Anyone who can reach this computer can open the portal. `cgload portal --host
+127.0.0.1` keeps it to this computer. To put it on the internet, or start it
+with the server, see [docs/portal.md](docs/portal.md).
+
+### Step 5. Add, update or delete a genome
+
+It is the same three moves every time:
+
+1. Stop the portal: Ctrl-C.
+2. Change `genomes/`:
+   - **add** a genome: copy its files in;
+   - **update** a genome (a new annotation, new eggNOG-mapper results):
+     replace its files with the new ones, under the same names;
+   - **delete** a genome: delete its files.
+3. Run steps 3 and 4 again:
+
+   ```console
+   cgload sync genomes/ --prune
+   cgload portal
+   ```
+
+`cgload sync` compares the folder with the database. It loads new genomes,
+replaces changed ones, and removes those whose files are gone, after asking
+you. It leaves the rest alone. If a replacement fails, the old version stays.
+
+To start again from nothing, delete `cgload.db` and `data/`, and run step 3.
+
+### Correct a genome's name
+
+When `cgload scan` gives a genome the wrong name, or none, write what it found
+to a sheet:
+
+```console
+cgload scan genomes/ --sheet genomes.tsv
+```
+
+Open `genomes.tsv` in a spreadsheet and correct the names (genus, species,
+strain, assembly). Save it as tab-separated text. From then on, the sheet
+takes the folder's place in step 3:
+
+```console
+cgload sync genomes.tsv --prune
+cgload portal
+```
+
+To add a genome, add a row; to delete one, delete its row. A genome already
+loaded under its old name is replaced by the new name. Columns are explained
+in [docs/many-genomes.md](docs/many-genomes.md#the-sheet).
+
+### GO terms for genomes NCBI annotated
+
+RefSeq's annotation files carry no GO terms, but NCBI's Gene database has
+them, for every organism, in one file. After step 3, with the portal
+stopped:
+
+```console
+curl -O https://ftp.ncbi.nlm.nih.gov/gene/DATA/gene2go.gz   # about 1.4 GB
 cgload gene2go gene2go.gz                                    # every genome loaded
 ```
 
-### If something goes wrong
+Then start the portal (step 4). `cgload sync` keeps the terms when it
+replaces a genome, and says when to run `cgload gene2go` again.
+
+## Everyday tasks at a glance
+
+Run them in your portal folder.
+
+| To | Run |
+|---|---|
+| see the genomes in `genomes/` and their names | `cgload scan genomes/` |
+| test the files without loading them | `cgload check genomes/` |
+| see what step 3 would do, without doing it | `cgload sync genomes/ --prune --dry-run` |
+| create the database, or bring it up to date with `genomes/` | `cgload sync genomes/ --prune` |
+| start the portal | `cgload portal` |
+| stop the portal | Ctrl-C |
+| list what the database holds | `cgload stats` |
+
+## If something goes wrong
 
 | What you see | What to do |
 |---|---|
-| `cgload: command not found` | The environment you installed cgload into is not active. Activate it, or run `python -m cgload`. |
-| `no database at .../cgload.db` | Run the command in the folder that holds `cgload.db`, or give `--db-url`; `cgload portal organism.toml` makes one. |
-| `Port 8000 was in use, so it is on port 8001` | Nothing to do: open the address it prints. To choose the port, give `--port 9000`. |
+| `python3 -m venv` says `ensurepip is not available` | On Ubuntu or Debian: `sudo apt install python3-venv`, then make the environment again. |
+| `pip` says cgload `requires a different Python` | Your `python3` is older than 3.11. Install a newer Python, or use conda: `conda create -n cgload python=3.12`, then `conda activate cgload`. |
+| `cgload: command not found` | The environment is not active: `source cgload-env/bin/activate`. |
+| `no database at .../cgload.db` | You are not in your portal folder: `cd myportal`. The first time, run step 3 before step 4. |
+| `cgload sync` says a genome cannot be loaded | The line says why. Correct its files (or its name, in a sheet) and run step 3 again; the other genomes are loaded. |
+| `WARNING` ... `the genes do not fit the assembly's sequence` | The annotation and the FASTA do not belong together. See [Genes on the wrong sequence](#genes-on-the-wrong-sequence). |
+| A genome you changed looks the same in the portal | Stop the portal and run step 3 and then step 4: the portal shows changes once restarted. |
+| `Port 8000 was in use, so it is on port 8001` | Nothing to do: open the address it prints. To choose the port: `cgload portal --port 9000`. |
 | `port 9000 is already in use` | The port you asked for is taken. Choose another, or stop the program that holds it. |
 | Another computer cannot open the portal | The server's firewall closes the port. On Ubuntu: `sudo ufw allow from 192.168.1.0/24 to any port 8000 proto tcp` (your network's range). And do not start it with `--host 127.0.0.1`. |
-| A search for a gene's name finds nothing | Run `cgload portal` (or `cgload index`), and again after loading more genomes. |
 | Your data are not public | Anyone who can reach the computer can open the portal. Keep it to this computer with `--host 127.0.0.1`, or put it behind a web server with a password ([docs/portal.md](docs/portal.md)). |
+| `BLAST is off: no genome has BLAST databases yet`, or a search for a gene's name finds nothing | Start the portal with `cgload portal`, which builds what is missing, not with `cgload serve`. |
 | `BLAST+: cgload cannot install BLAST+ on this computer` | On Windows, or a processor Bioconda does not serve: install BLAST+ by hand (the message says how), then run `cgload portal` again. |
-| `BLAST+: could not download ...` | No internet, or a proxy in the way. Run it again where there is, or install BLAST+ by hand; `--no-blast` starts the portal without it. |
-| `BLAST is off: no genome has BLAST databases yet` | Run `cgload portal` (or `cgload blastdb`), and again after loading or reloading a genome. |
+| `BLAST+: could not download ...` | No internet, or a proxy in the way. Run it again where there is, or install BLAST+ by hand; `cgload portal --no-blast` starts the portal without BLAST. |
 | `the portal needs Flask and waitress` | The installation is incomplete. Reinstall: `pip install --force-reinstall git+https://github.com/computational-genomics-lab/cgload`. |
 
-Full walkthrough: [docs/tutorial.md](docs/tutorial.md). The portal, its JSON
-API, deployment behind nginx and its security model:
-[docs/portal.md](docs/portal.md).
+What each stage checks, run by hand on the small example genome:
+[docs/tutorial.md](docs/tutorial.md). The portal, its JSON API, deployment
+behind nginx and its security model: [docs/portal.md](docs/portal.md).
 
 ## Why
 
@@ -154,7 +288,7 @@ What it does:
 3. **Functional annotation as queryable relations.** eggNOG-mapper and
    InterProScan output becomes one row per GO term, KO, Pfam domain or EC
    number, not a text blob to grep.
-4. **A portal for the people who use the genome.** `cgload serve` puts the
+4. **A portal for the people who use the genome.** The portal puts the
    loaded genomes on the web: search, gene pages, igv.js, BLAST against the
    genomes and their proteins, FASTA and GFF3 downloads, and the load's own
    receipt for every genome. It opens the
@@ -172,54 +306,49 @@ What it does:
 | cross-parser | the same assembly as GFF3 and as GenBank | the two files describe the same feature counts |
 | reference | the provider's published totals against the file | the file matches what the provider says it published |
 
-`load` runs the source count, and for GFF3 the parent-edge tier, itself, and
-rolls back if either fails. On main, not in 0.14.0, it also runs the sequence
-check, which warns rather than fails unless `--strict-sequence` is given. `verify` runs every tier again
-later.
+Every load (step 3) runs the source count, and for GFF3 the parent-edge tier,
+and rolls back if either fails. On main, not in 0.14.0, it also runs the
+sequence check, which warns rather than fails unless `--strict-sequence` is
+given. `cgload verify` runs every tier again later.
 
 **What this does and does not establish.** The first three tiers compare the
 database against the input, and a failure there means cgload is wrong, or that
 something changed the database or the data directory afterwards. The sequence
 check compares the input's two halves, annotation and FASTA, and a warning there
-means the files do not belong together. The last two compare two descriptions of an assembly to each other — they are consistency
-checks on the *provider's* outputs, which is useful and is how four defects in a
-published reference annotation were found, but a failure there is not
-necessarily a cgload defect.
+means the files do not belong together. The last two compare two descriptions
+of an assembly to each other — they are consistency checks on the *provider's*
+outputs, which is useful and is how four defects in a published reference
+annotation were found, but a failure there is not necessarily a cgload defect.
 
 The guarantee is about **completeness, not fidelity**: every feature is present
 and counted. A corruption that preserves counts — a wrong strand, a swapped
 coordinate — is not something a counting check can see, and cgload does not
 claim otherwise.
 
-**Genes on the wrong sequence.** If a script that renamed the sequences in a GFF3
-gave a gene another contig's name, every count still agrees, as long as the gene
-fits within that contig. The sequence check is there for this (on main, not in
-0.14.0). `load`, `sync`, `portal` and `verify` print the share of coding
-sequences that begin with a start codon, end with a stop codon and have a stop
-codon inside, and warn when a share is not one a correct annotation gives (fewer
-than 97% starts, ATG starts or stops, or more than 2% with an internal stop,
-among at least 100 tested). They also warn, and name the sequence, when the
-coding sequences of one sequence do not fit it (fewer than 80% starts or more
-than 20% with an internal stop, among at least 20 tested there), so that one
-contig's genes moved onto another are seen among thousands that fit.
-`--strict-sequence` makes the warning a refusal. Good percentages show that the
-genes fit the sequence, not that every gene model is right, and a few misplaced
-genes on a sequence of many do not move a percentage enough to warn
-([docs/known-limitations.md](docs/known-limitations.md)). Before loading files
-whose sequence names a script has changed:
+### Genes on the wrong sequence
 
-- run `cgload check` on them (on main, not in 0.14.0): it makes the checks of
-  `load` on the files, the sequence check included, without a database and
-  without writing anything;
-- write a `;` inside an attribute value as `%3B`, as GFF3 requires
-  (`product=A%3B domain 2`); a bare `;` splits the value, and cgload refuses
-  the file ("has no '=' separator");
-- read the sheet that `cgload scan --sheet` writes before running
-  `cgload sync`: in 0.14.0 a FASTA header that ends in a sequence name such as
-  `contig_1` leaves that name at the end of the strain (fixed on main).
-  `cgload scan` does not check the rows of a GFF3, so a genome it lists as
-  loadable can still be refused by `cgload sync`; `cgload check` does check
-  them.
+If a script that renamed the sequences in a GFF3 gave a gene another contig's
+name, every count still agrees, as long as the gene fits within that contig.
+The sequence check (on main, not in 0.14.0) is there for this. `check`, `sync`,
+`portal`, `load` and `verify` print the share of coding sequences that begin
+with a start codon, end with a stop codon and have a stop codon inside, and warn
+when a share is not one a correct annotation gives (fewer than 97% starts, ATG
+starts or stops, or more than 2% with an internal stop, among at least 100
+tested). They also warn, and name the sequence, when the coding sequences of
+one sequence do not fit it (fewer than 80% starts or more than 20% with an
+internal stop, among at least 20 tested there), so that one contig's genes
+moved onto another are seen among thousands that fit. An end marked partial is
+not tested, and neither is one at the very end of a contig, where the gene may
+go on beyond it. `--strict-sequence` makes the warning a refusal. Good
+percentages show that the genes fit the sequence, not that every gene model is
+right, and a few misplaced genes on a sequence of many do not move a percentage
+enough to warn ([docs/known-limitations.md](docs/known-limitations.md)).
+
+If a genome warns: compare the sequence names and lengths in its annotation
+with those in its FASTA, and use the FASTA the annotation was made on. In a
+GFF3, a `;` inside an attribute value must be written `%3B`
+(`product=A%3B domain 2`); a bare `;` splits the value, and cgload refuses the
+file ("has no '=' separator").
 
 The naive counting pass shares no code with the parser. A verifier built from
 the parser can only catch storage mistakes; the mistakes that matter happen
@@ -236,7 +365,7 @@ cannot run looks identical to one that passed.
 | funannotate GFF3 | `-T1` transcript suffixes, `DBxref` spelling |
 | AUGUSTUS / BRAKER | no `exon` rows, `intron` instead, unnamed child rows |
 | GenBank flat file | no parent pointers; hierarchy computed by containment |
-| eggNOG-mapper | functional annotation |
+| eggNOG-mapper, InterProScan | functional annotation |
 
 Each is a declared profile — what the dialect provides and how it identifies
 itself — not a pile of special cases. Adding funannotate and AUGUSTUS required
@@ -245,7 +374,15 @@ no change to the reading engine.
 **An unrecognised file is refused, not guessed at.** The refusal names the
 profiles that were considered.
 
-## Your own data
+## Other ways to run cgload
+
+The steps above are all most people need. These are for when they are not.
+
+**An organism file, when file names are not enough.** An organism file (TOML)
+names a genome's files and gives what file names cannot, such as the NCBI
+taxon ID or the assembly's accession. Put it in a folder of its own in
+`genomes/`, with the files it names, and steps 2 to 5 read it as they read
+any genome:
 
 ```toml
 [organism]
@@ -266,10 +403,37 @@ path = "genomic.gff"
 path = "eggnog.emapper.annotations"
 ```
 
+[`examples/`](examples/README.md) has four to copy, and every key is explained
+in [docs/organism-file.md](docs/organism-file.md).
+
+**One command at a time.** `cgload sync` and `cgload portal` run commands you
+can also run yourself, in scripts or to see each stage:
+
 ```console
-cgload load --config organism.toml
-cgload verify --assembly-id 1 --against genomic.gbff
+cgload init                          # an empty database, ./cgload.db
+cgload load --config organism.toml   # load one genome; it is kept only if every check passes
+cgload verify --assembly-id 1        # run every check again, at any time
+cgload index                         # the portal's search index
+cgload blastdb                       # the BLAST databases (BLAST+ needed)
+cgload serve                         # the portal, read-only
 ```
+
+`cgload load` replaces a genome that is loaded already only with `--force`.
+`cgload remove --genome "Phytophthora infestans / T30-4"` removes one genome
+from the database without touching `genomes/`; if its files are still there,
+the next `cgload sync` loads it again. `remove` asks before it deletes
+anything, and `--dry-run` shows what would go (D-084, D-133).
+
+**PostgreSQL instead of SQLite.** The database is a single SQLite file, with
+no server and no credentials. PostgreSQL works through the same code. Install
+cgload with `pip install "cgload[postgres] @ git+https://github.com/computational-genomics-lab/cgload"`,
+make an empty PostgreSQL database, put its address in the environment
+(`export CGLOAD_DB_URL=postgresql+psycopg://USER:PASSWORD@HOST/DATABASE`; a
+password is refused on the command line, D-003), and run the same steps.
+
+**A portal that a service starts.** `cgload portal --prepare-only` does
+everything but start the portal; a service then runs `cgload serve`
+([docs/portal.md](docs/portal.md)).
 
 ## Sequence lives on disk
 
@@ -326,22 +490,25 @@ step, with eggNOG-mapper output loaded as well.
 
 ## Commands
 
+The steps above use four of them: `scan`, `check`, `sync` and `portal`.
+`cgload COMMAND --help` explains each.
+
 ```
-cgload init      create the schema
-cgload load      load an organism; transactional
 cgload scan      find the genomes of a folder by their file names; changes nothing
 cgload check     test genome files, genes against DNA included, without a database; writes nothing (on main, not in 0.14.0)
 cgload sync      load, replace or remove genomes until the database holds the folder's
-cgload verify    completeness checks
-cgload explain   why one feature was linked the way it was
-cgload stats     counts per organism, assembly, feature type
-cgload export    write back out as GFF3
-cgload query     features by identifier, region or functional term; read-only
-cgload remove    remove an assembly, by ID or name, rows and files together; transactional
+cgload portal    index, BLAST and serve what the database holds (or load organism files or a folder first)
 cgload gene2go   add NCBI Gene's GO terms to the genomes NCBI annotated
+cgload stats     counts per organism, assembly, feature type
+cgload verify    completeness checks, again
+cgload query     features by identifier, region or functional term; read-only
+cgload export    write back out as GFF3
+cgload explain   why one feature was linked the way it was
+cgload remove    remove an assembly, by ID or name, rows and files together; transactional
+cgload init      create the schema
+cgload load      load one organism file; transactional
 cgload index     build and check the portal's search index
 cgload blastdb   build and check the portal's BLAST databases
-cgload portal    from genome files or folders to a running portal, in one command
 cgload serve     the web portal; read-only
 ```
 
@@ -358,12 +525,8 @@ The TSV has one row per feature, with its parent and the top of its parent
 chain (`top_level`, usually the gene). With `--term` there is one row per
 functional assignment. The GFF3 adds every ancestor, so each `Parent` resolves
 inside the file. Accessions match exactly, apart from a few listed spellings
-(`K00799` finds eggNOG's `ko:K00799`; D-085).
-
-`remove` asks before it deletes anything; `--dry-run` shows what would go. It
-deletes the data directory only when that directory's `manifest.json` names
-the assembly and its FASTA checksum (D-084). `--keep-files` removes only the
-rows. `--genome` names the assembly instead of its ID (D-133).
+(`K00799` finds eggNOG's `ko:K00799`; D-085). A genome's assembly ID is the
+number `cgload sync` prints beside it when it loads it (`assembly 1`).
 
 ## From Python
 

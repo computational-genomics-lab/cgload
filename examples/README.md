@@ -5,6 +5,10 @@ to run it. Three run anywhere in seconds with nothing but cgload; the fourth
 fetches a whole genome from NCBI first. Every key an organism file can hold is
 explained in [docs/organism-file.md](../docs/organism-file.md).
 
+To put your own genomes in a portal, follow the steps in the
+[README](../README.md#your-genomes-step-by-step); an organism file goes in a
+folder of its own in `genomes/` there.
+
 | Folder | Genome | What it shows | Needs |
 |---|---|---|---|
 | [`minimal/`](minimal/organism.toml) | made up: one 5 kb sequence, three genes | the smallest organism file; the [tutorial](../docs/tutorial.md) uses it | nothing |

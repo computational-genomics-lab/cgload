@@ -9,6 +9,11 @@ the data back out, and removed it again.
 
 Every output below was produced by the commands shown, on the bundled example.
 
+This tutorial runs each stage by hand, to show what cgload checks and how. To
+put your own genomes in a portal, follow the steps in the
+[README](../README.md#your-genomes-step-by-step) instead: `cgload sync` and
+`cgload portal` run these stages for you.
+
 ## Before you start
 
 ```console
