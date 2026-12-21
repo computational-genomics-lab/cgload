@@ -13,9 +13,11 @@ joined in transcript order from the first whole codon) it asks: does a CDS
 complete at its 5' end begin with a start codon, does one complete at its 3'
 end end with a stop codon, and is there a stop codon before the last codon.
 Where the file has ``start_codon`` and ``stop_codon`` rows, it asks whether they
-read as start and stop codons. Genes placed on the wrong sequence fail these
-nearly always; correct genes nearly never. Good figures show that the genes fit
-the sequence, not that every gene model is right.
+read as start and stop codons. An end that reaches the end of its sequence is
+not tested: the gene may go on beyond it, whether or not the file says so.
+Genes placed on the wrong sequence fail these nearly always; correct genes
+nearly never. Good figures show that the genes fit the sequence, not that every
+gene model is right.
 
 Translation follows NCBI's genetic codes, and every rule about a CDS (its
 genetic code, its exceptions, NCBI's marks of a partial end) is the portal's
@@ -77,10 +79,18 @@ CODON_ROW_MINIMUM = 97.0
 #: SEQUENCE_MINIMUM_TESTED of its CDSs were tested for it; it warns below
 #: SEQUENCE_START_MINIMUM percent starts or above SEQUENCE_INTERNAL_STOP_MAXIMUM
 #: percent internal stops. No sequence of a correct genome measured came near
-#: (93.3% and 3.8% at worst); half would miss chr VI (docs/decisions.md, D-134).
+#: (93.5% and 3.8% at worst); half would miss chr VI (docs/decisions.md, D-134).
 SEQUENCE_MINIMUM_TESTED = 20
 SEQUENCE_START_MINIMUM = 80.0
 SEQUENCE_INTERNAL_STOP_MAXIMUM = 20.0
+
+#: An end of a CDS with fewer bases than this between it and the end of its
+#: sequence (not circular) is not tested: there is no room for the codon that
+#: would show the gene complete, so it may be cut by the end of a contig. A
+#: fragmented assembly has many such genes, and annotation programs often do not
+#: mark them partial: 681 of the 983 CDSs without a stop codon in P. melonis
+#: Pmelo OSU-2014 (11,350 contigs) end at the last base or two of theirs (D-134).
+SEQUENCE_END_MARGIN = 3
 
 #: How many examples and contigs a report names.
 SHOWN = 5
@@ -199,6 +209,9 @@ class SequenceCheck:
     #: CDSs left out of one test only, because that end is missing.
     partial_5: int = 0
     partial_3: int = 0
+    #: Of those, the ends not marked partial that reach the end of their
+    #: sequence (SEQUENCE_END_MARGIN), 5' and 3' together.
+    at_sequence_end: int = 0
     #: Codons with a base other than A, C, G or T: neither a pass nor a failure.
     ambiguous: int = 0
     #: Start codons other than ATG, by codon.
@@ -243,6 +256,10 @@ class SequenceCheck:
         if self.left_out:
             text += "; left out: " + ", ".join(
                 f"{reason} {count:,}" for reason, count in sorted(self.left_out.items()))
+        if self.at_sequence_end:
+            text += (f"; {self.at_sequence_end:,} "
+                     f"{'end' if self.at_sequence_end == 1 else 'ends'} at the end of a "
+                     f"sequence not tested")
         text += ")"
         if self.status == TOO_FEW:
             text += (f"; too few to judge: a percentage needs at least {MINIMUM_TESTED} "
@@ -306,6 +323,7 @@ class SequenceCheck:
             "stop_codon_rows": self.stop_rows.as_dict(),
             "partial_5prime": self.partial_5,
             "partial_3prime": self.partial_3,
+            "ends_at_sequence_end": self.at_sequence_end,
             "ambiguous_codons": self.ambiguous,
             "other_start_codons": dict(sorted(self.other_starts.items())),
             "trans_spliced": self.trans_spliced,
@@ -568,6 +586,13 @@ class _Tally:
                   or any(partial_at_end(attributes, last.strand)
                          for attributes in unit.attributes)
                   or (self.has_stop_rows and not unit.stop_rows))
+        if not circular:
+            if not open_5 and _at_sequence_end(first, len(sequence), five_prime=True):
+                open_5 = True
+                result.at_sequence_end += 1
+            if not open_3 and _at_sequence_end(last, len(sequence), five_prime=False):
+                open_3 = True
+                result.at_sequence_end += 1
         result.tested += 1
         if any(attributes.get("exception") for attributes in unit.attributes):
             result.trans_spliced += 1
@@ -727,6 +752,16 @@ class _Tally:
 
 def _oriented(bases: str, strand: str) -> str:
     return reverse_complement(bases) if strand == "-" else bases
+
+
+def _at_sequence_end(piece: Piece, length: int, *, five_prime: bool) -> bool:
+    """Does this end of a CDS (its first piece's 5' end, or its last piece's
+    3' end) leave fewer than SEQUENCE_END_MARGIN bases before the end of the
+    sequence? On the minus strand the 5' end is the piece's right end."""
+    left = (piece.strand == "-") != five_prime
+    if left:
+        return piece.start - 1 < SEQUENCE_END_MARGIN
+    return length - piece.end < SEQUENCE_END_MARGIN
 
 
 def judge(result: SequenceCheck) -> None:

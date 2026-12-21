@@ -310,7 +310,7 @@ def test_sync_and_portal_name_the_sequence(tmp_path, monkeypatch):
 def test_a_small_correct_odd_contig_does_not_warn(tmp_path):
     """Organelles and small contigs are where correct genomes come nearest the
     rule: another genetic code, partial genes, a gene model or two without a
-    start codon. The worst measured had 93.3% starts (28 of 30) and 3.8%
+    start codon. The worst measured had 93.5% starts (29 of 31) and 3.8%
     internal stops (1 of 26, a rice mitochondrion); see D-134."""
     genome = Genome({"contig_1": 200 + 60 * 700, "contig_2": 200 + 60 * 700,
                      "mito": 200 + 24 * 500, "tiny": 200 + 5 * 500})
@@ -367,6 +367,37 @@ def test_partial_ends_and_a_nonzero_first_phase_are_left_out_of_that_end_only(tm
     assert result.partial_5 == 3 and result.partial_3 == 2
     assert figures(result) == (3, 3, 4, 4, 0, 6)
     assert not result.examples
+
+
+def test_an_end_at_the_end_of_its_sequence_is_not_tested(tmp_path):
+    """A gene cut by the end of a contig is often not marked partial; most of
+    the CDSs without a stop codon in P. melonis Pmelo OSU-2014 are such genes
+    (D-134). An end with fewer than three bases beyond it is not tested; three
+    are room for the codon, so that end is."""
+    genome = Genome({"plus": 3000, "minus": 3000, "two": 1000, "three": 1000})
+    rnd = genome.rnd
+    # The CDS's first base is the sequence's first, its last base the last.
+    genome.add("cut5plus", "plus", 1, "+", coding(rnd, 50, start="GCT"))
+    genome.add("cut3plus", "plus", 3000 - 149, "+", coding(rnd, 50, stop="GCT"), exons=1)
+    genome.add("cut3minus", "minus", 1, "-", coding(rnd, 50, stop="GCT"), exons=1)
+    genome.add("cut5minus", "minus", 3000 - 149, "-", coding(rnd, 50, start="GCT"),
+               exons=1)
+    genome.add("two", "two", 1000 - 151, "+", coding(rnd, 50, stop="GCT"), exons=1)
+    genome.add("three", "three", 1000 - 152, "+", coding(rnd, 50, stop="GCT"), exons=1)
+    genome.fasta(tmp_path / "g.fa")
+    result = check(genome.gff3(tmp_path / "g.gff3"), tmp_path / "g.fa")
+    assert result.at_sequence_end == 5
+    assert result.partial_5 == 2 and result.partial_3 == 3
+    # Starts: the four whose 5' end is inside; stops: cut5plus, cut5minus and three.
+    assert figures(result) == (4, 4, 2, 3, 0, 6)
+    assert [example.name for example in result.examples] == ["three-T1"]
+    assert "5 ends at the end of a sequence not tested" in result.figures()
+    assert result.as_dict()["ends_at_sequence_end"] == 5
+    # On a circular sequence an end is not an end.
+    circular = check(tmp_path / "g.gff3", tmp_path / "g.fa",
+                     circular={"plus", "minus", "two", "three"})
+    assert circular.at_sequence_end == 0
+    assert (circular.starts.total, circular.stops.total) == (6, 6)
 
 
 def test_the_stored_form_of_ncbi_ranges_is_read():
@@ -522,8 +553,10 @@ def test_a_cds_across_the_origin_of_a_circular_sequence(strand):
     for item in (two_rows, one_row):
         result = _run([item], sequence, circular={"chrM"})
         assert figures(result) == (1, 1, 1, 1, 0, 1), result.figures()
-    # Not circular, the two rows read in coordinate order, which is wrong.
-    assert _run([two_rows], sequence).starts.count == 0
+    # Not circular, the two rows are a gene cut by both ends of the sequence,
+    # and neither end is tested.
+    result = _run([two_rows], sequence)
+    assert figures(result)[:4] == (0, 0, 0, 0) and result.at_sequence_end == 2
 
 
 def test_a_trans_spliced_cds_is_joined_in_the_files_order():

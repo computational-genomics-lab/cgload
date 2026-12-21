@@ -81,8 +81,11 @@ codon inside. What it cannot do:
   few.
 - **Some coding sequences are left out, and counted:** pseudogenes, and those
   marked `transl_except`, `exception` or ribosomal slippage, whose translation is
-  not the plain one. Ends marked partial are not tested. A file that has
-  incomplete genes and does not mark them can warn although it is correct.
+  not the plain one. Ends marked partial are not tested, and neither are ends
+  within two bases of the end of a sequence that is not circular, where a gene
+  may be cut by the end of a contig (on main, not in 0.14.0). A file with other
+  incomplete genes that it does not mark, such as genes cut to their last whole
+  exon a little before the end of a contig, can warn although it is correct.
 - **GenBank says less than GFF3.** `<` and `>` mark a partial coding sequence, but
   cgload does not keep which end, so neither end is tested.
 

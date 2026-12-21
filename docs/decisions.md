@@ -3764,7 +3764,8 @@ codon just after the CDS (GTF's convention) counts as a stop.
 **What is not.** Pseudogenes, `transl_except`, `exception` and ribosomal slippage
 are left out and counted. An end is not tested when it is marked partial
 (`start_range`, `end_range`, GenBank `<` and `>`), when the first phase is not 0
-(start), or when a file that has codon rows gives the transcript none at that end.
+(start), when a file that has codon rows gives the transcript none at that end,
+or when it lies at the end of a sequence (below).
 A codon with an ambiguous base neither passes nor fails. A file with no CDS that
 can be tested is "not checked", which is not a pass.
 
@@ -3806,7 +3807,7 @@ scaffolds; CDSs with a partial 5' end are not counted for starts, as above):
 |---|---|---|---|
 | 30 RefSeq genomes (the benchmark's) | 711 of 4,095, 14 of them circular | 96.0% (24 of 25, rice mitochondrion NC_011033.1); next 96.6% (28 of 29, sorghum mitochondrion) | 3.8% (1 of 26, the same) |
 | 8 funannotate genomes (*Apiospora*, *Arthrinium*, *Nigrospora*) | 158 of 175 | 99.0% (104 of 105) | 0.0% |
-| 3 funannotate genomes of *Phytophthora melonis* (CJ26, CPHST_BL23, Pmelo OSU-2014) | 892 of 8,654 | 93.3% (28 of 30, OSU-2014); 95.0% (19 of 20, CPHST_BL23) | 0.0% |
+| 3 funannotate genomes of *Phytophthora melonis* (CJ26, CPHST_BL23, Pmelo OSU-2014) | 892 of 8,654 | 93.3% (28 of 30, OSU-2014; 93.5%, 29 of 31, with the rule for ends below); 95.0% (19 of 20, CPHST_BL23) | 0.0% |
 | *P. melonis* WB, scaffolded: names changed (5.3% starts in the file) | 69 of 120, all 69 warn | 1.6% | 100% |
 | 71 oomycete genomes from the folder whose names had been changed | 3,095 of 334,188 | 0% | 100% |
 
@@ -3819,7 +3820,7 @@ begin with a start codon or more than 20% have an internal stop: chr VI warns,
 and so does any sequence of which roughly a fifth or more of the tested CDSs were
 moved onto it. 20 is the fewest that make 80% mean something: a correct
 sequence would need 5 of 20 without a start codon, where the worst measured has
-2 of 30. No correct genome measured warns by this rule, and no genome of the
+2 of 30 (2 of 31 with the rule for ends below). No correct genome measured warns by this rule, and no genome of the
 changed folder that passed before warns now (30 of the 70 that warn have such
 a sequence; in the other 40 every CDS that fails lies on a sequence with fewer
 than 20 tested, and the file's shares warn). *Aphanomyces invadans* NJM9701 still
@@ -3835,6 +3836,35 @@ refuses them as it refuses the rest. Tested in `tests/test_sequence_check.py`
 with yeast's case in small (25 genes of chr_1 moved onto chr_6, which has 25,
 among 1,280 that fit) and a small, correct, odd contig (genetic code 4, partial
 genes, a model without a start codon: 19 of 20 starts) that does not warn.
+
+**Ends at the end of a sequence** (21 December 2026). *P. melonis* Pmelo
+OSU-2014, a correct funannotate annotation, warned: 96.4% of its 27,126 CDSs
+ended with a stop codon, though 98.0% began with a start codon and none had a
+stop inside. Its assembly has 11,350 contigs (N50 15 kb, against 107 kb and
+2,135 kb for the other two *P. melonis* assemblies, at 99.1% and 100.0% stops),
+and the file marks no gene partial. Of its 983 CDSs without a stop codon, 681
+end at the last base or two of their contig. 190 more end at a splice donor (GT)
+with no stop codon in frame before the contig ends, a median of 68 bases on:
+genes that run off the contig, cut back to their last whole exon. Of the 542
+without a start codon, 423 begin at the first base or two. The rest, some 100
+at each end, are ordinary errors of gene models, many of them alternative
+transcripts shorter than their own mRNA row. An end of a CDS with fewer than
+three bases between it and the end of a sequence that is not circular is now not
+tested, as if it were marked partial, since the codon that would show the gene
+complete cannot be there; such ends are counted (`ends_at_sequence_end` in the
+manifest; "N ends at the end of a sequence not tested" in the figures).
+OSU-2014 then passes: 99.6% starts (of 26,662), 98.9% stops (of 26,429), 1,161
+ends not tested. Ends a little short of a contig's end are still tested: a rule
+for them would need a distance, and genes put on the wrong contig would hide in
+it. The other genomes measured hardly change: 8 ends in the 30 RefSeq genomes,
+189 in CPHST_BL23 (stops 99.1% to 99.4%), 6 in CJ26, none in the 8 other
+funannotate genomes. Every genome that warned still warns: the 70 of the
+changed folder, with the same 525 sequences named (1,583 ends not tested
+there), yeast's chr VI and the WB file; *A. invadans* NJM9701 still passes. A
+gene put on the wrong contig escapes the test at one end only if that end falls
+within two bases of the contig's end. Tested in `tests/test_sequence_check.py`:
+both strands, both ends, two bases to spare (not tested) and three (tested),
+and a circular sequence, whose ends are not ends.
 
 **Why it warns and does not refuse.** The files are consistent as files, and only
 the user knows whether an odd annotation is meant. `--strict-sequence` refuses,

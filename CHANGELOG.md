@@ -21,6 +21,12 @@ loaded with every check passed and their genes on the wrong contigs.
   genes of one contig renamed onto another (yeast chr I's onto chr VI) passed
   among the thousands that fit; no correct genome of the 30 RefSeq and 11
   funannotate genomes measured has such a sequence.
+- An end of a coding sequence within two bases of the end of a sequence that is
+  not circular is not tested, as if marked partial, and the figures count such
+  ends (D-134). A gene cut by the end of a contig cannot have its start or stop
+  codon there, and annotation programs often do not mark it partial: a correct
+  funannotate genome of *Phytophthora melonis* on 11,350 contigs warned with
+  96.4% stop codons, and passes with 98.9%.
 - `cgload verify` has a sequence check tier, worked out from what is stored, so
   it also works on databases loaded before. Its new outcome, WARN, leaves the exit
   status as it was; `--strict-sequence` makes it a failure (exit status 2).
