@@ -65,6 +65,24 @@ jobs:
       - name: Test suite
         run: pytest --cov=cgload --cov-report=term-missing -m "not slow and not requires_server"
 
+  blast-install:
+    # cgload portal installs BLAST+ itself where the computer has none: micromamba
+    # at a pinned version, kept only if its SHA-256 is the one in
+    # cgload/portal/install.py (D-118). This job does it for real, on a runner
+    # with no BLAST+, and runs a blastn, so a wrong pin fails CI.
+    name: BLAST+ installs (micromamba pin)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[test,portal]"
+      - name: No BLAST+ on the runner
+        run: "! command -v blastn && ! command -v makeblastdb"
+      - name: Install BLAST+ through cgload, then makeblastdb and blastn
+        run: pytest -m network -v tests/test_portal_command.py
+
   benchmark:
     name: benchmark scripts
     runs-on: ubuntu-latest

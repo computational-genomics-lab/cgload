@@ -84,6 +84,21 @@ SEQUENCE_MINIMUM_TESTED = 20
 SEQUENCE_START_MINIMUM = 80.0
 SEQUENCE_INTERNAL_STOP_MAXIMUM = 20.0
 
+#: The second rule for one sequence, for genes moved onto a sequence with many
+#: of its own, which dilute them below the first rule: 30 onto a contig of 130
+#: give it 82% starts and 19% internal stops. A sequence also warns when at
+#: least SEQUENCE_MINIMUM_FAILING of its CDSs fail a test (no start codon, or a
+#: stop codon inside), and they are SEQUENCE_FAILING_SHARE percent or more of
+#: those tested there and SEQUENCE_FAILING_RATIO times or more the share that
+#: fails on the rest of the file. No sequence of the 41 correct genomes measured
+#: has more than 3 CDSs without a start codon or 2 with an internal stop
+#: (docs/decisions.md, D-134). The share keeps a long chromosome with a few
+#: poor models among thousands from warning, the ratio a file whose models are
+#: poor everywhere alike.
+SEQUENCE_MINIMUM_FAILING = 10
+SEQUENCE_FAILING_SHARE = 15.0
+SEQUENCE_FAILING_RATIO = 5.0
+
 #: An end of a CDS with fewer bases than this between it and the end of its
 #: sequence (not circular) is not tested: there is no room for the codon that
 #: would show the gene complete, so it may be cut by the end of a contig. A
@@ -164,17 +179,38 @@ class SequenceShares:
         return (f"{self.name} (start codons {self.starts.text()}, "
                 f"internal stops {self.internal.text()})")
 
-    def odd(self) -> bool:
-        """Does this sequence break the rule for one sequence?"""
+    def odd(self, file_starts: Share | None = None, file_internal: Share | None = None
+            ) -> bool:
+        """Does this sequence break either rule for one sequence? ``file_starts``
+        and ``file_internal`` are the whole file's shares, this sequence's
+        included; without them the rest of the file counts as failing nothing."""
         starts, internal = self.starts, self.internal
         return ((starts.total >= SEQUENCE_MINIMUM_TESTED
                  and starts.percent < SEQUENCE_START_MINIMUM)
                 or (internal.total >= SEQUENCE_MINIMUM_TESTED
-                    and internal.percent > SEQUENCE_INTERNAL_STOP_MAXIMUM))
+                    and internal.percent > SEQUENCE_INTERNAL_STOP_MAXIMUM)
+                or _stands_out(starts.total - starts.count, starts.total,
+                               file_starts.total - file_starts.count
+                               if file_starts else starts.total - starts.count,
+                               file_starts.total if file_starts else starts.total)
+                or _stands_out(internal.count, internal.total,
+                               file_internal.count if file_internal else internal.count,
+                               file_internal.total if file_internal else internal.total))
 
     def as_dict(self) -> dict:
         return {"name": self.name, "start_codons": self.starts.as_dict(),
                 "internal_stops": self.internal.as_dict()}
+
+
+def _stands_out(failing: int, tested: int, file_failing: int, file_tested: int) -> bool:
+    """The second rule for one sequence: enough of its CDSs fail, a large share
+    of them, and far more than on the rest of the file."""
+    if failing < SEQUENCE_MINIMUM_FAILING:
+        return False
+    share = 100.0 * failing / tested
+    rest_tested = file_tested - tested
+    rest = 100.0 * (file_failing - failing) / rest_tested if rest_tested else 0.0
+    return share >= SEQUENCE_FAILING_SHARE and share >= SEQUENCE_FAILING_RATIO * rest
 
 
 #: What a result means.
@@ -333,6 +369,7 @@ class SequenceCheck:
             "problems": self.problems,
             "minimum_tested": MINIMUM_TESTED,
             "sequence_minimum_tested": SEQUENCE_MINIMUM_TESTED,
+            "sequence_minimum_failing": SEQUENCE_MINIMUM_FAILING,
         }
 
 
@@ -799,7 +836,8 @@ def judge(result: SequenceCheck) -> None:
     # The rule for one sequence, whatever the whole file's shares say. It can
     # make a file warn, never pass: a file with too few CDSs for the shares
     # above stays "too few" unless a sequence breaks it.
-    result.sequences = [shares for shares in result.per_sequence.values() if shares.odd()]
+    result.sequences = [shares for shares in result.per_sequence.values()
+                        if shares.odd(result.starts, result.internal)]
     if result.sequences:
         shown = ", ".join(shares.text() for shares in result.sequences[:SHOWN])
         more = len(result.sequences) - SHOWN
@@ -811,7 +849,10 @@ def judge(result: SequenceCheck) -> None:
             f"fit {'it' if count == 1 else 'them'}: {shown}; a sequence of a correct "
             f"annotation with {SEQUENCE_MINIMUM_TESTED} or more CDSs tested has "
             f"{SEQUENCE_START_MINIMUM:g}% or more start codons and "
-            f"{SEQUENCE_INTERNAL_STOP_MAXIMUM:g}% or fewer internal stops")
+            f"{SEQUENCE_INTERNAL_STOP_MAXIMUM:g}% or fewer internal stops, and fewer than "
+            f"{SEQUENCE_MINIMUM_FAILING} CDSs without a start codon (or with an internal "
+            f"stop) that are {SEQUENCE_FAILING_SHARE:g}% or more of those tested there and "
+            f"{SEQUENCE_FAILING_RATIO:g} times the share on its other sequences")
     result.problems = problems
     result.status = WARNED if problems else PASSED if judged else TOO_FEW
 

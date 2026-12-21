@@ -347,14 +347,50 @@ def _head(path: Path, lines: int) -> list[str]:
     return out
 
 
-#: The words of a FASTA description after which the organism's name has ended.
-#: Each ends at anything but a letter, so that ``contig_1``, ``scaffold_12`` and
-#: ``chr_2`` end it (``\b`` does not fall before ``_``) and Chrysosporium does not.
-_DESCRIPTION_END = re.compile(
-    r"\b(chromosome|chr|scaffold|contig|supercontig|linkage|unplaced|unlocalized|"
-    r"mitochondrion|mitochondrial|plastid|chloroplast|apicoplast|plasmid|genomic|"
-    r"genome|whole|complete|sequence|assembly|DNA)(?![^\W\d_]).*$", re.IGNORECASE)
+#: Words that describe a sequence, not an organism: at the end of a FASTA
+#: header's description they are not part of the strain.
+_SEQUENCE_WORDS = frozenset({
+    "chromosome", "chr", "scaffold", "contig", "supercontig", "linkage", "unplaced",
+    "unlocalized", "map", "mitochondrion", "mitochondrial", "plastid", "chloroplast",
+    "apicoplast", "plasmid", "genomic", "genome", "whole", "complete", "shotgun",
+    "sequence", "assembly", "dna"})
+#: Words followed by a sequence's name: ``chromosome 3``, ``contig 1``,
+#: ``linkage group LGX``, ``plasmid pA1``.
+_NAMING_WORDS = frozenset({"chromosome", "chr", "contig", "scaffold", "supercontig",
+                           "plasmid", "group"})
+#: A sequence's name in one word, as assemblers and databases write it: contig_1,
+#: scaffold12, HiC_scaffold_1, supercontig_3, supercont1.1, canuscaffold_214,
+#: scf_2373_1.contig_1, tig00000001, ctg123, AeNC1_scf7180000064632,
+#: Acan2VRR_SC001, NODE_5_length_1234_cov_5.6, Contig_1000:Phytophthora, chrI,
+#: chr_2. Each needs a number where a strain has letters, so that contigA,
+#: chr7-resistant and SC5314 are not one.
+_SEQUENCE_NAME = re.compile(r"""
+    (?:[\w.\-]*[_.\-]|[a-z]*)(?:super)?(?:contig|scaffold|cont)[_.\-]?\d[\w.\-]*(?::\S*)?
+  | (?:[\w.\-]*[_.\-])?(?:scf|ctg|utg|tig|jcf|node)[_.\-]?\d[\w.\-]*(?::\S*)?
+  | [\w.\-]*[_.\-]sc\d[\w.\-]*
+  | chr(?:omosome)?[_\-]?(?:\d+[a-z]?|[ivxlc]+|[mwyz])
+""", re.IGNORECASE | re.VERBOSE)
 _STRAIN_WORD = re.compile(r"\b(?:strain|isolate|str\.|cultivar|cv\.)\s+", re.IGNORECASE)
+
+
+def without_sequence_name(description: str) -> str:
+    """A FASTA header's description without the sequence it names: from its
+    end only, words that describe a sequence (``unplaced genomic scaffold``),
+    a sequence's name in one word or after a word that names one
+    (``scaffold_12``, ``chromosome 3``), and ``key=value`` fields. A word
+    before them is kept, even one like a sequence's name (``strain
+    chr7-resistant``)."""
+    words = description.split()
+    while words:
+        last = words[-1]
+        if (last.lower() in _SEQUENCE_WORDS or "=" in last
+                or _SEQUENCE_NAME.fullmatch(last)):
+            words.pop()
+        elif len(words) > 1 and words[-2].lower() in _NAMING_WORDS:
+            del words[-2:]
+        else:
+            break
+    return " ".join(words)
 
 
 def from_fasta_header(path: Path) -> dict:
@@ -370,7 +406,7 @@ def from_fasta_header(path: Path) -> dict:
     parts = header[1:].split(None, 1)
     if len(parts) < 2:
         return {}
-    description = _DESCRIPTION_END.sub("", parts[1].split(",")[0])
+    description = without_sequence_name(parts[1].split(",")[0])
     organism = _split_organism(_STRAIN_WORD.sub("", description).strip(" ,;"))
     if not organism:
         return {}

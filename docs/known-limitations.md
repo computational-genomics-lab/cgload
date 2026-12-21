@@ -67,15 +67,19 @@ codon inside. What it cannot do:
   model is right.** A wrong exon boundary that keeps the reading frame, a missing
   exon or a wrong gene name passes.
 - **A few misplaced genes do not warn.** The check judges the whole file, and
-  each sequence with at least 20 coding sequences tested (on main, not in
-  0.14.0). Genes moved onto a sequence warn when they are about a fifth or more
-  of what is tested there, as yeast chr I's genes on chr VI do; fewer, or genes
-  scattered over small contigs, warn only if they move the whole file's shares.
-  Of 71 older oomycete genomes measured, one with 1.1% of its coding sequences
-  holding an internal stop codon (*Aphanomyces invadans* NJM9701) passes the
-  sequence check, where 38 correct genomes have 0.0%; `load` refuses that file
-  for another reason, rows past the end of their sequence. The percentages are
-  printed for every genome, so a figure such as 1.1% can be seen and asked about.
+  each sequence (on main, not in 0.14.0): a sequence warns when, of at least 20
+  coding sequences tested there, fewer than 80% begin with a start codon or more
+  than 20% have an internal stop, or when at least 10 fail either test, are at
+  least 15% of those tested there, and are 5 times the share failing on the
+  file's other sequences. Moved genes that are less than 15% of what is tested
+  on their sequence (30 onto a contig of 200), fewer than 10 that are also less
+  than about a fifth of it, and genes scattered one or two to a contig warn only
+  if they move the whole file's shares. Of 71 older oomycete genomes measured, one with 1.1% of
+  its coding sequences holding an internal stop codon (*Aphanomyces invadans*
+  NJM9701) passes the sequence check, where 38 correct genomes have 0.0%;
+  `load` refuses that file for another reason, rows past the end of their
+  sequence. The percentages are printed for every genome, so a figure such as
+  1.1% can be seen and asked about.
 - **Fewer than 100 tested coding sequences are not judged** as a whole file, and
   fewer than 20 not as a sequence. The percentages are printed and said to be too
   few.

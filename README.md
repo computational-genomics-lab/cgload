@@ -16,6 +16,7 @@ http://cgload.eumicrobedb.org. What changed in each version, from 0.1.0 on,
 is in [CHANGELOG.md](CHANGELOG.md); the paper describes release 0.14.0.
 
 **Contents:** [Install](#install) ·
+[On main, not in v0.14.0](#on-main-not-in-v0140) ·
 [Try it](#try-it-with-a-small-genome) ·
 [Your genomes, step by step](#your-genomes-step-by-step) ·
 [Everyday tasks](#everyday-tasks-at-a-glance) ·
@@ -38,9 +39,34 @@ pip install git+https://github.com/computational-genomics-lab/cgload
 cgload --version
 ```
 
-This installs the loader and the portal. In every new terminal, run
-`source cgload-env/bin/activate` again before using cgload. (A conda
-environment works as well.)
+This installs the loader and the portal from main, which holds the changes
+made since the last release ([below](#on-main-not-in-v0140)). The version the
+paper describes is release 0.14.0; to install exactly that one:
+
+```console
+pip install "git+https://github.com/computational-genomics-lab/cgload@v0.14.0"
+```
+
+In every new terminal, run `source cgload-env/bin/activate` again before using
+cgload. (A conda environment works as well.)
+
+## On main, not in v0.14.0
+
+Installed without `@v0.14.0`, cgload is main, version 0.15.0.dev0, and has
+these as well ([CHANGELOG.md](CHANGELOG.md), "Unreleased"):
+
+- `cgload check`, which tests genome files without loading them (step 2 below);
+- the sequence check in `load`, `sync`, `portal` and `verify`: do the genes fit
+  the DNA? ([Genes on the wrong sequence](#genes-on-the-wrong-sequence));
+- `--strict-sequence`, which refuses a genome whose genes do not fit its DNA;
+- the sequence check's rules for one sequence, which name a contig that holds
+  another contig's genes;
+- names read from a FASTA header no longer keep a sequence's name at their
+  end (`contig_1`, `scaffold_12`, `chr_2`) as part of the strain;
+- the checksums of micromamba, with which `cgload portal` installs BLAST+: in
+  v0.14.0 they are wrong, so the install stops ("does not have the SHA-256
+  cgload expects"); there, install BLAST+ by hand (see
+  [If something goes wrong](#if-something-goes-wrong)).
 
 ## Try it with a small genome
 
@@ -130,10 +156,9 @@ cgload check genomes/     # reads the files: would each load, and do its genes f
 
 `cgload scan` lists each genome and the files it will be loaded from. Read
 the names: if one is wrong, correct it in a sheet
-([below](#correct-a-genomes-name)). In release 0.14.0 a name taken from a
-FASTA header can end with a sequence name such as `contig_1` (fixed on main).
+([below](#correct-a-genomes-name)).
 
-`cgload check` (on main, not in 0.14.0) ends with one line per genome:
+`cgload check` (not in v0.14.0) ends with one line per genome:
 
 | line | meaning | what to do |
 |---|---|---|
@@ -185,6 +210,9 @@ It is the same three moves every time:
    cgload portal
    ```
 
+   If you corrected names in a sheet, sync the sheet instead, every time:
+   `cgload sync genomes.tsv --prune` ([below](#correct-a-genomes-name)).
+
 `cgload sync` compares the folder with the database. It loads new genomes,
 replaces changed ones, and removes those whose files are gone, after asking
 you. It leaves the rest alone. If a replacement fails, the old version stays.
@@ -201,17 +229,23 @@ cgload scan genomes/ --sheet genomes.tsv
 ```
 
 Open `genomes.tsv` in a spreadsheet and correct the names (genus, species,
-strain, assembly). Save it as tab-separated text. From then on, the sheet
-takes the folder's place in step 3:
+strain, assembly). Save it as tab-separated text, in your portal folder. From
+then on, the sheet takes the folder's place whenever you run step 3, in step 5
+as well:
 
 ```console
 cgload sync genomes.tsv --prune
 cgload portal
 ```
 
-To add a genome, add a row; to delete one, delete its row. A genome already
-loaded under its old name is replaced by the new name. Columns are explained
-in [docs/many-genomes.md](docs/many-genomes.md#the-sheet).
+`cgload sync` reads a sheet when it is given a file ending in `.tsv`, and a
+folder otherwise. Syncing the sheet loads each genome under the names you
+gave it; a genome already loaded under its old name is replaced. To add a
+genome, put its files in `genomes/` and add a row for it; to delete one, delete
+its row (and its files). Do not sync `genomes/` again, nor write the sheet
+again with `cgload scan --sheet`: both would bring back the names that `scan`
+gives, and remove yours. Columns are explained in
+[docs/many-genomes.md](docs/many-genomes.md#the-sheet).
 
 ### GO terms for genomes NCBI annotated
 
@@ -237,6 +271,7 @@ Run them in your portal folder.
 | test the files without loading them | `cgload check genomes/` |
 | see what step 3 would do, without doing it | `cgload sync genomes/ --prune --dry-run` |
 | create the database, or bring it up to date with `genomes/` | `cgload sync genomes/ --prune` |
+| the same, when you corrected names in a sheet | `cgload sync genomes.tsv --prune` |
 | start the portal | `cgload portal` |
 | stop the portal | Ctrl-C |
 | list what the database holds | `cgload stats` |
@@ -257,6 +292,7 @@ Run them in your portal folder.
 | Another computer cannot open the portal | The server's firewall closes the port. On Ubuntu: `sudo ufw allow from 192.168.1.0/24 to any port 8000 proto tcp` (your network's range). And do not start it with `--host 127.0.0.1`. |
 | Your data are not public | Anyone who can reach the computer can open the portal. Keep it to this computer with `--host 127.0.0.1`, or put it behind a web server with a password ([docs/portal.md](docs/portal.md)). |
 | `BLAST is off: no genome has BLAST databases yet`, or a search for a gene's name finds nothing | Start the portal with `cgload portal`, which builds what is missing, not with `cgload serve`. |
+| `BLAST+: the download of ...micromamba... does not have the SHA-256 cgload expects` | Release 0.14.0's checksums for micromamba are wrong (fixed on main). Install cgload from main, or install BLAST+ by hand: `conda install -c conda-forge -c bioconda blast`, or `sudo apt install ncbi-blast+`; then run `cgload portal` again. |
 | `BLAST+: cgload cannot install BLAST+ on this computer` | On Windows, or a processor Bioconda does not serve: install BLAST+ by hand (the message says how), then run `cgload portal` again. |
 | `BLAST+: could not download ...` | No internet, or a proxy in the way. Run it again where there is, or install BLAST+ by hand; `cgload portal --no-blast` starts the portal without BLAST. |
 | `the portal needs Flask and waitress` | The installation is incomplete. Reinstall: `pip install --force-reinstall git+https://github.com/computational-genomics-lab/cgload`. |
@@ -302,12 +338,12 @@ What it does:
 | source count | an independent pass over your file against the database | every feature, and every row of a feature written on several rows, reached the database, and none was invented |
 | parent edges | the stored links against the `Parent=` statements the same independent pass counts in your file | every parent the file names is stored as a link, not merely the features |
 | stored assembly | the stored FASTA and its index against the checksum taken at load | the sequence every coordinate refers to is still there, unchanged |
-| sequence check (on main, not in 0.14.0) | the coding sequences against the DNA they lie on | the genes fit this assembly: they start with a start codon, end with a stop codon and have none inside |
+| sequence check (not in v0.14.0) | the coding sequences against the DNA they lie on | the genes fit this assembly: they start with a start codon, end with a stop codon and have none inside |
 | cross-parser | the same assembly as GFF3 and as GenBank | the two files describe the same feature counts |
 | reference | the provider's published totals against the file | the file matches what the provider says it published |
 
 Every load (step 3) runs the source count, and for GFF3 the parent-edge tier,
-and rolls back if either fails. On main, not in 0.14.0, it also runs the
+and rolls back if either fails. On main, it also runs the
 sequence check, which warns rather than fails unless `--strict-sequence` is
 given. `cgload verify` runs every tier again later.
 
@@ -329,20 +365,26 @@ claim otherwise.
 
 If a script that renamed the sequences in a GFF3 gave a gene another contig's
 name, every count still agrees, as long as the gene fits within that contig.
-The sequence check (on main, not in 0.14.0) is there for this. `check`, `sync`,
+The sequence check (not in v0.14.0) is there for this. `check`, `sync`,
 `portal`, `load` and `verify` print the share of coding sequences that begin
 with a start codon, end with a stop codon and have a stop codon inside, and warn
 when a share is not one a correct annotation gives (fewer than 97% starts, ATG
 starts or stops, or more than 2% with an internal stop, among at least 100
 tested). They also warn, and name the sequence, when the coding sequences of
-one sequence do not fit it (fewer than 80% starts or more than 20% with an
-internal stop, among at least 20 tested there), so that one contig's genes
-moved onto another are seen among thousands that fit. An end marked partial is
-not tested, and neither is one at the very end of a contig, where the gene may
-go on beyond it. `--strict-sequence` makes the warning a refusal. Good
-percentages show that the genes fit the sequence, not that every gene model is
-right, and a few misplaced genes on a sequence of many do not move a percentage
-enough to warn ([docs/known-limitations.md](docs/known-limitations.md)).
+one sequence do not fit it, so that one contig's genes moved onto another are
+seen among thousands that fit. A sequence warns when, among at least 20 of its
+coding sequences tested, fewer than 80% begin with a start codon or more than
+20% have a stop codon inside; and when at least 10 of them lack a start codon
+(or have a stop codon inside), these are at least 15% of those tested there,
+and that share is at least 5 times the share on the other sequences. So 30
+genes moved onto a contig of 130 warn. Moved genes that are less than 15% of
+those tested on their sequence (30 onto a contig of 200) are not seen, nor fewer
+than 10 that are also less than about a fifth of them, nor genes scattered one
+or two to a contig, unless they move the whole file's shares. An end marked partial is not tested, and
+neither is one at the very end of a contig, where the gene may go on beyond it.
+`--strict-sequence` makes the warning a refusal. Good percentages show that
+the genes fit the sequence, not that every gene model is right
+([docs/known-limitations.md](docs/known-limitations.md)).
 
 If a genome warns: compare the sequence names and lengths in its annotation
 with those in its FASTA, and use the FASTA the annotation was made on. In a
@@ -495,7 +537,7 @@ The steps above use four of them: `scan`, `check`, `sync` and `portal`.
 
 ```
 cgload scan      find the genomes of a folder by their file names; changes nothing
-cgload check     test genome files, genes against DNA included, without a database; writes nothing (on main, not in 0.14.0)
+cgload check     test genome files, genes against DNA included, without a database; writes nothing (not in v0.14.0)
 cgload sync      load, replace or remove genomes until the database holds the folder's
 cgload portal    index, BLAST and serve what the database holds (or load organism files or a folder first)
 cgload gene2go   add NCBI Gene's GO terms to the genomes NCBI annotated

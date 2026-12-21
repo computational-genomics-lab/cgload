@@ -33,12 +33,15 @@ from pathlib import Path
 MICROMAMBA_VERSION = "2.10.0-0"
 MICROMAMBA_URL = ("https://github.com/mamba-org/micromamba-releases/releases/download/"
                   "{version}/micromamba-{platform}")
-#: SHA-256 of each micromamba 2.10.0-0 program, as its release publishes them.
+#: SHA-256 of each micromamba 2.10.0-0 program, as its release publishes them
+#: (``micromamba-<platform>.sha256`` beside each program), and as the programs
+#: downloaded on 21 December 2026 hash. The CI job "BLAST+ installs" downloads
+#: and runs the Linux one, so a wrong pin fails there.
 MICROMAMBA_SHA256 = {
-    "linux-64": "701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd",
-    "linux-aarch64": "3bb56786e21b9b24024f599fe9185b4a59dc3f9f59937a42311ee583adbbb23c",
-    "osx-64": "8421462a1ef1df9f7acd114f9e2a24c1332ce4f4e29f44465b4acb44e2755172",
-    "osx-arm64": "c547639f5caf742236641c362746abb4a3505774753ecd08fe341643670c4c01",
+    "linux-64": "443d1d661dae658b6759b11202ab3f914678e4a0fff571d27c0d574182d1b520",
+    "linux-aarch64": "5a4b89f59e08f077d2110b791b803ee0984478e2768fe3274d9300ee6bff603d",
+    "osx-64": "7145a006d7885546b4e3fdfb5115eafa8a8a19b7e11f3d1fdb7ae3ac25bae2dc",
+    "osx-arm64": "ac64879196cd2dac613001da3ca6692d50a2ae1610abea22de054de24dae6476",
 }
 #: The BLAST+ that Bioconda builds for each platform; 2.17.0 is the one the
 #: paper's benchmark ran. Bioconda's ARM Linux build is 2.16.0.
@@ -50,6 +53,15 @@ BY_HAND = ("Install BLAST+ by hand: conda install -c conda-forge -c bioconda bla
            "https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/ on your PATH")
 
 
+#: The conda platform of each system and processor (``platform.machine()``,
+#: lower case) for which Bioconda builds BLAST+; every one needs a pin above.
+CONDA_PLATFORMS = {
+    "linux": {"x86_64": "linux-64", "amd64": "linux-64", "aarch64": "linux-aarch64",
+              "arm64": "linux-aarch64"},
+    "darwin": {"x86_64": "osx-64", "arm64": "osx-arm64"},
+}
+
+
 class InstallError(RuntimeError):
     """BLAST+ could not be installed; the message says why and what to do."""
 
@@ -57,13 +69,8 @@ class InstallError(RuntimeError):
 def conda_platform() -> str | None:
     """This computer's platform as conda names it, or None if Bioconda has no
     BLAST+ for it."""
-    machine = platform.machine().lower()
-    if sys.platform.startswith("linux"):
-        return {"x86_64": "linux-64", "amd64": "linux-64", "aarch64": "linux-aarch64",
-                "arm64": "linux-aarch64"}.get(machine)
-    if sys.platform == "darwin":
-        return {"x86_64": "osx-64", "arm64": "osx-arm64"}.get(machine)
-    return None
+    system = "linux" if sys.platform.startswith("linux") else sys.platform
+    return CONDA_PLATFORMS.get(system, {}).get(platform.machine().lower())
 
 
 def homes() -> list[Path]:

@@ -25,12 +25,16 @@ from cgload.sequence_check import (
     MINIMUM_TESTED,
     NOT_CHECKED,
     PASSED,
+    SEQUENCE_INTERNAL_STOP_MAXIMUM,
+    SEQUENCE_MINIMUM_FAILING,
     SEQUENCE_MINIMUM_TESTED,
     SEQUENCE_START_MINIMUM,
     START_MINIMUM,
     TOO_FEW,
     WARNED,
     Annotation,
+    SequenceShares,
+    Share,
     check_annotation,
     stream_fasta,
 )
@@ -283,6 +287,70 @@ def test_one_contigs_genes_on_another_warn_though_the_files_shares_pass(tmp_path
     assert "WARN" in line and "chr_6 (start codons" in line
     assert checked.exit_code == 0
     assert verify(tmp_path, "--strict-sequence").exit_code == 2
+
+
+def genes_moved(folder: Path, moved: int, own: int) -> Path:
+    """chr_1's ``moved`` genes renamed onto chr_6, which has ``own`` genes,
+    among 20 other contigs of 80 genes; chr_1's genes lie between chr_6's."""
+    others = [f"chr_{number}" for number in range(7, 27)]
+    length = 200 + max(moved, own) * 700
+    lengths = {"chr_1": length, "chr_6": length}
+    lengths.update(dict.fromkeys(others, 200 + 80 * 700))
+    genome = Genome(lengths, seed=13)
+    genome.many(["chr_6"], own)
+    for index in range(moved):  # where many() puts a second sequence's genes
+        genome.add(f"chr_1_g{index + 1}", "chr_1", 100 + 330 + index * 700, "+-"[index % 2],
+                   coding(genome.rnd, genome.rnd.randint(40, 70)), exons=1 + index % 3)
+    genome.many(others, 80)
+    config = genome_files(folder, genome)
+    gff = folder / "genome.gff3"
+    gff.write_text("".join(
+        "chr_6" + line[len("chr_1"):] if line.startswith("chr_1\t") else line
+        for line in gff.read_text().splitlines(keepends=True)))
+    return config
+
+
+def test_genes_moved_onto_a_sequence_with_many_of_its_own_warn(tmp_path):
+    """30 genes onto a contig of 130: the first rule for one sequence misses
+    them there (82% starts, 19% internal stops), and so do the file's shares;
+    the second rule names the contig (D-134)."""
+    config = genes_moved(tmp_path / "in", moved=30, own=130)
+    result = check(tmp_path / "in" / "genome.gff3", tmp_path / "in" / "genome.fa")
+    assert result.starts.percent >= START_MINIMUM
+    assert result.internal.percent <= INTERNAL_STOP_MAXIMUM
+    chr_6 = result.per_sequence["chr_6"]
+    assert chr_6.starts.total == 160
+    assert chr_6.starts.percent >= SEQUENCE_START_MINIMUM
+    assert chr_6.internal.percent <= SEQUENCE_INTERNAL_STOP_MAXIMUM
+    assert chr_6.starts.total - chr_6.starts.count >= SEQUENCE_MINIMUM_FAILING
+    assert result.status == WARNED
+    assert [shares.name for shares in result.sequences] == ["chr_6"]
+    assert len(result.problems) == 1 and "chr_6 (start codons" in result.problems[0]
+
+    checked = run("check", str(config))
+    assert checked.exit_code == 1 and "chr_6 (start codons" in checked.output
+    assert run("check", str(config), "--strict-sequence").exit_code == 2
+    (tmp_path / "strict").mkdir()
+    refused = load(tmp_path / "strict", config, "--strict-sequence")
+    assert refused.exit_code == 2 and "chr_6 (start codons" in refused.output
+    assert rows(tmp_path / "strict", "SELECT count(*) FROM feature") == [(0,)]
+
+
+def test_the_second_rule_for_one_sequence_needs_a_count_a_share_and_a_ratio():
+    def odd(failing: int, tested: int, file_failing: int, file_tested: int = 10_000,
+            internal: bool = False) -> bool:
+        if internal:
+            shares = SequenceShares("s", internal=Share(failing, tested))
+            return shares.odd(Share(), Share(file_failing, file_tested))
+        shares = SequenceShares("s", starts=Share(tested - failing, tested))
+        return shares.odd(Share(file_tested - file_failing, file_tested), Share())
+
+    assert odd(10, 66, 10)                 # 15.2%, nothing failing elsewhere
+    assert not odd(9, 60, 9)               # too few failing
+    assert not odd(10, 70, 10)             # 14.3%: too small a share
+    assert not odd(16, 100, 16 + 396)      # 16% against 4% elsewhere: 4 times
+    assert odd(16, 100, 16 + 297)          # 16% against 3% elsewhere: 5.3 times
+    assert odd(10, 60, 10, internal=True)  # internal stops, 16.7%
 
 
 def test_sync_and_portal_name_the_sequence(tmp_path, monkeypatch):

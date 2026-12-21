@@ -3076,7 +3076,15 @@ its SHA-256 matches the one written in cgload for that platform, and has it
 create an environment with BLAST+ from Bioconda at a pinned version (2.17.0;
 2.16.0 on ARM Linux, Bioconda's only build there), by an argument list, with
 the channels fixed. micromamba checks each package against the channel's
-checksums. About 900 MB, once. `find_binaries` looks there after PATH and the
+checksums. About 900 MB, once. The pins in 0.14.0 were not the SHA-256 of the
+programs the release serves, so the install stopped at the check on every
+platform, and no test downloaded micromamba (the one that does is
+`-m network`, outside the default run). On 21 December 2026 each program was
+downloaded and hashed, the hash compared with the release's own
+`micromamba-<platform>.sha256`, and that value pinned; BLAST+ was then
+installed for real, with none on PATH, and ran a blastn. A CI job ("BLAST+
+installs") now does the same on Linux, so a wrong pin fails CI, and a test
+checks that every platform `conda_platform()` can name has a pin. `find_binaries` looks there after PATH and the
 Python's own folder, so `cgload serve` and `cgload blastdb` find it too.
 Bioconda has no BLAST+ for Windows; there, and wherever the install fails, the
 message says how to install BLAST+ by hand and the portal runs without BLAST.
@@ -3824,8 +3832,8 @@ sequence would need 5 of 20 without a start codon, where the worst measured has
 changed folder that passed before warns now (30 of the 70 that warn have such
 a sequence; in the other 40 every CDS that fails lies on a sequence with fewer
 than 20 tested, and the file's shares warn). *Aphanomyces invadans* NJM9701 still
-passes. *P. melonis* Pmelo OSU-2014 warns as before, on the file's stop codons
-(96.4%), not by this rule. *Phytophthora capsici* WB2 and the copy of the WB
+passes. No sequence of *P. melonis* Pmelo OSU-2014 breaks this rule; how its
+file is judged is under "Ends at the end of a sequence" below. *Phytophthora capsici* WB2 and the copy of the WB
 file with product names cannot be parsed (a bare `;` in a product name); the WB
 file measured is the one without them. The rule
 can only make a file warn: a file with too few CDSs for the file's shares stays
@@ -3837,10 +3845,10 @@ with yeast's case in small (25 genes of chr_1 moved onto chr_6, which has 25,
 among 1,280 that fit) and a small, correct, odd contig (genetic code 4, partial
 genes, a model without a start codon: 19 of 20 starts) that does not warn.
 
-**Ends at the end of a sequence** (21 December 2026). *P. melonis* Pmelo
-OSU-2014, a correct funannotate annotation, warned: 96.4% of its 27,126 CDSs
-ended with a stop codon, though 98.0% began with a start codon and none had a
-stop inside. Its assembly has 11,350 contigs (N50 15 kb, against 107 kb and
+**Ends at the end of a sequence** (21 December 2026). Until this rule,
+*P. melonis* Pmelo OSU-2014, a correct funannotate annotation, warned: 96.4% of
+its 27,126 CDSs ended with a stop codon, though 98.0% began with a start codon
+and none had a stop inside. Its assembly has 11,350 contigs (N50 15 kb, against 107 kb and
 2,135 kb for the other two *P. melonis* assemblies, at 99.1% and 100.0% stops),
 and the file marks no gene partial. Of its 983 CDSs without a stop codon, 681
 end at the last base or two of their contig. 190 more end at a splice donor (GT)
@@ -3853,8 +3861,10 @@ three bases between it and the end of a sequence that is not circular is now not
 tested, as if it were marked partial, since the codon that would show the gene
 complete cannot be there; such ends are counted (`ends_at_sequence_end` in the
 manifest; "N ends at the end of a sequence not tested" in the figures).
-OSU-2014 then passes: 99.6% starts (of 26,662), 98.9% stops (of 26,429), 1,161
-ends not tested. Ends a little short of a contig's end are still tested: a rule
+With it, and with every other rule of this decision, OSU-2014 passes:
+`cgload check` on its two files, run again on 21 December 2026, says OK, with
+99.6% starts (of 26,662), 98.9% stops (of 26,429), 0.0% internal stops (of
+27,126), 1,161 ends not tested and no sequence named. Ends a little short of a contig's end are still tested: a rule
 for them would need a distance, and genes put on the wrong contig would hide in
 it. The other genomes measured hardly change: 8 ends in the 30 RefSeq genomes,
 189 in CPHST_BL23 (stops 99.1% to 99.4%), 6 in CJ26, none in the 8 other
@@ -3865,6 +3875,44 @@ gene put on the wrong contig escapes the test at one end only if that end falls
 within two bases of the contig's end. Tested in `tests/test_sequence_check.py`:
 both strands, both ends, two bases to spare (not tested) and three (tested),
 and a circular sequence, whose ends are not ends.
+
+**A second rule for one sequence** (21 December 2026). The first rule misses
+genes moved onto a sequence that has many genes of its own, which dilute them:
+30 genes moved onto a contig of 100 give it 79.2% starts and warn, but onto a
+contig of 130 they give it 81.9% starts (of 160) and 18.8% internal stops, and
+pass. Counting failures instead of shares sees them, since a correct sequence
+has hardly any. Measured on the same 41 correct genomes (30 RefSeq, 11
+funannotate), every sequence included and ends at the end of a sequence left
+out:
+
+| | sequences tested | most CDSs failing on one sequence |
+|---|---|---|
+| without a start codon | 12,481 | 3 (of 2,268, an *Apiospora* contig); then 2 |
+| with an internal stop | 12,924 | 2 (of 70 and of 83, the mitochondria of grapevine and soybean) |
+
+Share and ratio alone mean nothing on a correct genome: a contig with 2 CDSs,
+both without a start codon, has 100%, and the rest of a correct genome often
+fails none, so any failure is infinitely many times the rest. The count does the
+work. A sequence now also warns when at least 10 of its CDSs lack a start codon
+(or, separately, have an internal stop), these are at least 15% of those tested
+there, and that share is at least 5 times the share on the file's other
+sequences. 10 is three times the most measured. The share keeps a long
+chromosome with 10 poor models among thousands from warning; the ratio keeps
+quiet a file whose models are poor everywhere alike, which the file's shares
+judge. With every rule, measured again on 21 December 2026: no correct genome
+warns or has a sequence named; the 70 genomes of the changed folder warn as
+before, 31 of them now with a sequence named (526 sequences, one more than
+before: *Albugo laibachii* Nc14's CACSLJ010000502.1, with 0 of 11 start codons
+and 12 of 12 internal stops, too few tested for the first rule); NJM9701 still
+passes; yeast's chr VI and the WB file's 69 sequences are named as before.
+Neither rule sees moved genes that are less than 15% of those tested on their
+sequence (30 onto a contig of 200: 88.3% starts, 12.6% internal stops), fewer
+than 10 that are also less than about a fifth of them (9 onto a contig of 30
+warn, by the first rule), or genes scattered one or two to a contig; those warn
+only if they move the file's shares. Tested in `tests/test_sequence_check.py`: 30 genes onto a contig
+of 130 among 20 others of 80, which the first rule and the file's shares pass,
+warn, name the contig, and are refused with `--strict-sequence`; each condition
+of the rule at its boundary; and the small, correct, odd contig still passes.
 
 **Why it warns and does not refuse.** The files are consistent as files, and only
 the user knows whether an odd annotation is meant. `--strict-sequence` refuses,

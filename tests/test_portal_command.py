@@ -158,6 +158,24 @@ def test_platforms_bioconda_serves(monkeypatch, system, machine, expected):
         assert expected in install.MICROMAMBA_SHA256 and expected in install.BLAST_VERSIONS
 
 
+def test_every_platform_it_can_name_has_a_pinned_micromamba(monkeypatch):
+    """conda_platform() can return only what CONDA_PLATFORMS holds; each of
+    those needs micromamba's SHA-256 and a BLAST+ version, or the install
+    there would fail on a KeyError instead of a checksum."""
+    returned = set()
+    for system, machines in install.CONDA_PLATFORMS.items():
+        for machine in machines:
+            for name in (machine, machine.upper()):
+                monkeypatch.setattr(install.sys, "platform",
+                                    "linux" if system == "linux" else system)
+                monkeypatch.setattr(install.platform, "machine", lambda name=name: name)
+                returned.add(install.conda_platform())
+    assert None not in returned
+    assert returned == set(install.MICROMAMBA_SHA256) == set(install.BLAST_VERSIONS)
+    for pin in install.MICROMAMBA_SHA256.values():
+        assert len(pin) == 64 and set(pin) <= set("0123456789abcdef"), pin
+
+
 def test_cgloads_folder_is_its_own(monkeypatch, tmp_path):
     monkeypatch.setenv("CGLOAD_HOME", str(tmp_path / "mine"))
     assert install.home() == tmp_path / "mine"
@@ -267,6 +285,22 @@ def test_blast_installs_for_real(tmp_path, monkeypatch):
     assert install.BLAST_VERSIONS[install.conda_platform()] in shown.stdout
     from cgload.portal.blast import find_binaries
 
-    monkeypatch.setenv("PATH", os.defpath)
+    # A PATH with no BLAST+ on it (the system's own can hold one).
+    (tmp_path / "empty").mkdir()
+    monkeypatch.setenv("PATH", str(tmp_path / "empty"))
     monkeypatch.setattr(sys, "executable", str(tmp_path / "python"))
-    assert Path(find_binaries()["makeblastdb"]).parent == directory.resolve()
+    found = find_binaries()
+    assert Path(found["makeblastdb"]).parent == directory.resolve()
+    # One search, with the programs installed: they run, not only exist.
+    import random
+
+    rnd = random.Random(3)
+    flank, query = ("".join(rnd.choice("ACGT") for _ in range(length)) for length in (240, 200))
+    (tmp_path / "db.fa").write_text(">s1\n" + flank + query + flank[::-1] + "\n")
+    (tmp_path / "q.fa").write_text(">q\n" + query + "\n")
+    subprocess.run([found["makeblastdb"], "-in", str(tmp_path / "db.fa"), "-dbtype", "nucl",
+                    "-out", str(tmp_path / "db")], capture_output=True, check=True)
+    hits = subprocess.run([found["blastn"], "-query", str(tmp_path / "q.fa"), "-db",
+                           str(tmp_path / "db"), "-outfmt", "6"],
+                          capture_output=True, text=True, check=True).stdout.split("\t")
+    assert hits[:3] == ["q", "s1", "100.000"] and hits[8:10] == ["241", str(240 + len(query))]

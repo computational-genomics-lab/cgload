@@ -5,7 +5,8 @@ Decisions referred to as D-0xx are in [docs/decisions.md](docs/decisions.md).
 ## Unreleased
 
 Whether the genes fit the DNA, after genomes whose contigs a script had renamed
-loaded with every check passed and their genes on the wrong contigs.
+loaded with every check passed and their genes on the wrong contigs. Main is
+version 0.15.0.dev0; release 0.14.0 is the one the paper describes.
 
 ### Added
 
@@ -27,6 +28,15 @@ loaded with every check passed and their genes on the wrong contigs.
   codon there, and annotation programs often do not mark it partial: a correct
   funannotate genome of *Phytophthora melonis* on 11,350 contigs warned with
   96.4% stop codons, and passes with 98.9%.
+- A second rule for one sequence (D-134): a sequence also warns when at least
+  10 of its coding sequences lack a start codon (or have an internal stop),
+  they are at least 15% of those tested there, and that share is at least 5
+  times the share on the file's other sequences. 30 genes moved onto a contig
+  of 130 passed the first rule (81.9% starts there) and now warn. No sequence of
+  the 41 correct genomes measured has more than 3 such coding sequences.
+- A CI job, "BLAST+ installs", installs BLAST+ through cgload on a runner with
+  none, and runs makeblastdb and blastn; and a test that every platform
+  `conda_platform()` can name has a pinned micromamba checksum.
 - `cgload verify` has a sequence check tier, worked out from what is stored, so
   it also works on databases loaded before. Its new outcome, WARN, leaves the exit
   status as it was; `--strict-sequence` makes it a failure (exit status 2).
@@ -39,14 +49,37 @@ loaded with every check passed and their genes on the wrong contigs.
 - `sync` and `portal` do not say "every check passed" of a genome that the
   sequence check warned about, and name such genomes at the end.
 - `cgload scan` ends by pointing to `cgload check`.
+- The version on main is 0.15.0.dev0, so that `cgload --version` does not call
+  unreleased code 0.14.0.
+- The README gives one way, step by step: install (release 0.14.0 with
+  `@v0.14.0`, or main), put each genome's files in a folder, check them
+  (`scan`, `check`), load them (`sync --prune`), start the portal (`portal`), and
+  add, update or delete a genome by changing the folder and running the same
+  two commands. It used to give several ways to do each job. Correcting names in
+  a sheet says to sync the sheet from then on (syncing the folder would undo
+  the corrections), and a test runs those commands as written. A short list
+  says what main has that v0.14.0 does not.
 
 ### Fixed
 
-- A strain read from a FASTA header kept a sequence name that ended the header,
-  when the name had an underscore: `Albugo candida 2VRR CBS 281.64 contig_1` gave
-  the strain `2VRR CBS 281.64 contig_1`. `contig_1`, `scaffold_12` and `chr_2`
-  now end the organism's name; a word that only begins like one, such as
-  *Chrysosporium*, does not.
+- The SHA-256 checksums pinned for micromamba 2.10.0-0 were not those of the
+  programs the release serves, so `cgload portal` could not install BLAST+ on
+  any platform ("does not have the SHA-256 cgload expects"). They are now the
+  release's own, checked against the programs downloaded (D-118).
+- A strain read from a FASTA header kept a sequence name that ended the header
+  (`Albugo candida 2VRR CBS 281.64 contig_1` gave the strain `2VRR CBS 281.64
+  contig_1`), and a word like a sequence's name anywhere in the header cut the
+  strain there (`strain chr7-resistant` lost its strain). A sequence's name is now
+  taken off only at the end of the header, with the words that describe a
+  sequence (`unplaced genomic scaffold`): `contig_1`, `contig 1`, `scaffold_12`,
+  `HiC_scaffold_1`, `supercontig_3`, `tig00000001`, `ctg123`, `NODE_5_length_...`,
+  `chrI`, `chr_2`, `chromosome 3`, and assemblers' names such as
+  `scf_2373_1.contig_1` and `AeNC1_scf7180000064632`. Of the first headers of
+  131 assemblies on one server, 20 now give a shorter, correct strain and 111
+  the same as before.
+- The test that installs BLAST+ for real (`-m network`) took PATH to have no
+  BLAST+ when set to the system's default; it now uses an empty folder, and also
+  runs a search.
 - The portal did not recognise NCBI's mark of a coding sequence whose start is
   missing (`start_range=.,N`, or `end_range=N,.` on the minus strand), so it could
   read the first codon of such a protein as a start codon, and show M for a codon

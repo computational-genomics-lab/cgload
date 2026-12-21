@@ -31,6 +31,8 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import re
+import shlex
 import shutil
 import sqlite3
 from pathlib import Path
@@ -314,23 +316,58 @@ def test_names_come_from_inside_the_files_otherwise(tmp_path):
         "genus": "Drosophila", "species": "melanogaster", "taxon_id": 7227}
 
 
-@pytest.mark.parametrize("sequence", ["contig_1", "scaffold_12", "chr_2"])
-def test_a_sequence_name_after_the_strain_is_not_part_of_it(tmp_path, sequence):
-    """The words that end an organism's name end at a non-letter. With ``\\b``
-    after them, nothing ended between "contig" and "_1", and the strain kept it."""
+@pytest.mark.parametrize("sequence", [
+    "contig_1", "contig 1", "scaffold_12", "HiC_scaffold_1", "supercontig_3", "tig00000001",
+    "ctg123", "NODE_5_length_12345_cov_10.5", "chrI", "chr_2", "chromosome 3",
+])
+def test_a_sequence_name_at_the_end_of_the_header_is_not_part_of_the_strain(tmp_path,
+                                                                            sequence):
     fasta = tmp_path / "a.fa"
     fasta.write_text(f">X1 Albugo candida 2VRR CBS 281.64 {sequence}\nACGT\n")
     assert from_fasta_header(fasta) == {"genus": "Albugo", "species": "candida",
                                         "strain": "2VRR CBS 281.64"}
 
 
-def test_a_word_that_only_begins_like_a_sequence_name_is_kept(tmp_path):
-    """Chrysosporium begins with chr and genomicola with genomic: neither ends
-    the name."""
+@pytest.mark.parametrize(("description", "strain"), [
+    # A word like a sequence's name is cut only at the end of the header.
+    ("Albugo candida strain chr7-resistant", "chr7-resistant"),
+    ("Albugo candida strain chr7-resistant contig_1", "chr7-resistant"),
+    ("Albugo candida contigA", "contigA"),
+    ("Albugo candida contigA scaffold_2", "contigA"),
+    # Chrysosporium begins with chr and genomicola with genomic.
+    ("Chrysosporium genomicola CBS 104.62 Contigua-3", "CBS 104.62 Contigua-3"),
+    # A strain with a number after letters is not a sequence's name.
+    ("Candida albicans SC5314 chromosome 1, complete sequence", "SC5314"),
+])
+def test_a_word_like_a_sequence_name_is_kept_unless_it_ends_the_header(tmp_path,
+                                                                       description, strain):
     fasta = tmp_path / "a.fa"
-    fasta.write_text(">JAA01.1 Chrysosporium genomicola CBS 104.62 Contigua-3\nACGT\n")
-    assert from_fasta_header(fasta) == {"genus": "Chrysosporium", "species": "genomicola",
-                                        "strain": "CBS 104.62 Contigua-3"}
+    fasta.write_text(f">X1 {description}\nACGT\n")
+    assert from_fasta_header(fasta)["strain"] == strain
+
+
+@pytest.mark.parametrize(("description", "strain"), [
+    ("Aspergillus nidulans FGSC A4 chromosome I map unlocalized scaffold_8, whole genome "
+     "shotgun sequence", "FGSC A4"),
+    ("Tribolium castaneum strain Georgia GA2 linkage group LGX, Tcas5.2", "Georgia GA2"),
+    ("Phytophthora melonis strain CPHST BL 23 Contig_1000:Phytophthora, whole genome "
+     "shotgun sequence", "CPHST BL 23"),
+    ("Aphanomyces astaci strain Yx scf_4867_920.contig_1, whole genome shotgun sequence",
+     "Yx"),
+    ("Aphanomyces euteiches strain NC1 AeNC1_scf7180000064632, whole genome shotgun "
+     "sequence", "NC1"),
+    ("Aphanomyces astaci strain APO3 unplaced genomic scaffold supercont1.1, whole genome "
+     "shotgun sequence", "APO3"),
+    ("Albugo candida 2VRR Acan2VRR_SC001, whole genome shotgun sequence", "2VRR"),
+    ("Albugo candida strain Ac2v canuscaffold_214, whole genome shotgun sequence", "Ac2v"),
+    ("Oryza sativa Japonica Group chromosome 1, ASM3414082v1", "Japonica Group"),
+])
+def test_headers_of_real_assemblies(tmp_path, description, strain):
+    """First headers of assemblies on the computer where this was written; the
+    rule before cut at the first word like a sequence's, anywhere."""
+    fasta = tmp_path / "a.fa"
+    fasta.write_text(f">X1 {description}\nACGT\n")
+    assert from_fasta_header(fasta)["strain"] == strain
 
 
 def test_a_genome_that_nothing_names_is_reported_not_guessed(tmp_path):
@@ -637,3 +674,61 @@ def test_remove_takes_a_genome_by_its_name(three, tmp_path):
     assert set(assemblies(db)) == {"Candida albicans / SC5314"}
     assert fingerprint(db, data, assemblies(db)["Candida albicans / SC5314"]) == candida
     assert rows(db, "select count(*) from organism") == [(1,)]
+
+
+def _readme_commands(heading: str) -> list[list[str]]:
+    """The cgload commands in the console blocks of one README section."""
+    text = (ROOT / "README.md").read_text()
+    section = text.split(heading, 1)[1].split("\n#", 1)[0]
+    blocks = re.findall(r"```console\n(.*?)```", section, flags=re.DOTALL)
+    return [shlex.split(line.split("#")[0])[1:] for block in blocks
+            for line in block.splitlines() if line.startswith("cgload ")]
+
+
+def test_the_readmes_sheet_commands_keep_corrected_names_and_deletions(tmp_path,
+                                                                      monkeypatch):
+    """README, "Correct a genome's name": the commands written there, run as
+    written in a portal folder, load a corrected name in place of the old one
+    and remove a genome whose row was deleted. Syncing the folder instead would
+    bring the old name back."""
+    commands = _readme_commands("### Correct a genome's name")
+    assert commands == [["scan", "genomes/", "--sheet", "genomes.tsv"],
+                        ["sync", "genomes.tsv", "--prune"], ["portal"]]
+    scan_sheet, sync_sheet, _portal = commands
+    # Step 5, which changes genomes, says to sync the sheet once there is one.
+    step_5 = (ROOT / "README.md").read_text().split("### Step 5.", 1)[1].split("\n### ", 1)[0]
+    assert "`cgload sync genomes.tsv --prune`" in step_5
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("CGLOAD_DB_URL", raising=False)
+    minimal(tmp_path / "genomes", "Demonstratus_minimalis_DEMO-1")
+    minimal(tmp_path / "genomes", "Demonstratus_minimalis_DEMO-2")
+    database = ["--db-url", "sqlite:///cgload.db"]
+
+    def names() -> list[str]:
+        shown = run("stats", *database).output.splitlines()
+        return sorted(line for line in shown if line and not line.startswith(" "))
+
+    assert run("sync", "genomes/", "--prune").exit_code == 0  # step 3, before the sheet
+    assert names() == ["Demonstratus minimalis / DEMO-1", "Demonstratus minimalis / DEMO-2"]
+
+    assert run(*scan_sheet).exit_code == 0
+    sheet = tmp_path / "genomes.tsv"
+    sheet.write_text(sheet.read_text().replace("\tDEMO-2\t", "\tDEMO-2b\t", 1))
+    renamed = run(*sync_sheet, input="y\n")
+    assert renamed.exit_code == 0, renamed.output
+    assert names() == ["Demonstratus minimalis / DEMO-1",
+                       "Demonstratus minimalis / DEMO-2b / DEMO-2"]
+    # Again, nothing to do: the sheet's names stay.
+    again = run(*sync_sheet)
+    assert again.exit_code == 0 and "Nothing to change" in again.output
+
+    # The folder would bring back the name scan gives, and remove the sheet's.
+    folder_plan = run("sync", "genomes/", "--prune", "--dry-run").output
+    assert "DEMO-2b" in folder_plan and "remove" in folder_plan
+
+    sheet.write_text("".join(line for line in sheet.read_text().splitlines(keepends=True)
+                             if "\tDEMO-1\t" not in line))
+    deleted = run(*sync_sheet, input="y\n")
+    assert deleted.exit_code == 0, deleted.output
+    assert names() == ["Demonstratus minimalis / DEMO-2b / DEMO-2"]
