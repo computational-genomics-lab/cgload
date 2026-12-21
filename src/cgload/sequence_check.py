@@ -69,6 +69,19 @@ INTERNAL_STOP_MAXIMUM = 2.0
 #: Of ``start_codon`` and ``stop_codon`` rows, the share that must read as one.
 CODON_ROW_MINIMUM = 97.0
 
+#: The rule for one sequence. The shares above are the whole file's, so the
+#: genes of one contig put on the wrong DNA can pass among thousands that fit:
+#: yeast chr I's genes renamed onto chr VI give 98.6% starts and 1.5% internal
+#: stops for the file, but 62% and 39% on chr VI, whose own genes still fit.
+#: A sequence is judged on its own for a share when at least
+#: SEQUENCE_MINIMUM_TESTED of its CDSs were tested for it; it warns below
+#: SEQUENCE_START_MINIMUM percent starts or above SEQUENCE_INTERNAL_STOP_MAXIMUM
+#: percent internal stops. No sequence of a correct genome measured came near
+#: (93.3% and 3.8% at worst); half would miss chr VI (docs/decisions.md, D-134).
+SEQUENCE_MINIMUM_TESTED = 20
+SEQUENCE_START_MINIMUM = 80.0
+SEQUENCE_INTERNAL_STOP_MAXIMUM = 20.0
+
 #: How many examples and contigs a report names.
 SHOWN = 5
 
@@ -129,6 +142,31 @@ class Example:
                 f"{self.problem}")
 
 
+@dataclass
+class SequenceShares:
+    """One sequence's start codons and internal stops."""
+
+    name: str
+    starts: Share = field(default_factory=Share)
+    internal: Share = field(default_factory=Share)
+
+    def text(self) -> str:
+        return (f"{self.name} (start codons {self.starts.text()}, "
+                f"internal stops {self.internal.text()})")
+
+    def odd(self) -> bool:
+        """Does this sequence break the rule for one sequence?"""
+        starts, internal = self.starts, self.internal
+        return ((starts.total >= SEQUENCE_MINIMUM_TESTED
+                 and starts.percent < SEQUENCE_START_MINIMUM)
+                or (internal.total >= SEQUENCE_MINIMUM_TESTED
+                    and internal.percent > SEQUENCE_INTERNAL_STOP_MAXIMUM))
+
+    def as_dict(self) -> dict:
+        return {"name": self.name, "start_codons": self.starts.as_dict(),
+                "internal_stops": self.internal.as_dict()}
+
+
 #: What a result means.
 PASSED = "pass"
 WARNED = "warn"
@@ -168,6 +206,11 @@ class SequenceCheck:
     trans_spliced: int = 0
     #: The sequences with the most failing CDSs: (name, failing, tested).
     contigs: list[tuple[str, int, int]] = field(default_factory=list)
+    #: Each sequence's shares, by name: what the rule for one sequence reads.
+    #: Not kept in the manifest; ``sequences`` is.
+    per_sequence: dict[str, SequenceShares] = field(default_factory=dict, repr=False)
+    #: The sequences that break the rule for one sequence, in the assembly's order.
+    sequences: list[SequenceShares] = field(default_factory=list)
     examples: list[Example] = field(default_factory=list)
     #: The shares that are abnormal, in words.
     problems: list[str] = field(default_factory=list)
@@ -267,9 +310,11 @@ class SequenceCheck:
             "other_start_codons": dict(sorted(self.other_starts.items())),
             "trans_spliced": self.trans_spliced,
             "contigs": [list(item) for item in self.contigs],
+            "sequences": [item.as_dict() for item in self.sequences],
             "examples": [example.text() for example in self.examples],
             "problems": self.problems,
             "minimum_tested": MINIMUM_TESTED,
+            "sequence_minimum_tested": SEQUENCE_MINIMUM_TESTED,
         }
 
 
@@ -531,6 +576,7 @@ class _Tally:
         count = len(coding) // 3
         codons = [_codon(coding[3 * index : 3 * index + 3]) for index in range(count)]
 
+        on = self.on(unit.seqid)
         if open_5:
             result.partial_5 += 1
         elif codons[0] is None:
@@ -538,11 +584,13 @@ class _Tally:
         else:
             text = coding[:3]
             result.starts.total += 1
+            on.starts.total += 1
             result.atg.total += 1
             if table == _STANDARD:
                 result.atg_standard.total += 1
             if starts[codons[0]] == "M":
                 result.starts.count += 1
+                on.starts.count += 1
                 if text == "ATG":
                     result.atg.count += 1
                     if table == _STANDARD:
@@ -579,9 +627,11 @@ class _Tally:
         known = [index for index, codon in enumerate(inner) if codon is not None]
         if known:
             result.internal.total += 1
+            on.internal.total += 1
             stop = next((index for index in known if amino[inner[index]] == "*"), None)
             if stop is not None:
                 result.internal.count += 1
+                on.internal.count += 1
                 problems.append(f"stop codon {coding[3 * stop : 3 * stop + 3]} at codon "
                                 f"{stop + 1:,} of {count:,}")
 
@@ -594,6 +644,13 @@ class _Tally:
                 unit.name, unit.seqid, unit.start, unit.end,
                 "?" if len({piece.strand for piece in unit.pieces}) > 1 else first.strand,
                 "; ".join(problems))))
+
+    def on(self, seqid: str) -> SequenceShares:
+        """The shares of one sequence, made when its first CDS is tested."""
+        shares = self.result.per_sequence.get(seqid)
+        if shares is None:
+            shares = self.result.per_sequence[seqid] = SequenceShares(seqid)
+        return shares
 
     def _codon_after(self, unit: _Unit, ordered: list[Piece], sequence: str,
                      circular: bool) -> int | None:
@@ -703,6 +760,23 @@ def judge(result: SequenceCheck) -> None:
                             f"{INTERNAL_STOP_MAXIMUM:g}% or fewer)")
     low(result.start_rows, CODON_ROW_MINIMUM, "start_codon rows that read as a start codon")
     low(result.stop_rows, CODON_ROW_MINIMUM, "stop_codon rows that read as a stop codon")
+
+    # The rule for one sequence, whatever the whole file's shares say. It can
+    # make a file warn, never pass: a file with too few CDSs for the shares
+    # above stays "too few" unless a sequence breaks it.
+    result.sequences = [shares for shares in result.per_sequence.values() if shares.odd()]
+    if result.sequences:
+        shown = ", ".join(shares.text() for shares in result.sequences[:SHOWN])
+        more = len(result.sequences) - SHOWN
+        if more > 0:
+            shown += f" and {more:,} more"
+        count = len(result.sequences)
+        problems.append(
+            f"the CDSs of {'one sequence' if count == 1 else f'{count:,} sequences'} do not "
+            f"fit {'it' if count == 1 else 'them'}: {shown}; a sequence of a correct "
+            f"annotation with {SEQUENCE_MINIMUM_TESTED} or more CDSs tested has "
+            f"{SEQUENCE_START_MINIMUM:g}% or more start codons and "
+            f"{SEQUENCE_INTERNAL_STOP_MAXIMUM:g}% or fewer internal stops")
     result.problems = problems
     result.status = WARNED if problems else PASSED if judged else TOO_FEW
 

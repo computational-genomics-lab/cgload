@@ -21,9 +21,13 @@ from cgload.loader import _circular_sequences, _parse
 from cgload.parsers.normalise import NormalisedFeature, Segment
 from cgload.portal.sequence import partial_at_end, partial_at_start, reverse_complement
 from cgload.sequence_check import (
+    INTERNAL_STOP_MAXIMUM,
     MINIMUM_TESTED,
     NOT_CHECKED,
     PASSED,
+    SEQUENCE_MINIMUM_TESTED,
+    SEQUENCE_START_MINIMUM,
+    START_MINIMUM,
     TOO_FEW,
     WARNED,
     Annotation,
@@ -221,6 +225,121 @@ def test_every_exit_status_with_and_without_strict_sequence(tmp_path):
     assert run("check", str(good), "--strict-sequence").exit_code == 0
     assert run("check", str(bad)).exit_code == 1
     assert run("check", str(bad), "--strict-sequence").exit_code == 2
+
+
+# ---------------------------------------------------------------------------
+# The rule for one sequence
+# ---------------------------------------------------------------------------
+
+
+def one_contig_moved(folder: Path) -> Path:
+    """Yeast's case in small. With yeast chr I's genes renamed onto chr VI
+    (region rows unchanged) the file's shares pass, 98.6% starts and 1.5%
+    internal stops; chr VI alone has 62% and 39%. Here chr_1's 25 genes go to
+    chr_6, which has 25 of its own, among 16 other contigs of 80 genes."""
+    others = [f"chr_{number}" for number in range(7, 23)]
+    lengths = {"chr_1": 200 + 25 * 700, "chr_6": 200 + 25 * 700}
+    lengths.update(dict.fromkeys(others, 200 + 80 * 700))
+    genome = Genome(lengths, seed=11)
+    genome.many(["chr_6", "chr_1"], 25)  # chr_1's genes at other places than chr_6's
+    genome.many(others, 80)
+    config = genome_files(folder, genome)
+    gff = folder / "genome.gff3"
+    gff.write_text("".join(
+        "chr_6" + line[len("chr_1"):] if line.startswith("chr_1\t") else line
+        for line in gff.read_text().splitlines(keepends=True)))
+    assert "##sequence-region chr_1 1" in gff.read_text()
+    return config
+
+
+def test_one_contigs_genes_on_another_warn_though_the_files_shares_pass(tmp_path):
+    config = one_contig_moved(tmp_path / "in")
+    result = check(tmp_path / "in" / "genome.gff3", tmp_path / "in" / "genome.fa")
+    # The whole file's shares pass ...
+    assert result.starts.percent >= START_MINIMUM
+    assert result.internal.percent <= INTERNAL_STOP_MAXIMUM
+    # ... and chr_6 does not.
+    assert result.status == WARNED
+    assert [shares.name for shares in result.sequences] == ["chr_6"]
+    chr_6 = result.sequences[0]
+    assert chr_6.starts.total == 50 and chr_6.starts.percent < SEQUENCE_START_MINIMUM
+    assert len(result.problems) == 1 and "chr_6 (start codons" in result.problems[0]
+    assert "chr_6" in result.warning() and "chr_6" in result.explanation()[0]
+
+    assert "chr_6 (start codons" in run("check", str(config)).output
+    assert run("check", str(config)).exit_code == 1
+    assert run("check", str(config), "--strict-sequence").exit_code == 2
+    (tmp_path / "strict").mkdir()
+    refused = load(tmp_path / "strict", config, "--strict-sequence")
+    assert refused.exit_code == 2 and "chr_6 (start codons" in refused.output
+
+    loaded = load(tmp_path, config)
+    assert loaded.exit_code == 0 and "chr_6 (start codons" in loaded.output
+    manifest = json.loads(next((tmp_path / "data").rglob("manifest.json")).read_text())
+    assert [item["name"] for item in manifest["sequence_check"][0]["sequences"]] == ["chr_6"]
+    checked = verify(tmp_path)
+    line = next(line for line in checked.output.splitlines()
+                if line.strip().startswith("sequence check"))
+    assert "WARN" in line and "chr_6 (start codons" in line
+    assert checked.exit_code == 0
+    assert verify(tmp_path, "--strict-sequence").exit_code == 2
+
+
+def test_sync_and_portal_name_the_sequence(tmp_path, monkeypatch):
+    one_contig_moved(tmp_path / "in")
+    folder = tmp_path / "genomes"
+    folder.mkdir()
+    shutil.copy(tmp_path / "in" / "genome.fa", folder / "Sequencia_checkii_MOVED.fa")
+    shutil.copy(tmp_path / "in" / "genome.gff3", folder / "Sequencia_checkii_MOVED.gff3")
+    synced = run("sync", str(folder), "--db-url", db_url(tmp_path), "--data-dir",
+                 str(tmp_path / "data"))
+    assert synced.exit_code == 0, synced.output
+    assert "SEQUENCE CHECK WARNS" in synced.output and "chr_6 (start codons" in synced.output
+    assert run("sync", str(folder), "--db-url", f"sqlite:///{tmp_path / 's.db'}",
+               "--data-dir", str(tmp_path / "sdata"), "--strict-sequence").exit_code == 1
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("CGLOAD_DB_URL", raising=False)
+    monkeypatch.setenv("CGLOAD_HOME", str(tmp_path / "cgload-home"))
+    shown = run("portal", str(tmp_path / "in" / "organism.toml"), "--prepare-only",
+                "--no-blast")
+    assert shown.exit_code == 0, shown.output
+    assert "SEQUENCE CHECK WARNS" in shown.output and "chr_6 (start codons" in shown.output
+
+
+def test_a_small_correct_odd_contig_does_not_warn(tmp_path):
+    """Organelles and small contigs are where correct genomes come nearest the
+    rule: another genetic code, partial genes, a gene model or two without a
+    start codon. The worst measured had 93.3% starts (28 of 30) and 3.8%
+    internal stops (1 of 26, a rice mitochondrion); see D-134."""
+    genome = Genome({"contig_1": 200 + 60 * 700, "contig_2": 200 + 60 * 700,
+                     "mito": 200 + 24 * 500, "tiny": 200 + 5 * 500})
+    genome.many(["contig_1", "contig_2"], 60)
+    rnd = genome.rnd
+    for index in range(24):
+        at, strand = 100 + index * 500, "+-"[index % 2]
+        cds = coding(rnd, 40, start="TTG" if index % 2 else "ATG", stop="TAA")
+        cds = cds[:30] + "TGA" + cds[33:]  # tryptophan in table 4
+        attributes = {"transl_table": "4"}
+        if index < 4:  # cut at the 5' end, and marked so
+            cds = "GCT" + cds[3:]
+            attributes.update(partial="true", **(
+                {"start_range": f".,{at}"} if strand == "+" else {"end_range": f"{at},."}))
+        elif index == 4:  # a model without a start codon, not marked partial
+            cds = "GCT" + cds[3:]
+        genome.add(f"mito_g{index}", "mito", at, strand, cds, exons=1, attributes=attributes)
+    for index in range(5):  # too few to judge, two of them without a start codon
+        genome.add(f"tiny_g{index}", "tiny", 100 + index * 500, "+",
+                   coding(rnd, 40, start="GCT" if index < 2 else "ATG"), exons=1)
+    config = genome_files(tmp_path, genome)
+    result = check(tmp_path / "genome.gff3", tmp_path / "genome.fa")
+    mito, tiny = result.per_sequence["mito"], result.per_sequence["tiny"]
+    assert (mito.starts.count, mito.starts.total) == (19, 20)
+    assert (mito.internal.count, mito.internal.total) == (0, 24)
+    assert tiny.starts.percent < SEQUENCE_START_MINIMUM
+    assert tiny.starts.total < SEQUENCE_MINIMUM_TESTED
+    assert result.status == PASSED and not result.sequences and not result.problems
+    assert run("check", str(config), "--strict-sequence").exit_code == 0
 
 
 # ---------------------------------------------------------------------------

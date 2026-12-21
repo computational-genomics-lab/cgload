@@ -314,6 +314,25 @@ def test_names_come_from_inside_the_files_otherwise(tmp_path):
         "genus": "Drosophila", "species": "melanogaster", "taxon_id": 7227}
 
 
+@pytest.mark.parametrize("sequence", ["contig_1", "scaffold_12", "chr_2"])
+def test_a_sequence_name_after_the_strain_is_not_part_of_it(tmp_path, sequence):
+    """The words that end an organism's name end at a non-letter. With ``\\b``
+    after them, nothing ended between "contig" and "_1", and the strain kept it."""
+    fasta = tmp_path / "a.fa"
+    fasta.write_text(f">X1 Albugo candida 2VRR CBS 281.64 {sequence}\nACGT\n")
+    assert from_fasta_header(fasta) == {"genus": "Albugo", "species": "candida",
+                                        "strain": "2VRR CBS 281.64"}
+
+
+def test_a_word_that_only_begins_like_a_sequence_name_is_kept(tmp_path):
+    """Chrysosporium begins with chr and genomicola with genomic: neither ends
+    the name."""
+    fasta = tmp_path / "a.fa"
+    fasta.write_text(">JAA01.1 Chrysosporium genomicola CBS 104.62 Contigua-3\nACGT\n")
+    assert from_fasta_header(fasta) == {"genus": "Chrysosporium", "species": "genomicola",
+                                        "strain": "CBS 104.62 Contigua-3"}
+
+
 def test_a_genome_that_nothing_names_is_reported_not_guessed(tmp_path):
     minimal(tmp_path / "g", "pinf_v3")
     (genome,) = scan(tmp_path / "g").genomes

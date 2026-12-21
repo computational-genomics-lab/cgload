@@ -348,10 +348,12 @@ def _head(path: Path, lines: int) -> list[str]:
 
 
 #: The words of a FASTA description after which the organism's name has ended.
+#: Each ends at anything but a letter, so that ``contig_1``, ``scaffold_12`` and
+#: ``chr_2`` end it (``\b`` does not fall before ``_``) and Chrysosporium does not.
 _DESCRIPTION_END = re.compile(
     r"\b(chromosome|chr|scaffold|contig|supercontig|linkage|unplaced|unlocalized|"
     r"mitochondrion|mitochondrial|plastid|chloroplast|apicoplast|plasmid|genomic|"
-    r"genome|whole|complete|sequence|assembly|DNA)\b.*$", re.IGNORECASE)
+    r"genome|whole|complete|sequence|assembly|DNA)(?![^\W\d_]).*$", re.IGNORECASE)
 _STRAIN_WORD = re.compile(r"\b(?:strain|isolate|str\.|cultivar|cv\.)\s+", re.IGNORECASE)
 
 

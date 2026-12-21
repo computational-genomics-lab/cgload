@@ -15,6 +15,12 @@ loaded with every check passed and their genes on the wrong contigs.
   genes do not fit is loaded with a prominent warning that names the contigs,
   some genes, the likely causes and what to do; the figures are in the load's
   manifest. `--strict-sequence` refuses it instead, and changes nothing.
+- The sequence check judges each sequence too (D-134): a sequence with at least
+  20 coding sequences tested warns when fewer than 80% of them begin with a start
+  codon or more than 20% have a stop codon inside, and the warning names it. The
+  genes of one contig renamed onto another (yeast chr I's onto chr VI) passed
+  among the thousands that fit; no correct genome of the 30 RefSeq and 11
+  funannotate genomes measured has such a sequence.
 - `cgload verify` has a sequence check tier, worked out from what is stored, so
   it also works on databases loaded before. Its new outcome, WARN, leaves the exit
   status as it was; `--strict-sequence` makes it a failure (exit status 2).
@@ -30,6 +36,11 @@ loaded with every check passed and their genes on the wrong contigs.
 
 ### Fixed
 
+- A strain read from a FASTA header kept a sequence name that ended the header,
+  when the name had an underscore: `Albugo candida 2VRR CBS 281.64 contig_1` gave
+  the strain `2VRR CBS 281.64 contig_1`. `contig_1`, `scaffold_12` and `chr_2`
+  now end the organism's name; a word that only begins like one, such as
+  *Chrysosporium*, does not.
 - The portal did not recognise NCBI's mark of a coding sequence whose start is
   missing (`start_range=.,N`, or `end_range=N,.` on the minus strand), so it could
   read the first codon of such a protein as a start codon, and show M for a codon

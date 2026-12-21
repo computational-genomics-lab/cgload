@@ -3790,6 +3790,52 @@ not on the computer where this was measured, so the correct genomes here are
 others. ATG is judged only under the standard code; the other codes start
 elsewhere more often.
 
+**The rule for one sequence** (21 December 2026). The shares above are the
+whole file's, so the genes of one contig put on another pass among thousands
+that fit. With yeast chr I's genes renamed onto chr VI (NC_001133.9 to
+NC_001138.5 in column 1, the region rows unchanged), `cgload check` said OK:
+starts 98.6%, internal stops 1.5%. chr VI alone has 62.2% starts (138 of 222)
+and 39.2% internal stops (87 of 222): its own 128 tested CDSs still fit, and
+the 94 moved onto it are fewer than half. A rule of "fewer than half start
+with a start codon, or more than half have an internal stop", the first one
+proposed, would not see it. Each sequence's shares were measured on the
+same genomes, every sequence included (organelles, small contigs, unplaced
+scaffolds; CDSs with a partial 5' end are not counted for starts, as above):
+
+| genomes | sequences with 20 or more CDSs tested | lowest start codons | highest internal stops |
+|---|---|---|---|
+| 30 RefSeq genomes (the benchmark's) | 711 of 4,095, 14 of them circular | 96.0% (24 of 25, rice mitochondrion NC_011033.1); next 96.6% (28 of 29, sorghum mitochondrion) | 3.8% (1 of 26, the same) |
+| 8 funannotate genomes (*Apiospora*, *Arthrinium*, *Nigrospora*) | 158 of 175 | 99.0% (104 of 105) | 0.0% |
+| 3 funannotate genomes of *Phytophthora melonis* (CJ26, CPHST_BL23, Pmelo OSU-2014) | 892 of 8,654 | 93.3% (28 of 30, OSU-2014); 95.0% (19 of 20, CPHST_BL23) | 0.0% |
+| *P. melonis* WB, scaffolded: names changed (5.3% starts in the file) | 69 of 120, all 69 warn | 1.6% | 100% |
+| 71 oomycete genomes from the folder whose names had been changed | 3,095 of 334,188 | 0% | 100% |
+
+The sequences of correct genomes all lie at 93% or more starts and under 4%
+internal stops; those of the changed folder lie at 30% or fewer starts (516 of
+them) or at 90% or more (2,579, correct ones among wrong ones). Between them
+are sequences like chr VI, where moved genes join genes that fit. A sequence
+warns when at least 20 of its CDSs were tested for a share and fewer than 80%
+begin with a start codon or more than 20% have an internal stop: chr VI warns,
+and so does any sequence of which roughly a fifth or more of the tested CDSs were
+moved onto it. 20 is the fewest that make 80% mean something: a correct
+sequence would need 5 of 20 without a start codon, where the worst measured has
+2 of 30. No correct genome measured warns by this rule, and no genome of the
+changed folder that passed before warns now (30 of the 70 that warn have such
+a sequence; in the other 40 every CDS that fails lies on a sequence with fewer
+than 20 tested, and the file's shares warn). *Aphanomyces invadans* NJM9701 still
+passes. *P. melonis* Pmelo OSU-2014 warns as before, on the file's stop codons
+(96.4%), not by this rule. *Phytophthora capsici* WB2 and the copy of the WB
+file with product names cannot be parsed (a bare `;` in a product name); the WB
+file measured is the one without them. The rule
+can only make a file warn: a file with too few CDSs for the file's shares stays
+"too few to judge" unless a sequence breaks it. The sequences that break it are
+named in the warning, so in `load`, `sync`, `portal`, `check` and `verify`, and
+listed in the manifest's `sequence_check` as `sequences`; `--strict-sequence`
+refuses them as it refuses the rest. Tested in `tests/test_sequence_check.py`
+with yeast's case in small (25 genes of chr_1 moved onto chr_6, which has 25,
+among 1,280 that fit) and a small, correct, odd contig (genetic code 4, partial
+genes, a model without a start codon: 19 of 20 starts) that does not warn.
+
 **Why it warns and does not refuse.** The files are consistent as files, and only
 the user knows whether an odd annotation is meant. `--strict-sequence` refuses,
 inside the load's transaction, for those who load unattended.
