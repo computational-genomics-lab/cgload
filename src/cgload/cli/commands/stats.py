@@ -27,7 +27,8 @@ ENV_DB_URL = "CGLOAD_DB_URL"
 
 
 @click.command("stats")
-@click.option("--db-url", default=None, help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}.")
+@click.option("--db-url", default=None,
+              help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}, else ./cgload.db.")
 @click.option(
     "--by",
     type=click.Choice(["both", "source", "canonical"]),

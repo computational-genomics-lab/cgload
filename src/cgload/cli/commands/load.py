@@ -60,7 +60,8 @@ INPUT_ERRORS = (
     type=click.Path(file_okay=False, path_type=Path),
     help="Where the copied assembly, its index and the annotation live.",
 )
-@click.option("--db-url", default=None, help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}.")
+@click.option("--db-url", default=None,
+              help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}, else ./cgload.db.")
 @click.option(
     "--link",
     is_flag=True,

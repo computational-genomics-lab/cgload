@@ -88,6 +88,8 @@ CODING_FASTA = frozenset({".ffn", ".frn", ".cds"})
 GFF3_SUFFIXES = frozenset({".gff", ".gff3"})
 GTF_SUFFIXES = frozenset({".gtf", ".gff2"})
 TABLE_SUFFIXES = frozenset({".tsv", ".txt", ".tab"})
+#: A sheet of genomes, as sync, check and portal read it.
+SHEET_SUFFIXES = TABLE_SUFFIXES
 #: Files that belong beside genome files and are no genome's business: indexes,
 #: checksums, BLAST databases, and the notes and catalogues of a download.
 QUIET_SUFFIXES = frozenset({".fai", ".gzi", ".tbi", ".csi", ".md5", ".sha256", ".ndb",
@@ -361,16 +363,20 @@ _NAMING_WORDS = frozenset({"chromosome", "chr", "contig", "scaffold", "supercont
 #: A sequence's name in one word, as assemblers and databases write it: contig_1,
 #: scaffold12, HiC_scaffold_1, supercontig_3, supercont1.1, canuscaffold_214,
 #: scf_2373_1.contig_1, tig00000001, ctg123, AeNC1_scf7180000064632,
-#: Acan2VRR_SC001, NODE_5_length_1234_cov_5.6, Contig_1000:Phytophthora, chrI,
-#: chr_2. Each needs a number where a strain has letters, so that contigA,
-#: chr7-resistant and SC5314 are not one.
+#: Acan2VRR_SC001, NODE_5_length_1234_cov_5.6, Contig_1000:Phytophthora,
+#: unitig_5, LG01, seq_1, chrI, chr_2. Each needs a number where a strain has
+#: letters, so that contigA, chr7-resistant and SC5314 are not one.
 _SEQUENCE_NAME = re.compile(r"""
     (?:[\w.\-]*[_.\-]|[a-z]*)(?:super)?(?:contig|scaffold|cont)[_.\-]?\d[\w.\-]*(?::\S*)?
-  | (?:[\w.\-]*[_.\-])?(?:scf|ctg|utg|tig|jcf|node)[_.\-]?\d[\w.\-]*(?::\S*)?
+  | (?:[\w.\-]*[_.\-])?(?:scf|ctg|utg|unitig|tig|jcf|node)[_.\-]?\d[\w.\-]*(?::\S*)?
   | [\w.\-]*[_.\-]sc\d[\w.\-]*
+  | lg\d+ | seq[_.\-]?\d+
   | chr(?:omosome)?[_\-]?(?:\d+[a-z]?|[ivxlc]+|[mwyz])
 """, re.IGNORECASE | re.VERBOSE)
-_STRAIN_WORD = re.compile(r"\b(?:strain|isolate|str\.|cultivar|cv\.)\s+", re.IGNORECASE)
+#: The words that introduce a strain; at the end of the text too, where a
+#: sequence's name after them has been taken off.
+_STRAIN_WORD = re.compile(r"\b(?:strain|isolate|str\.|cultivar|cv\.)(?:\s+|$)",
+                          re.IGNORECASE)
 
 
 def without_sequence_name(description: str) -> str:
@@ -383,11 +389,11 @@ def without_sequence_name(description: str) -> str:
     words = description.split()
     while words:
         last = words[-1]
-        if (last.lower() in _SEQUENCE_WORDS or "=" in last
+        if len(words) > 1 and words[-2].lower() in _NAMING_WORDS:
+            del words[-2:]  # "chromosome 3", "linkage group LG1"
+        elif (last.lower() in _SEQUENCE_WORDS or "=" in last
                 or _SEQUENCE_NAME.fullmatch(last)):
             words.pop()
-        elif len(words) > 1 and words[-2].lower() in _NAMING_WORDS:
-            del words[-2:]
         else:
             break
     return " ".join(words)
@@ -406,13 +412,16 @@ def from_fasta_header(path: Path) -> dict:
     parts = header[1:].split(None, 1)
     if len(parts) < 2:
         return {}
-    description = without_sequence_name(parts[1].split(",")[0])
-    organism = _split_organism(_STRAIN_WORD.sub("", description).strip(" ,;"))
+    # The words that introduce a strain go first, so that one before a
+    # sequence's name ("strain ctg1") is not left as the strain.
+    description = without_sequence_name(_STRAIN_WORD.sub("", parts[1].split(",")[0]))
+    organism = _split_organism(description.strip(" ,;"))
     if not organism:
         return {}
     found = {"genus": organism["genus"], "species": organism["species"]}
-    if organism.get("rest"):
-        found["strain"] = organism["rest"].strip(" ,;")
+    strain = (organism.get("rest") or "").strip(" ,;")
+    if strain:
+        found["strain"] = strain
     return found
 
 
@@ -818,13 +827,13 @@ def read_sheet(path: Path) -> Scan:
 
 
 def collect(source: Path, *, recursive: bool = True) -> Scan:
-    """A folder is scanned; a sheet (``.tsv``) is read."""
+    """A folder is scanned; a sheet (``.tsv``, ``.txt`` or ``.tab``) is read."""
     source = Path(source)
     if source.is_dir():
         return scan(source, recursive=recursive)
-    if source.suffix.lower() in (".tsv", ".txt", ".tab"):
+    if source.suffix.lower() in SHEET_SUFFIXES:
         return read_sheet(source)
-    raise SheetError(f"{source}: give a folder of genome files or a sheet (.tsv)")
+    raise SheetError(f"{source}: give a folder of genome files or a sheet (.tsv, .txt or .tab)")
 
 
 # ---------------------------------------------------------------------------

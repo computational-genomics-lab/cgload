@@ -92,11 +92,12 @@ SEQUENCE_INTERNAL_STOP_MAXIMUM = 20.0
 #: those tested there and SEQUENCE_FAILING_RATIO times or more the share that
 #: fails on the rest of the file. No sequence of the 41 correct genomes measured
 #: has more than 3 CDSs without a start codon or 2 with an internal stop
-#: (docs/decisions.md, D-134). The share keeps a long chromosome with a few
-#: poor models among thousands from warning, the ratio a file whose models are
-#: poor everywhere alike.
+#: (docs/decisions.md, D-134), so the count does the work. The share keeps a
+#: long chromosome with a few poor models among thousands from warning, the
+#: ratio a file whose models are poor everywhere alike. At 5%, 35 genes moved
+#: onto a contig of 200 warn (13% fail there).
 SEQUENCE_MINIMUM_FAILING = 10
-SEQUENCE_FAILING_SHARE = 15.0
+SEQUENCE_FAILING_SHARE = 5.0
 SEQUENCE_FAILING_RATIO = 5.0
 
 #: An end of a CDS with fewer bases than this between it and the end of its
@@ -184,32 +185,77 @@ class SequenceShares:
         """Does this sequence break either rule for one sequence? ``file_starts``
         and ``file_internal`` are the whole file's shares, this sequence's
         included; without them the rest of the file counts as failing nothing."""
+        return bool(self.reasons(file_starts, file_internal))
+
+    def reasons(self, file_starts: Share | None = None,
+                file_internal: Share | None = None) -> list[tuple[str, str]]:
+        """Each test this sequence fails, as what was found (``29 of 160 CDSs
+        without a start codon (18.1%), vs 0.0% on other sequences``) and the
+        rule that fired."""
         starts, internal = self.starts, self.internal
-        return ((starts.total >= SEQUENCE_MINIMUM_TESTED
-                 and starts.percent < SEQUENCE_START_MINIMUM)
-                or (internal.total >= SEQUENCE_MINIMUM_TESTED
-                    and internal.percent > SEQUENCE_INTERNAL_STOP_MAXIMUM)
-                or _stands_out(starts.total - starts.count, starts.total,
-                               file_starts.total - file_starts.count
-                               if file_starts else starts.total - starts.count,
-                               file_starts.total if file_starts else starts.total)
-                or _stands_out(internal.count, internal.total,
-                               file_internal.count if file_internal else internal.count,
-                               file_internal.total if file_internal else internal.total))
+        file_starts = file_starts or starts
+        file_internal = file_internal or internal
+        found = []
+        # The first rule's limits, as shares failing: below 80% start codons
+        # is above 20% without one.
+        for what, failing, tested, file_failing, file_tested, limit, first_rule in (
+            ("without a start codon", starts.total - starts.count, starts.total,
+             file_starts.total - file_starts.count, file_starts.total,
+             100.0 - SEQUENCE_START_MINIMUM,
+             starts.total >= SEQUENCE_MINIMUM_TESTED
+             and starts.percent < SEQUENCE_START_MINIMUM),
+            ("with an internal stop codon", internal.count, internal.total,
+             file_internal.count, file_internal.total, SEQUENCE_INTERNAL_STOP_MAXIMUM,
+             internal.total >= SEQUENCE_MINIMUM_TESTED
+             and internal.percent > SEQUENCE_INTERNAL_STOP_MAXIMUM),
+        ):
+            if not tested:
+                continue
+            rest = _rest_share(failing, tested, file_failing, file_tested)
+            if first_rule:
+                rule = f"more than {limit:g}% of {SEQUENCE_MINIMUM_TESTED} or more tested"
+            elif _stands_out(failing, tested, file_failing, file_tested):
+                rule = (f"{SEQUENCE_MINIMUM_FAILING} or more, {SEQUENCE_FAILING_SHARE:g}% or "
+                        f"more of those tested and {SEQUENCE_FAILING_RATIO:g} times the share "
+                        f"on other sequences")
+            else:
+                continue
+            versus = f", vs {rest:.1f}% on other sequences" if rest is not None else ""
+            found.append((f"{failing:,} of {tested:,} CDSs {what} "
+                          f"({100.0 * failing / tested:.1f}%){versus}", rule))
+        return found
+
+    def warning_text(self, reasons: list[tuple[str, str]]) -> str:
+        """``chr_6: 29 of 160 CDSs without a start codon (18.1%), vs 0.0% on
+        other sequences (rule: ...)``; a rule that fired for both tests is
+        named once."""
+        rules = {rule for _, rule in reasons}
+        if len(rules) == 1:
+            return (f"{self.name}: " + " and ".join(found for found, _ in reasons)
+                    + f" (rule: {rules.pop()})")
+        return f"{self.name}: " + " and ".join(f"{found} (rule: {rule})"
+                                              for found, rule in reasons)
 
     def as_dict(self) -> dict:
         return {"name": self.name, "start_codons": self.starts.as_dict(),
                 "internal_stops": self.internal.as_dict()}
 
 
+def _rest_share(failing: int, tested: int, file_failing: int, file_tested: int
+                ) -> float | None:
+    """The percentage failing on the file's other sequences; None if none were
+    tested."""
+    rest_tested = file_tested - tested
+    return 100.0 * (file_failing - failing) / rest_tested if rest_tested else None
+
+
 def _stands_out(failing: int, tested: int, file_failing: int, file_tested: int) -> bool:
-    """The second rule for one sequence: enough of its CDSs fail, a large share
-    of them, and far more than on the rest of the file."""
+    """The second rule for one sequence: enough of its CDSs fail, a large enough
+    share of them, and far more than on the rest of the file."""
     if failing < SEQUENCE_MINIMUM_FAILING:
         return False
     share = 100.0 * failing / tested
-    rest_tested = file_tested - tested
-    rest = 100.0 * (file_failing - failing) / rest_tested if rest_tested else 0.0
+    rest = _rest_share(failing, tested, file_failing, file_tested) or 0.0
     return share >= SEQUENCE_FAILING_SHARE and share >= SEQUENCE_FAILING_RATIO * rest
 
 
@@ -836,23 +882,18 @@ def judge(result: SequenceCheck) -> None:
     # The rule for one sequence, whatever the whole file's shares say. It can
     # make a file warn, never pass: a file with too few CDSs for the shares
     # above stays "too few" unless a sequence breaks it.
-    result.sequences = [shares for shares in result.per_sequence.values()
-                        if shares.odd(result.starts, result.internal)]
-    if result.sequences:
-        shown = ", ".join(shares.text() for shares in result.sequences[:SHOWN])
-        more = len(result.sequences) - SHOWN
-        if more > 0:
-            shown += f" and {more:,} more"
-        count = len(result.sequences)
+    found = [(shares, shares.reasons(result.starts, result.internal))
+             for shares in result.per_sequence.values()]
+    result.sequences = [shares for shares, reasons in found if reasons]
+    named = [shares.warning_text(reasons) for shares, reasons in found if reasons]
+    if named:
+        count = len(named)
+        shown = "; ".join(named[:SHOWN])
+        if count > SHOWN:
+            shown += f"; and {count - SHOWN:,} more"
         problems.append(
             f"the CDSs of {'one sequence' if count == 1 else f'{count:,} sequences'} do not "
-            f"fit {'it' if count == 1 else 'them'}: {shown}; a sequence of a correct "
-            f"annotation with {SEQUENCE_MINIMUM_TESTED} or more CDSs tested has "
-            f"{SEQUENCE_START_MINIMUM:g}% or more start codons and "
-            f"{SEQUENCE_INTERNAL_STOP_MAXIMUM:g}% or fewer internal stops, and fewer than "
-            f"{SEQUENCE_MINIMUM_FAILING} CDSs without a start codon (or with an internal "
-            f"stop) that are {SEQUENCE_FAILING_SHARE:g}% or more of those tested there and "
-            f"{SEQUENCE_FAILING_RATIO:g} times the share on its other sequences")
+            f"fit {'it' if count == 1 else 'them'}: {shown}")
     result.problems = problems
     result.status = WARNED if problems else PASSED if judged else TOO_FEW
 

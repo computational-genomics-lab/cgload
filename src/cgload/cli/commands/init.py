@@ -18,7 +18,7 @@ ENV_DB_URL = "CGLOAD_DB_URL"
 @click.option(
     "--db-url",
     default=None,
-    help=f"SQLAlchemy URL. Defaults to ${ENV_DB_URL}, then {DEFAULT_DB_URL}. "
+    help=f"SQLAlchemy URL. Defaults to ${ENV_DB_URL}, else ./cgload.db. "
     "A URL containing a password is refused here (D-003); use the environment.",
 )
 @click.option("--force", is_flag=True, help="Drop and recreate. Destroys existing data.")

@@ -190,7 +190,8 @@ def given(ctx: click.Context, name: str) -> bool:
 
 
 @click.command("serve")
-@click.option("--db-url", default=None, help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}.")
+@click.option("--db-url", default=None,
+              help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}, else ./cgload.db.")
 @click.option("--data-dir", type=click.Path(file_okay=False, path_type=Path), default=None,
               help="The data directory the assemblies were loaded into, if it has moved "
               "since the load. The portal reads assemblies and annotation files from it.")
@@ -322,7 +323,8 @@ def blast_jobs_for(threads: int, jobs: int, *, given: bool) -> int:
 
 
 @click.command("index")
-@click.option("--db-url", default=None, help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}.")
+@click.option("--db-url", default=None,
+              help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}, else ./cgload.db.")
 @click.option("--assembly-id", "assembly_ids", type=int, multiple=True,
               help="Index this assembly only. Repeatable; every assembly by default.")
 def index_command(db_url: str | None, assembly_ids: tuple[int, ...]) -> None:
@@ -362,7 +364,8 @@ def index_command(db_url: str | None, assembly_ids: tuple[int, ...]) -> None:
 
 
 @click.command("blastdb")
-@click.option("--db-url", default=None, help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}.")
+@click.option("--db-url", default=None,
+              help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}, else ./cgload.db.")
 @click.option("--data-dir", type=click.Path(file_okay=False, path_type=Path), default=None,
               help="The data directory the assemblies were loaded into, if it has moved.")
 @click.option("--assembly-id", "assembly_ids", type=int, multiple=True,

@@ -39,6 +39,7 @@ from cgload.cli.commands.serve import (
     run_server,
     serving_options,
 )
+from cgload.collection import SHEET_SUFFIXES
 from cgload.config import assembly_name
 from cgload.db.engine import CredentialInArgumentError, DatabaseNotFoundError, build_engine
 from cgload.db.init import (
@@ -103,7 +104,7 @@ def _load(engine, paths: tuple[Path, ...], data_dir: Path) -> None:
     failed: list[str] = []
     warned: list[str] = []
     for path in paths:
-        if path.is_dir() or path.suffix.lower() in (".tsv", ".tab"):
+        if path.is_dir() or path.suffix.lower() in SHEET_SUFFIXES:
             failed.extend(_sync(engine, path, data_dir, warned))
             continue
         try:
@@ -246,7 +247,7 @@ def _blast(resolved: str, from_environment: bool) -> str | None:
 @click.command("portal")
 @click.argument("organisms", nargs=-1, type=click.Path(exists=True, path_type=Path))
 @click.option("--db-url", default=None,
-              help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}, then {DEFAULT_DB_URL}.")
+              help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}, else ./cgload.db.")
 @click.option("--data-dir", default="data", show_default=True,
               type=click.Path(file_okay=False, path_type=Path),
               help="Where genomes being loaded go, as for cgload load.")
@@ -278,7 +279,7 @@ def portal_command(ctx: click.Context, organisms: tuple[Path, ...], db_url: str 
         _say(f"cgload portal: {exc.message}")
         sys.exit(2)
     single = [path for path in organisms
-              if not (path.is_dir() or path.suffix.lower() in (".tsv", ".tab"))]
+              if not (path.is_dir() or path.suffix.lower() in SHEET_SUFFIXES)]
     many = len(organisms) - len(single)
     given_words = " and ".join(word for word in (
         _plural(len(single), "genome") if single else None,

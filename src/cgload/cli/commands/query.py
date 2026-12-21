@@ -36,7 +36,8 @@ TERM_COLUMNS = ["analysis", "accession", "description", "protein_start", "protei
 
 @click.command("query")
 @click.option("--assembly-id", type=int, required=True, help="Which assembly to ask about.")
-@click.option("--db-url", default=None, help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}.")
+@click.option("--db-url", default=None,
+              help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}, else ./cgload.db.")
 @click.option("--id", "feature_id", default=None,
               help="A feature's ID, exactly as written in its file.")
 @click.option("--region", default=None,

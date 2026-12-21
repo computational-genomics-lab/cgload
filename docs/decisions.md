@@ -3905,14 +3905,42 @@ before, 31 of them now with a sequence named (526 sequences, one more than
 before: *Albugo laibachii* Nc14's CACSLJ010000502.1, with 0 of 11 start codons
 and 12 of 12 internal stops, too few tested for the first rule); NJM9701 still
 passes; yeast's chr VI and the WB file's 69 sequences are named as before.
-Neither rule sees moved genes that are less than 15% of those tested on their
-sequence (30 onto a contig of 200: 88.3% starts, 12.6% internal stops), fewer
+At 15% (lowered to 5% below), neither rule saw moved genes that were less than
+15% of those tested on their sequence (30 onto a contig of 200: 88.3% starts,
+12.6% internal stops), fewer
 than 10 that are also less than about a fifth of them (9 onto a contig of 30
 warn, by the first rule), or genes scattered one or two to a contig; those warn
 only if they move the file's shares. Tested in `tests/test_sequence_check.py`: 30 genes onto a contig
 of 130 among 20 others of 80, which the first rule and the file's shares pass,
 warn, name the contig, and are refused with `--strict-sequence`; each condition
 of the rule at its boundary; and the small, correct, odd contig still passes.
+
+**The second rule's share lowered to 5%, and the warning names the rule**
+(21 December 2026). At 15%, 35 genes moved onto a contig of 200 passed: 32 of
+235 CDSs there lack a start codon (13.6%) and 34 have an internal stop
+(14.5%), against 0.0% on the other sequences. The share is now 5%; the count of
+10 and the ratio of 5 are unchanged. Measured again with the code of this
+change on the same genomes: in the 41 correct genomes, 144 sequences have 5% or
+more of their tested CDSs failing, all of them small (no sequence has more than
+3 without a start codon, the most being 3 of 2,268 on an *Apiospora* contig, or
+2 with an internal stop, 2 of 83 on the soybean mitochondrion), so the count
+keeps every one quiet: no correct genome warns or has a sequence named. The
+changed folder, yeast's chr VI and the WB file give exactly what they gave at
+15% (the same 70 warnings, 526 and 69 sequences named; NJM9701 passes). With
+the genes of `tests/test_sequence_check.py`, 30 onto a contig of 130, 35 onto
+200 and 30 onto 400 (29 of 430, 6.7%) now warn; 30 onto 600 (28 of 630,
+4.4%), and 9 onto 200, do not. The share stays because without it a long
+chromosome with 10 poor models among thousands would warn when the rest of the
+file has none; 5% is 10 of 200. The warning used to restate both rules in one
+sentence after the sequence's shares; it now names, for each sequence, what was
+found and the rule that fired: `chr_6: 32 of 235 CDSs without a start codon
+(13.6%), vs 0.0% on other sequences and 34 of 235 CDSs with an internal stop
+codon (14.5%), vs 0.0% on other sequences (rule: 10 or more, 5% or more of those
+tested and 5 times the share on other sequences)`; a rule that fired for both
+tests is named once, and the first rule reads `(rule: more than 20% of 20 or
+more tested)`. The thresholds and what they miss are listed in
+docs/known-limitations.md. Tested: 35 onto 200 warn and name chr_6; the share at
+its boundary (10 of 200 warns, 10 of 201 does not); the message for each rule.
 
 **Why it warns and does not refuse.** The files are consistent as files, and only
 the user knows whether an odd annotation is meant. `--strict-sequence` refuses,

@@ -66,15 +66,28 @@ codon inside. What it cannot do:
 - **Good percentages show that the genes fit the sequence, not that every gene
   model is right.** A wrong exon boundary that keeps the reading frame, a missing
   exon or a wrong gene name passes.
-- **A few misplaced genes do not warn.** The check judges the whole file, and
-  each sequence (on main, not in 0.14.0): a sequence warns when, of at least 20
-  coding sequences tested there, fewer than 80% begin with a start codon or more
-  than 20% have an internal stop, or when at least 10 fail either test, are at
-  least 15% of those tested there, and are 5 times the share failing on the
-  file's other sequences. Moved genes that are less than 15% of what is tested
-  on their sequence (30 onto a contig of 200), fewer than 10 that are also less
-  than about a fifth of it, and genes scattered one or two to a contig warn only
-  if they move the whole file's shares. Of 71 older oomycete genomes measured, one with 1.1% of
+- **The thresholds.** A file warns when, of at least 100 coding sequences
+  tested, fewer than 97% begin with a start codon (or with ATG, in the standard
+  code), fewer than 97% end with a stop codon, more than 2% have a stop codon
+  inside, or fewer than 97% of its `start_codon` or `stop_codon` rows read as
+  one. A sequence warns, and is named, by either of two rules (not in
+  v0.14.0). The first: of at least 20 coding sequences tested there, more than
+  20% lack a start codon or more than 20% have an internal stop. The second: at
+  least 10 fail one of these tests, they are at least 5% of those tested there,
+  and that share is at least 5 times the share on the file's other sequences.
+  The warning names, for each sequence, the counts and the rule that fired:
+  `chr_6: 32 of 235 CDSs without a start codon (13.6%), vs 0.0% on other
+  sequences (rule: 10 or more, 5% or more of those tested and 5 times the share
+  on other sequences)`. No sequence of the 41 correct genomes measured has more
+  than 3 coding sequences that fail either test (D-134).
+- **A few misplaced genes do not warn.** Genes moved onto a sequence warn when
+  at least 10 of them fail and they are at least 5% of what is tested there: 30
+  onto a contig of 130, 35 onto one of 200, and 30 onto one of 400 warn. Fewer
+  than 10 that fail (9 onto a contig of 200), moved genes that are less than 5%
+  of what is tested on their sequence (30 onto a contig of 600: 4.4% without a
+  start codon), genes scattered one or two to a contig, and genes moved within a
+  file whose other sequences fail nearly as often, warn only if they move the
+  whole file's shares. Of 71 older oomycete genomes measured, one with 1.1% of
   its coding sequences holding an internal stop codon (*Aphanomyces invadans*
   NJM9701) passes the sequence check, where 38 correct genomes have 0.0%;
   `load` refuses that file for another reason, rows past the end of their
@@ -87,7 +100,7 @@ codon inside. What it cannot do:
   marked `transl_except`, `exception` or ribosomal slippage, whose translation is
   not the plain one. Ends marked partial are not tested, and neither are ends
   within two bases of the end of a sequence that is not circular, where a gene
-  may be cut by the end of a contig (on main, not in 0.14.0). A file with other
+  may be cut by the end of a contig (not in v0.14.0). A file with other
   incomplete genes that it does not mark, such as genes cut to their last whole
   exon a little before the end of a contig, can warn although it is correct.
 - **GenBank says less than GFF3.** `<` and `>` mark a partial coding sequence, but

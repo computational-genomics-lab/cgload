@@ -444,7 +444,7 @@ def load_organism(
             for table_name in ("feature", "feature_attribute", "protein_annotation"):
                 connection.exec_driver_sql(f"ANALYZE {table_name}")
 
-        # What the README promises JBrowse 2: the annotation, bgzipped and
+        # What docs/how-it-works.md promises JBrowse 2: the annotation, bgzipped and
         # tabix-indexed beside the FASTA and its .fai. Written only after the
         # checks pass, and inside the staging directory, so it lands with the
         # rows or not at all (AUDIT-10).

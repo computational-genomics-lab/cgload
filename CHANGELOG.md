@@ -30,10 +30,14 @@ version 0.15.0.dev0; release 0.14.0 is the one the paper describes.
   96.4% stop codons, and passes with 98.9%.
 - A second rule for one sequence (D-134): a sequence also warns when at least
   10 of its coding sequences lack a start codon (or have an internal stop),
-  they are at least 15% of those tested there, and that share is at least 5
+  they are at least 5% of those tested there, and that share is at least 5
   times the share on the file's other sequences. 30 genes moved onto a contig
   of 130 passed the first rule (81.9% starts there) and now warn. No sequence of
   the 41 correct genomes measured has more than 3 such coding sequences.
+- The second rule's share is 5%, not the 15% it was first given: at 15%, 35
+  genes moved onto a contig of 200 (13.6% of its CDSs without a start codon)
+  passed. Measured again, no correct genome warns at 5%: 144 of their sequences
+  reach the share, but none has more than 3 failing CDSs (D-134).
 - A CI job, "BLAST+ installs", installs BLAST+ through cgload on a runner with
   none, and runs makeblastdb and blastn; and a test that every platform
   `conda_platform()` can name has a pinned micromamba checksum.
@@ -51,6 +55,27 @@ version 0.15.0.dev0; release 0.14.0 is the one the paper describes.
 - `cgload scan` ends by pointing to `cgload check`.
 - The version on main is 0.15.0.dev0, so that `cgload --version` does not call
   unreleased code 0.14.0.
+- The warning for a sequence names, for each test it fails, what was found and
+  the rule that fired, instead of restating both rules in one sentence:
+  `chr_6: 32 of 235 CDSs without a start codon (13.6%), vs 0.0% on other
+  sequences (rule: 10 or more, 5% or more of those tested and 5 times the share
+  on other sequences)`.
+- `--help` of every command that takes `--db-url` (`stats`, `verify`, `index`,
+  `serve`, `load` and the rest) says it defaults to `$CGLOAD_DB_URL`, else
+  `./cgload.db`; most said only `$CGLOAD_DB_URL`.
+- The README is cut from 636 lines to about 220, for a new user: install (with
+  `@v0.14.0` for the paper's release), one list of what main has that v0.14.0
+  does not (in place of marks scattered through the text), a small genome to
+  try, the five steps, the sheet, what to do when something goes wrong (one
+  row for any failed BLAST+ install), and citing. The rest moved, each one link
+  away: why, the checks, the formats read, the sequence on disk, what is out of
+  scope and the design notes to docs/how-it-works.md (new); commands and `query`
+  to docs/commands.md (new); organism files, one command at a time,
+  PostgreSQL, a service, GO terms from NCBI and developing to docs/advanced.md
+  (new); the 30-genome benchmark to docs/scalability.md; Python to
+  docs/python.md. A test checks that every link in the README (and in the pages
+  it sends people to) resolves, heading included, and that every command and
+  option the README shows is in `--help`.
 - The README gives one way, step by step: install (release 0.14.0 with
   `@v0.14.0`, or main), put each genome's files in a folder, check them
   (`scan`, `check`), load them (`sync --prune`), start the portal (`portal`), and
@@ -77,6 +102,15 @@ version 0.15.0.dev0; release 0.14.0 is the one the paper describes.
   `scf_2373_1.contig_1` and `AeNC1_scf7180000064632`. Of the first headers of
   131 assemblies on one server, 20 now give a shorter, correct strain and 111
   the same as before.
+- A strain word before a sequence's name left the word as the strain:
+  `Xus yus strain ctg1` gave the strain `strain`, and `isolate node2`
+  `isolate`, because the sequence's name was taken off first and the strain
+  word was then left without the space it needed. The strain word goes first,
+  and a header with no strain left gives none. `unitig_5`, `LG01` (with
+  `linkage group` before it) and `seq_1` at the end of a header are taken off
+  too.
+- `cgload check` and `cgload portal` took a sheet ending in `.txt` for an
+  organism file; they read `.tsv`, `.txt` and `.tab` sheets, as `sync` does.
 - The test that installs BLAST+ for real (`-m network`) took PATH to have no
   BLAST+ when set to the system's default; it now uses an empty folder, and also
   runs a search.

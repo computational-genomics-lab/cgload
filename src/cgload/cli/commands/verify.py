@@ -47,7 +47,8 @@ ENV_DB_URL = "CGLOAD_DB_URL"
 
 @click.command("verify")
 @click.option("--assembly-id", type=int, required=True, help="Which assembly to check.")
-@click.option("--db-url", default=None, help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}.")
+@click.option("--db-url", default=None,
+              help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}, else ./cgload.db.")
 @click.option(
     "--against",
     type=click.Path(exists=True, dir_okay=False, path_type=Path),

@@ -58,7 +58,8 @@ LINKAGE_PROSE: dict[str, str] = {
 
 @click.command("explain")
 @click.argument("identifier")
-@click.option("--db-url", default=None, help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}.")
+@click.option("--db-url", default=None,
+              help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}, else ./cgload.db.")
 @click.option(
     "--assembly-id",
     type=int,

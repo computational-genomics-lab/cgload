@@ -1,5 +1,41 @@
 # Scalability
 
+## The benchmark: 30 RefSeq genomes
+
+Measured on 30 RefSeq genomes, from *Candida albicans* (25,889 GFF3 rows) to
+human (4.9 million), on SQLite and on PostgreSQL 16, on one server with 80
+cores and 125 GB of memory. Three of them:
+
+| | rows | features | load, SQLite | load, PostgreSQL | peak memory | `verify` | database |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| *Fusarium graminearum* | 102,635 | 78,715 | 14 s | 43 s | 0.8 / 0.9 GB | 1.7 / 2.9 s | 0.07 / 0.15 GB |
+| *Zea mays* | 990,782 | 696,928 | 132 s | 366 s | 5.3 / 6.5 GB | 7.3 / 10.3 s | 0.52 / 1.10 GB |
+| *Homo sapiens* | 4,932,571 | 3,203,237 | 641 s | 1,978 s | 29.5 / 36.4 GB | 29.1 / 47.8 s | 3.00 / 5.86 GB |
+
+Where two values are given, the first is SQLite and the second PostgreSQL.
+
+Time and memory grow with the number of GFF3 rows, not with the size of the
+genome: the sequence is never held in memory. A load holds the whole
+annotation, about 5.7 KB per row on SQLite and 6.9 KB on PostgreSQL (medians
+over the 30 genomes), so a human-sized annotation needs 30 to 37 GB. SQLite
+loads about 8,000 rows a second and PostgreSQL about 2,700.
+
+The portal was measured on the same 30 genomes in one 20.6 GiB SQLite
+database by [benchmark/run_portal.py](../benchmark/run_portal.py) (PROTOCOL.md
+section 13): a search by a gene's name took a median of 23 ms and a gene's
+page 20 ms, all 6,000 genes searched for by name were found, every one of
+60,000 translated proteins was either free of internal stop codons or
+explained by its file, and 3,063 injection attempts and random requests
+caused no server error and left the database unchanged.
+
+All 30 genomes, the protocol and the comparison with other loaders are in
+[benchmark/PROTOCOL.md](../benchmark/PROTOCOL.md) and
+[paper/data/benchmark-run-2.2/](../paper/data/benchmark-run-2.2/). The rest of
+this page records two earlier runs, step by step, with eggNOG-mapper output
+loaded as well.
+
+## Two early runs
+
 > **Two early runs, kept as a worked example.** They were made on one
 > workstation core, on SQLite, before release 0.2.0, and the maize run also
 > loaded eggNOG-mapper output. The benchmark has since measured 30 genomes on
@@ -13,7 +49,7 @@
 Measured, not projected. Every number here comes from a run recorded below with
 the command that produced it, so it can be reproduced or contradicted.
 
-## Summary
+### Summary
 
 | | *F. graminearum* PH-1 | *Z. mays* B73 |
 |---|---|---|
@@ -36,7 +72,7 @@ Maize carries **8.9×** the features of *Fusarium* and **60×** the bases. Load
 time rose 11.9× and peak memory 6.7× — both tracking the feature count, neither
 tracking the assembly size.
 
-## What scales, and what does not
+### What scales, and what does not
 
 **Memory scales with feature count, not with genome size.** The assembly is
 copied to disk and indexed; no sequence is held in memory. A 2.18 Gb genome and a
@@ -104,20 +140,20 @@ fewer features.
 *Fusarium* and 1,478 on maize. The difference is functional annotation, which
 maize has and *Fusarium* does not; feature storage itself is stable.
 
-## Reproducing the *F. graminearum* run
+### Reproducing the *F. graminearum* run
 
 The smaller of the two, and the one to start with: it completes in under thirteen
 seconds on a laptop and it is the only assembly published in **both** GFF3 and
 GenBank, which is what makes the cross-parser tier demonstrable.
 
-### 1. Fetch
+#### 1. Fetch
 
 ```console
 datasets download genome accession GCF_000240135.3 --include gff3,gbff,genome
 unzip ncbi_dataset.zip
 ```
 
-### 2. Config
+#### 2. Config
 
 ```toml
 [organism]
@@ -135,7 +171,7 @@ fasta = "GCF_000240135.3_ASM24013v3_genomic.fna"
 path = "fusarium_genomic.gff"
 ```
 
-### 3. Load
+#### 3. Load
 
 No `--repair-envelopes` needed: this assembly has no envelope violations.
 
@@ -164,7 +200,7 @@ line the parent statements counted in the file.
 The completeness check runs as part of the load and is not optional (D-046): a
 load that stored fewer features than the file contains fails and rolls back.
 
-### 4. Verify
+#### 4. Verify
 
 ```console
 /usr/bin/time -v cgload verify --assembly-id 1
@@ -182,7 +218,7 @@ Maximum resident set size: 65,920 kbytes
 Both unmet tiers are **reported rather than omitted** (D-033b). A check that
 vanishes when it cannot run is indistinguishable from one that passed.
 
-### 5. Export
+#### 5. Export
 
 ```console
 /usr/bin/time -v cgload export --assembly-id 1 --output out.gff3
@@ -197,7 +233,7 @@ Export writes cgload's own dialect, declared in the header, rather than
 impersonating the input format (D-052). Re-importing the result gives the same
 feature counts and preserves how each parent edge was determined.
 
-### 6. On disk
+#### 6. On disk
 
 ```console
 $ ls -l cgload.db
@@ -210,7 +246,7 @@ The data directory holds the copied assembly, its index and the manifest. It is
 almost exactly the size of the input FASTA, because that is what it mostly is
 (D-018).
 
-### 7. Cross-parser
+#### 7. Cross-parser
 
 The strongest tier available, and the reason this assembly is the reference case:
 the same annotation read by two engines that share no code — one splitting
@@ -242,9 +278,9 @@ A parser that dropped a gene from one format has no way to make the other
 format's count drop it too, which is what makes this tier hard to satisfy by
 accident.
 
-## Reproducing the maize run
+### Reproducing the maize run
 
-### 1. Fetch
+#### 1. Fetch
 
 ```console
 datasets download genome accession GCF_902167145.1 --include gff3,genome
@@ -255,7 +291,7 @@ Files used: `genomic.gff` and
 `GCF_902167145.1_Zm-B73-REFERENCE-NAM-5.0_genomic.fna`. Optionally the published
 feature counts for the reference tier: `GCF_902167145.1_feature_count.txt`.
 
-### 2. Pre-flight
+#### 2. Pre-flight
 
 Reports every structural problem in one pass, without touching a database. On a
 file this size a load takes minutes; this takes seconds, and it lists all
@@ -273,7 +309,7 @@ cgload reports fewer than 34 envelope repairs, and both counts are correct: the
 pre-flight script reads raw rows, while cgload merges rows sharing an identifier
 before checking envelopes, which resolves most of them.
 
-### 3. Config
+#### 3. Config
 
 ```toml
 [organism]
@@ -294,7 +330,7 @@ path = "genomic.gff"
 path = "maize.emapper.annotations"
 ```
 
-### 4. Load
+#### 4. Load
 
 `--repair-envelopes` is required for this assembly: without it the load refuses,
 because seven organellar genes have parent extents that exclude their own
@@ -320,7 +356,7 @@ Exit status: 0
 The warning is the open vocabulary working: 13 types the profile does not declare
 were stored and counted rather than dropped or refused.
 
-### 5. Verify
+#### 5. Verify
 
 ```console
 cgload verify --assembly-id 1 \
@@ -338,13 +374,13 @@ reference (NCBI)  ...   see known-limitations.md on mRNA
 partial-load precondition cannot be evaluated, and the reference tier would
 compare what you loaded against totals that may describe more.
 
-### 6. Cross-parser
+#### 6. Cross-parser
 
 Maize has no practical GenBank flat file at this size — the GBFF embeds the
 sequence in the feature table and runs past 2 Gb. The tier is demonstrated on
 *F. graminearum* instead, above.
 
-## Hardware
+### Hardware
 
 Both runs on a single workstation core (99% CPU, no parallelism), Linux, SQLite
 backend, Python 3.11.
@@ -352,7 +388,7 @@ backend, Python 3.11.
 Peak RSS of 5.4 GB means a machine with 8 GB will complete the maize load and one
 with 4 GB will not. *Fusarium* completes comfortably in 2 GB.
 
-## What is not measured
+### What is not measured
 
 - **Export at maize scale.** Export memory scales with feature count and was
   measured only on *Fusarium*, where it reached 460 MB. Projected at roughly 4 GB

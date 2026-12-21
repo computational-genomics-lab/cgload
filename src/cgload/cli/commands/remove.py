@@ -60,7 +60,8 @@ def _describe(plan: RemovalPlan) -> str:
               "name, with --all, removes each of its assemblies.")
 @click.option("--all", "every", is_flag=True,
               help="With --genome: remove every assembly it names, not only one.")
-@click.option("--db-url", default=None, help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}.")
+@click.option("--db-url", default=None,
+              help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}, else ./cgload.db.")
 @click.option(
     "--data-dir",
     type=click.Path(file_okay=False, path_type=Path),

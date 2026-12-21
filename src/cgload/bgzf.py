@@ -1,6 +1,6 @@
 """BGZF compression and a tabix (.tbi) index, written without external programs.
 
-The README promises an annotation in the data directory that JBrowse 2, IGV and
+docs/how-it-works.md promises an annotation in the data directory that JBrowse 2, IGV and
 tabix can read straight from disk: bgzip-compressed, tabix-indexed GFF3. Nothing
 wrote it (AUDIT-10). Calling `bgzip` and `tabix` would add two programs to
 install and a subprocess per load, which is where D-005 says genome tools pick

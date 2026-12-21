@@ -33,10 +33,10 @@ def _genomes(sources: tuple[Path, ...], recursive: bool):
     """Each genome given: (label, a callable giving its config, why it cannot
     be loaded as found or None). Organism files, folders and sheets, as
     ``cgload portal`` takes them."""
-    from cgload.collection import SheetError, collect
+    from cgload.collection import SHEET_SUFFIXES, SheetError, collect
 
     for source in sources:
-        if source.is_dir() or source.suffix.lower() in (".tsv", ".tab"):
+        if source.is_dir() or source.suffix.lower() in SHEET_SUFFIXES:
             try:
                 found = collect(source, recursive=recursive)
             except (SheetError, OSError, UnicodeDecodeError) as exc:

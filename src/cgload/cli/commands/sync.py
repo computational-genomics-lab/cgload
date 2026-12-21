@@ -166,7 +166,7 @@ def show_plan(found_plan, *, echo=click.echo, verbose: bool = False) -> None:
 @click.command("sync")
 @click.argument("source", type=click.Path(exists=True, path_type=Path))
 @click.option("--db-url", default=None,
-              help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}, then {DEFAULT_DB_URL}.")
+              help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}, else ./cgload.db.")
 @click.option("--data-dir", default="data", show_default=True,
               type=click.Path(file_okay=False, path_type=Path),
               help="Where the copied assemblies, their indexes and annotation go.")

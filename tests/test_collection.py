@@ -347,6 +347,29 @@ def test_a_word_like_a_sequence_name_is_kept_unless_it_ends_the_header(tmp_path,
 
 
 @pytest.mark.parametrize(("description", "strain"), [
+    # A word that introduces a strain, before a sequence's name: no strain.
+    ("Xus yus strain ctg1", None),
+    ("Xus yus isolate node2", None),
+    ("Xus yus CBS 281.64 contig_1", "CBS 281.64"),
+    ("Xus yus CBS 281.64 scaffold_12", "CBS 281.64"),
+    ("Xus yus strain contigA", "contigA"),
+    ("Xus yus strain chr7-resistant", "chr7-resistant"),
+    ("Xus yus DNA5 contig_1", "DNA5"),
+    ("Xus yus CBS 281.64 unitig_5", "CBS 281.64"),
+    ("Xus yus CBS 281.64 LG01", "CBS 281.64"),
+    ("Xus yus CBS 281.64 seq_1", "CBS 281.64"),
+    ("Apis mellifera strain DH4 linkage group LG1", "DH4"),
+])
+def test_what_is_left_after_a_sequence_name_and_a_strain_word(tmp_path, description,
+                                                               strain):
+    fasta = tmp_path / "a.fa"
+    fasta.write_text(f">X1 {description}\nACGT\n")
+    found = from_fasta_header(fasta)
+    assert (found["genus"], found["species"]) == tuple(description.split()[:2])
+    assert found.get("strain") == strain
+
+
+@pytest.mark.parametrize(("description", "strain"), [
     ("Aspergillus nidulans FGSC A4 chromosome I map unlocalized scaffold_8, whole genome "
      "shotgun sequence", "FGSC A4"),
     ("Tribolium castaneum strain Georgia GA2 linkage group LGX, Tcas5.2", "Georgia GA2"),
@@ -732,3 +755,25 @@ def test_the_readmes_sheet_commands_keep_corrected_names_and_deletions(tmp_path,
     deleted = run(*sync_sheet, input="y\n")
     assert deleted.exit_code == 0, deleted.output
     assert names() == ["Demonstratus minimalis / DEMO-2b / DEMO-2"]
+
+
+@pytest.mark.parametrize("suffix", [".tsv", ".txt", ".tab"])
+def test_sync_check_and_portal_read_a_sheet_by_any_of_its_endings(tmp_path, monkeypatch,
+                                                                  suffix):
+    """The README says sync reads a sheet given a .tsv or .txt file; check and
+    portal read the same endings as sync."""
+    monkeypatch.chdir(tmp_path)
+    minimal(tmp_path / "genomes", "Demonstratus_minimalis_DEMO-1")
+    assert run("scan", "genomes/", "--sheet", "genomes.tsv").exit_code == 0
+    sheet = tmp_path / f"genomes{suffix}"
+    if suffix != ".tsv":
+        (tmp_path / "genomes.tsv").rename(sheet)
+    checked = run("check", str(sheet))
+    assert checked.exit_code == 0, checked.output
+    assert "Demonstratus minimalis / DEMO-1" in checked.output
+    synced = run("sync", str(sheet), "--db-url", "sqlite:///cgload.db")
+    assert synced.exit_code == 0, synced.output
+    prepared = run("portal", str(sheet), "--db-url", "sqlite:///cgload.db", "--no-blast",
+                   "--prepare-only")
+    assert prepared.exit_code == 0, prepared.output
+    assert "1 genome" in prepared.output or "Nothing to change" in prepared.output

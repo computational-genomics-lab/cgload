@@ -267,24 +267,33 @@ def test_one_contigs_genes_on_another_warn_though_the_files_shares_pass(tmp_path
     assert [shares.name for shares in result.sequences] == ["chr_6"]
     chr_6 = result.sequences[0]
     assert chr_6.starts.total == 50 and chr_6.starts.percent < SEQUENCE_START_MINIMUM
-    assert len(result.problems) == 1 and "chr_6 (start codons" in result.problems[0]
+    assert len(result.problems) == 1 and "chr_6: " in result.problems[0]
+    # It names the rule that fired, with its counts, and only that rule.
+    problem = result.problems[0]
+    failing = chr_6.starts.total - chr_6.starts.count
+    assert (f"chr_6: {failing} of 50 CDSs without a start codon ({2 * failing:.1f}%), vs "
+            f"0.0% on other sequences and ") in problem
+    assert problem.endswith("(rule: more than 20% of 20 or more tested)")
+    assert problem.count("rule:") == 1  # for chr_6's starts and its internal stops
+    assert "CDSs with an internal stop codon" in problem
+    assert "times the share" not in problem
     assert "chr_6" in result.warning() and "chr_6" in result.explanation()[0]
 
-    assert "chr_6 (start codons" in run("check", str(config)).output
+    assert "chr_6: " in run("check", str(config)).output
     assert run("check", str(config)).exit_code == 1
     assert run("check", str(config), "--strict-sequence").exit_code == 2
     (tmp_path / "strict").mkdir()
     refused = load(tmp_path / "strict", config, "--strict-sequence")
-    assert refused.exit_code == 2 and "chr_6 (start codons" in refused.output
+    assert refused.exit_code == 2 and "chr_6: " in refused.output
 
     loaded = load(tmp_path, config)
-    assert loaded.exit_code == 0 and "chr_6 (start codons" in loaded.output
+    assert loaded.exit_code == 0 and "chr_6: " in loaded.output
     manifest = json.loads(next((tmp_path / "data").rglob("manifest.json")).read_text())
     assert [item["name"] for item in manifest["sequence_check"][0]["sequences"]] == ["chr_6"]
     checked = verify(tmp_path)
     line = next(line for line in checked.output.splitlines()
                 if line.strip().startswith("sequence check"))
-    assert "WARN" in line and "chr_6 (start codons" in line
+    assert "WARN" in line and "chr_6: " in line
     assert checked.exit_code == 0
     assert verify(tmp_path, "--strict-sequence").exit_code == 2
 
@@ -325,15 +334,40 @@ def test_genes_moved_onto_a_sequence_with_many_of_its_own_warn(tmp_path):
     assert chr_6.starts.total - chr_6.starts.count >= SEQUENCE_MINIMUM_FAILING
     assert result.status == WARNED
     assert [shares.name for shares in result.sequences] == ["chr_6"]
-    assert len(result.problems) == 1 and "chr_6 (start codons" in result.problems[0]
+    assert len(result.problems) == 1 and "chr_6: " in result.problems[0]
+    problem = result.problems[0]
+    failing = chr_6.starts.total - chr_6.starts.count
+    assert (f"chr_6: {failing} of 160 CDSs without a start codon "
+            f"({100 * failing / 160:.1f}%), vs 0.0% on other sequences") in problem
+    assert problem.endswith("(rule: 10 or more, 5% or more of those tested and 5 times the "
+                            "share on other sequences)")
+    assert "more than 20%" not in problem
 
     checked = run("check", str(config))
-    assert checked.exit_code == 1 and "chr_6 (start codons" in checked.output
+    assert checked.exit_code == 1 and "chr_6: " in checked.output
     assert run("check", str(config), "--strict-sequence").exit_code == 2
     (tmp_path / "strict").mkdir()
     refused = load(tmp_path / "strict", config, "--strict-sequence")
-    assert refused.exit_code == 2 and "chr_6 (start codons" in refused.output
+    assert refused.exit_code == 2 and "chr_6: " in refused.output
     assert rows(tmp_path / "strict", "SELECT count(*) FROM feature") == [(0,)]
+
+
+def test_35_genes_moved_onto_a_contig_of_200_warn_and_name_it(tmp_path):
+    """Under the 15% floor this rule first had, 35 moved genes among 200 of
+    the contig's own passed (D-134)."""
+    config = genes_moved(tmp_path / "in", moved=35, own=200)
+    result = check(tmp_path / "in" / "genome.gff3", tmp_path / "in" / "genome.fa")
+    assert result.starts.percent >= START_MINIMUM
+    assert result.internal.percent <= INTERNAL_STOP_MAXIMUM
+    chr_6 = result.per_sequence["chr_6"]
+    assert chr_6.starts.total == 235
+    assert chr_6.starts.percent >= SEQUENCE_START_MINIMUM  # the first rule passes it
+    assert 100 - chr_6.starts.percent < 15
+    assert result.status == WARNED
+    assert [shares.name for shares in result.sequences] == ["chr_6"]
+    assert "chr_6: " in result.problems[0] and "rule: 10 or more" in result.problems[0]
+    checked = run("check", str(config))
+    assert checked.exit_code == 1 and "chr_6: " in checked.output
 
 
 def test_the_second_rule_for_one_sequence_needs_a_count_a_share_and_a_ratio():
@@ -347,10 +381,13 @@ def test_the_second_rule_for_one_sequence_needs_a_count_a_share_and_a_ratio():
 
     assert odd(10, 66, 10)                 # 15.2%, nothing failing elsewhere
     assert not odd(9, 60, 9)               # too few failing
-    assert not odd(10, 70, 10)             # 14.3%: too small a share
+    assert odd(10, 200, 10)                # 5.0%
+    assert not odd(10, 201, 10)            # 4.98%: too small a share
     assert not odd(16, 100, 16 + 396)      # 16% against 4% elsewhere: 4 times
     assert odd(16, 100, 16 + 297)          # 16% against 3% elsewhere: 5.3 times
     assert odd(10, 60, 10, internal=True)  # internal stops, 16.7%
+    assert odd(10, 200, 10, internal=True)
+    assert not odd(10, 201, 10, internal=True)
 
 
 def test_sync_and_portal_name_the_sequence(tmp_path, monkeypatch):
@@ -362,7 +399,7 @@ def test_sync_and_portal_name_the_sequence(tmp_path, monkeypatch):
     synced = run("sync", str(folder), "--db-url", db_url(tmp_path), "--data-dir",
                  str(tmp_path / "data"))
     assert synced.exit_code == 0, synced.output
-    assert "SEQUENCE CHECK WARNS" in synced.output and "chr_6 (start codons" in synced.output
+    assert "SEQUENCE CHECK WARNS" in synced.output and "chr_6: " in synced.output
     assert run("sync", str(folder), "--db-url", f"sqlite:///{tmp_path / 's.db'}",
                "--data-dir", str(tmp_path / "sdata"), "--strict-sequence").exit_code == 1
 
@@ -372,7 +409,7 @@ def test_sync_and_portal_name_the_sequence(tmp_path, monkeypatch):
     shown = run("portal", str(tmp_path / "in" / "organism.toml"), "--prepare-only",
                 "--no-blast")
     assert shown.exit_code == 0, shown.output
-    assert "SEQUENCE CHECK WARNS" in shown.output and "chr_6 (start codons" in shown.output
+    assert "SEQUENCE CHECK WARNS" in shown.output and "chr_6: " in shown.output
 
 
 def test_a_small_correct_odd_contig_does_not_warn(tmp_path):

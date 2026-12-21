@@ -14,7 +14,8 @@ from cgload.db.init import SchemaMissingError, VocabularyMismatchError, assert_v
 
 @click.command("gene2go")
 @click.argument("path", type=click.Path(exists=True, dir_okay=False, path_type=Path))
-@click.option("--db-url", default=None, help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}.")
+@click.option("--db-url", default=None,
+              help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}, else ./cgload.db.")
 @click.option("--assembly-id", "assembly_ids", type=int, multiple=True,
               help="This assembly only. Repeatable; every assembly by default.")
 def gene2go_command(path: Path, db_url: str | None, assembly_ids: tuple[int, ...]) -> None:

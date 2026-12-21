@@ -30,7 +30,8 @@ KNOWN_OPTIONAL = ("exon", "intron", "start_codon", "stop_codon")
 
 @click.command("export")
 @click.option("--assembly-id", type=int, required=True, help="Which assembly to write out.")
-@click.option("--db-url", default=None, help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}.")
+@click.option("--db-url", default=None,
+              help=f"SQLAlchemy URL; defaults to ${ENV_DB_URL}, else ./cgload.db.")
 @click.option(
     "--format",
     "output_format",
