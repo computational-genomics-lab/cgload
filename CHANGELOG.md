@@ -87,6 +87,16 @@ version 0.15.0.dev0; release 0.14.0 is the one the paper describes.
 
 ### Fixed
 
+- On Windows, `cgload serve` and `cgload portal` said that a port in use by another
+  program "needs administrator rights", or could share the port with another
+  server. A taken port is now recognised there: the default port moves to the next
+  free one, and a port given with `--port` is refused as in use. Administrator
+  rights are named only for ports up to 1023, on every system.
+- The sheet written by `cgload scan` has forward slashes in its paths on Windows
+  too, so that a sheet written there can be used on Linux and macOS.
+- The files written by `cgload export` and `cgload query` with `--output` are UTF-8 on
+  every system. On Windows they were in the system's code page, though cgload
+  reads its input as UTF-8.
 - The SHA-256 checksums pinned for micromamba 2.10.0-0 were not those of the
   programs the release serves, so `cgload portal` could not install BLAST+ on
   any platform ("does not have the SHA-256 cgload expects"). They are now the

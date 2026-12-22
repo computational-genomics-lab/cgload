@@ -134,7 +134,7 @@ def test_every_flag_a_message_names_exists():
 
     named: dict[str, str] = {}
     for path in Path(cgload.__file__).parent.rglob("*.py"):
-        for node in ast.walk(ast.parse(path.read_text())):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Constant) and isinstance(node.value, str):
                 for flag in re.findall(r"(?<![\w-])--[a-z][a-z-]*[a-z]", node.value):
                     named.setdefault(flag, path.name)
@@ -208,6 +208,64 @@ def test_a_taken_port_that_was_asked_for_is_refused_in_words():
         taken.close()
     assert f"port {port} is already in use" in str(refused.value)
     assert f"--port {port + 1}" in str(refused.value)
+
+
+def _as_on_windows(monkeypatch, taken_port: int) -> None:
+    """Make waitress answer for a taken port as it does on Windows: access denied."""
+    import errno
+
+    import waitress
+    from cgload.cli.commands import serve
+
+    real = waitress.create_server
+
+    def create_server(app, **options):
+        if options["port"] == taken_port:
+            raise OSError(errno.EACCES, "denied")
+        return real(app, **options)
+
+    monkeypatch.setattr(serve, "WINDOWS", True)
+    monkeypatch.setattr(waitress, "create_server", create_server)
+
+
+def test_on_windows_a_taken_port_that_was_asked_for_is_refused_as_in_use(monkeypatch):
+    pytest.importorskip("waitress")
+    from cgload.cli.commands.serve import PortalStartError, open_server
+
+    taken, port = _listening()
+    try:
+        _as_on_windows(monkeypatch, port)
+        with pytest.raises(PortalStartError) as refused:
+            open_server(lambda environ, start: [], "127.0.0.1", port, port_given=True,
+                        threads=1, url_prefix="")
+    finally:
+        taken.close()
+    assert f"port {port} is already in use" in str(refused.value)
+
+
+def test_on_windows_a_taken_default_port_moves_to_the_next_free_one(monkeypatch):
+    pytest.importorskip("waitress")
+    from cgload.cli.commands.serve import open_server
+
+    taken, port = _listening()
+    try:
+        _as_on_windows(monkeypatch, port)
+        server, used = open_server(lambda environ, start: [], "127.0.0.1", port,
+                                   port_given=False, threads=1, url_prefix="")
+        server.close()
+        assert used > port
+    finally:
+        taken.close()
+
+
+def test_access_denied_above_1023_does_not_blame_administrator_rights():
+    import errno
+
+    from cgload.cli.commands.serve import why_not
+
+    message = why_not(OSError(errno.EACCES, "denied"), "0.0.0.0", 8000)
+    assert "administrator rights" not in message
+    assert "cgload serve --port 9000" in message
 
 
 def test_other_start_up_errors_are_one_sentence():

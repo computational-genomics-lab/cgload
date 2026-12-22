@@ -84,7 +84,7 @@ def export_command(
     if output is None:
         click.echo(text, nl=False)
     else:
-        output.write_text(text)
+        output.write_text(text, encoding="utf-8")
         click.echo(f"Wrote {report} to {output}", err=True)
 
 

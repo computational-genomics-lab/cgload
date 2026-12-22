@@ -28,6 +28,7 @@ ENV_DB_URL = "CGLOAD_DB_URL"
 
 
 TRIES = 10  # ports tried after the default one, when it is taken
+WINDOWS = sys.platform == "win32"
 
 
 class PortalStartError(Exception):
@@ -112,15 +113,34 @@ def why_not(exc: OSError, host: str, port: int) -> str:
                 f"cgload serve. Stop that program, or choose another port: "
                 f"cgload serve --port {port + 1 if port < 65535 else 8000}")
     if code == errno.EACCES or getattr(exc, "winerror", None) == 10013:
-        return (f"port {port} needs administrator rights on this computer. Use a port "
-                f"above 1023 (the default is 8000), or put a web server in front "
-                f"(docs/portal.md).")
+        if port <= 1023:
+            return (f"port {port} needs administrator rights on this computer. Use a port "
+                    f"above 1023 (the default is 8000), or put a web server in front "
+                    f"(docs/portal.md).")
+        return (f"this computer does not allow port {port} to be opened; the system may "
+                f"have reserved it. Choose another port: cgload serve --port 9000")
     if code == errno.EADDRNOTAVAIL or getattr(exc, "winerror", None) == 10049:
         return (f"this computer has no address {host}. Leave out --host to listen on "
                 f"all of its addresses.")
     if isinstance(exc, socket.gaierror):
         return f"{host} is not an address or a name this computer can look up."
     return f"could not listen on {host}:{port}: {exc.strerror or exc}."
+
+
+def refuse_a_taken_port(host: str, port: int) -> None:
+    """Raise the "in use" error for a taken port on Windows.
+
+    waitress sets SO_REUSEADDR. On Windows that option lets a second server
+    share a port that another one opened with it, and gives "access denied",
+    not "in use", for one opened without it. A plain bind says which it is.
+    """
+    for family, kind, proto, _name, address in socket.getaddrinfo(
+            None if host == "*" else host, port, type=socket.SOCK_STREAM,
+            flags=socket.AI_PASSIVE):
+        with socket.socket(family, kind, proto) as probe:
+            if family == socket.AF_INET6:
+                probe.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
+            probe.bind(address)
 
 
 def open_server(app, host: str, port: int, *, port_given: bool, threads: int,
@@ -133,6 +153,8 @@ def open_server(app, host: str, port: int, *, port_given: bool, threads: int,
     candidates = [port] if port_given else range(port, min(port + TRIES, 65535) + 1)
     for candidate in candidates:
         try:
+            if WINDOWS:
+                refuse_a_taken_port(host, candidate)
             server = create_server(app, host=host, port=candidate, threads=threads,
                                    ident="cgload", url_prefix=url_prefix,
                                    clear_untrusted_proxy_headers=True)

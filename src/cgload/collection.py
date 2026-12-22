@@ -752,9 +752,9 @@ def write_sheet(found: Scan, path: Path) -> int:
         if p is None:
             return ""
         try:
-            return os.path.relpath(p.resolve(), base)
+            return Path(os.path.relpath(p.resolve(), base)).as_posix()
         except ValueError:
-            return str(p.resolve())
+            return p.resolve().as_posix()
 
     with path.open("w", newline="", encoding="utf-8") as handle:
         handle.write(SHEET_HEADER)
