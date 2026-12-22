@@ -320,6 +320,17 @@ def ncbi_url(program: str, sequence: str, accession: str | None = None) -> str |
                                          "QUERY": query, "LINK_LOC": "blasthome"})
 
 
+def _strand(reported: str, kind: str, start: int, end: int) -> str | None:
+    """The subject's strand as BLAST reports it. BLAST+ 2.12 reports none for
+    tblastn, so a genome's is then read from the order of its positions; a
+    protein has none."""
+    if reported in ("plus", "minus"):
+        return reported
+    if kind != "genome":
+        return None
+    return "minus" if end < start else "plus"
+
+
 def parse(text: str, kind: str) -> list[Hit]:
     """BLAST's tabular output (``OUTFMT``) as hits, in BLAST's order."""
     hits: dict[tuple[int, str], Hit] = {}
@@ -344,7 +355,7 @@ def parse(text: str, kind: str) -> list[Hit]:
                       gap_opens=int(cells[5]), qstart=int(cells[6]), qend=int(cells[7]),
                       sstart=int(cells[8]), send=int(cells[9]), evalue=float(cells[10]),
                       bitscore=float(cells[11]),
-                      strand=cells[14] if cells[14] in ("plus", "minus") else None,
+                      strand=_strand(cells[14], kind, int(cells[8]), int(cells[9])),
                       qseq=cells[15], sseq=cells[16])
         except ValueError:
             continue

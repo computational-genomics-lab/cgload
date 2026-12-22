@@ -666,6 +666,24 @@ def test_each_dscam1_isoform_finds_itself_first(blasted):
         assert {hit.assembly_id for hit in result.hits} == {1}
 
 
+def test_a_genome_hit_has_a_strand_when_blast_reports_none():
+    """BLAST+ 2.12 writes N/A for the strand of a tblastn hit; 2.17 names it."""
+    from cgload.portal.blast import parse, span_of
+
+    def line(title: str, start: int, end: int, strand: str) -> str:
+        return "\t".join(["q", title, "100.0", "10", "0", "0", "1", "10", str(start), str(end),
+                          "1e-9", "30.0", "10", "5000", strand, "MKVLAAGIVG", "MKVLAAGIVG"])
+
+    text = "\n".join([line("g1 chr1", 660, 631, "N/A"), line("g1 chr1", 700, 729, "N/A"),
+                      line("g1 chr1", 560, 531, "minus")])
+    [hit] = parse(text, "genome")
+    assert [hsp.strand for hsp in hit.hsps] == ["minus", "plus", "minus"]
+    assert span_of(hit, 1000) == (531, 660)  # not widened to the other strand's
+
+    [protein] = parse(line("p1.7 geneA", 1, 10, "N/A"), "proteins")
+    assert protein.best.strand is None
+
+
 @needs_blast
 def test_tblastn_finds_the_protein_on_its_genome_inside_the_cds(blasted):
     blast = blasted.blast

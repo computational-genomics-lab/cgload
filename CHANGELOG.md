@@ -87,6 +87,10 @@ version 0.15.0.dev0; release 0.14.0 is the one the paper describes.
 
 ### Fixed
 
+- With an older BLAST+ (2.12.0, for one), the portal's `tblastn` hits had no strand,
+  because that version does not report it, and matches on opposite strands
+  could be joined into one region. The strand is now read from the positions
+  when BLAST+ gives none.
 - On Windows, `cgload serve` and `cgload portal` said that a port in use by another
   program "needs administrator rights", or could share the port with another
   server. A taken port is now recognised there: the default port moves to the next
