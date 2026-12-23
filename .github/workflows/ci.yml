@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, v2]
+    branches: [main, v2, "ci/**"]   # ci/**: to try a change to these tests before main has it
   pull_request:
   workflow_dispatch:
   schedule:
@@ -36,9 +36,11 @@ jobs:
         os: [ubuntu-latest]
         include:
           # One non-Linux job: a reviewer on a Mac must not be the first
-          # person to discover a path-separator assumption.
+          # person to discover a path-separator assumption. An Intel Mac, since
+          # macos-latest is an Apple silicon one, and on 22 and 23 December 2026
+          # GitHub had none free: the job was cancelled before its first step.
           - python-version: "3.12"
-            os: macos-latest
+            os: macos-15-intel
           # The 'OS Independent' classifier in pyproject.toml is a claim; this
           # job is what makes it one we can defend.
           - python-version: "3.12"
