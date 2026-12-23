@@ -261,7 +261,12 @@ REFSEQ_TYPES = frozenset({
 
 REFSEQ = Profile(
     name="refseq",
-    sources=frozenset({"RefSeq", "Gnomon", "BestRefSeq", "tRNAscan-SE", "cmsearch"}),
+    # NCBI writes GenBank (GCA_) GFF3 with the same program as RefSeq (GCF_), but
+    # names the archive in column 2: "Genbank", "EMBL" or "DDBJ" (D-135). The
+    # spelling is NCBI's and is matched exactly: "GenBank", with a capital B, is
+    # the flat-file profile below.
+    sources=frozenset({"RefSeq", "Gnomon", "BestRefSeq", "tRNAscan-SE", "cmsearch",
+                       "Genbank", "EMBL", "DDBJ"}),
     header_signature=re.compile(r"#!processor NCBI annotwriter|#!genome-build-accession"),
     parent_inference=ParentInference.EXPLICIT,
     linkage_strategy=LinkageStrategy.NOT_APPLICABLE,

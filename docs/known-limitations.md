@@ -123,6 +123,21 @@ how NCBI annotates vertebrate mitochondria (D-080). A file with no `region` rows
 declares no organelles, so the transcript-layer rule then applies to every
 sequence in it.
 
+### NCBI files that are still refused
+
+NCBI's GFF3 is read from both RefSeq (GCF_) and GenBank (GCA_) (D-135). Two kinds
+of file are refused, because accepting them would hide real errors in others:
+
+- **A frameshift explained only in a note.** Two rows of a CDS may share a base
+  when the file says why in `exception=` (`ribosomal slippage` or `low-quality
+  sequence region`). Some files, such as older HIV-1 records, say so only in
+  `Note=`, which is free text; the rows are then refused as overlapping.
+- **Genes with and without an mRNA in one file.** When some genes have an mRNA,
+  a CDS attached directly to another gene is refused as missing its transcript.
+  Organelle sequences are exempt (above).
+
+Giving `dialect` does not change either.
+
 ## Format and scope
 
 - **Multi-parent features are refused.** GFF3 permits a feature to name several

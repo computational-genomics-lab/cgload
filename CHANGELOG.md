@@ -87,6 +87,9 @@ version 0.15.0.dev0; release 0.14.0 is the one the paper describes.
 
 ### Fixed
 
+- NCBI's GFF3 for GenBank assemblies (GCA_), with `Genbank`, `EMBL` or `DDBJ` in
+  column 2, is read as the `refseq` dialect it is; v0.14.0 needs
+  `dialect = "refseq"` for these files (D-135).
 - With an older BLAST+ (2.12.0, for one), the portal's `tblastn` hits had no strand,
   because that version does not report it, and matches on opposite strands
   could be joined into one region. The strand is now read from the positions

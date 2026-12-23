@@ -44,6 +44,7 @@ PAIR_GFF = FIXTURES / "pair_fgraminearum_NC_026477.gff3"
 PAIR_GBFF = FIXTURES / "pair_fgraminearum_NC_026477.gbff"
 AUGUSTUS = FIXTURES / "augustus_aphaeospermum_pheo_arth1.gff3"
 MYCMAY = FIXTURES / "refseq_mycmay_GCF_000328475.gff3"
+RGRAMINIS = FIXTURES / "genbank_rgraminis_KQ474094.gff3"
 EGGNOG = FIXTURES / "eggnog_mycmay_emapper214.annotations"
 
 
@@ -118,7 +119,7 @@ def _export(engine, assembly_id: int, target: Path) -> Path:
 # -- the round trip through the database ----------------------------------
 
 
-@pytest.mark.parametrize("fixture", [PAIR_GFF, PAIR_GBFF, AUGUSTUS, MYCMAY])
+@pytest.mark.parametrize("fixture", [PAIR_GFF, PAIR_GBFF, AUGUSTUS, MYCMAY, RGRAMINIS])
 def test_a_loaded_assembly_exports_and_reimports_to_the_same_counts(
     engine, tmp_path, fixture
 ):
@@ -139,6 +140,24 @@ def test_a_loaded_assembly_exports_and_reimports_to_the_same_counts(
         tokenized.features, detection.profile, comments=tokenized.comments
     )
     assert dict(counts_by_source_type(reimported)) == dict(stored)
+
+
+def test_an_ncbi_genbank_gff3_loads_with_no_dialect_set(engine, tmp_path):
+    """A GCA_ file, which was refused until D-135. Column 2 is kept as NCBI wrote it."""
+    report = _load(engine, tmp_path, [(RGRAMINIS, None)])
+    with engine.connect() as connection:
+        stored = count_database(connection, report.assembly_id)
+        sources = set(connection.execute(
+            select(feature.c.source_program).where(
+                feature.c.assembly_id == report.assembly_id)
+        ).scalars())
+    assert dict(stored) == dict(count_source_naively(RGRAMINIS)) == {
+        "region": 1, "gene": 65, "mRNA": 62, "tRNA": 3, "exon": 108, "CDS": 62,
+    }
+    assert sources == {"Genbank"}
+
+    written = _export(engine, report.assembly_id, tmp_path / "out.gff3")
+    assert tokenize(written).sources == {"Genbank"}
 
 
 def test_the_export_is_detected_as_cgload_not_as_its_source_dialect(engine, tmp_path):

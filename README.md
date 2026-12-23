@@ -52,6 +52,8 @@ From [CHANGELOG.md](CHANGELOG.md), "Unreleased":
   `seq_1`, and a lone `strain` or `isolate`.
 - `check` and `portal` read a sheet ending in `.txt` or `.tab`, as `sync` does;
   `--help` says `--db-url` defaults to `$CGLOAD_DB_URL`, else `./cgload.db`.
+- NCBI's GFF3 for GenBank assemblies (GCA_) loads as it is; v0.14.0 needs
+  `dialect = "refseq"` for these files.
 - Correct micromamba checksums: in v0.14.0, `cgload portal` cannot install
   BLAST+, so install it by hand.
 

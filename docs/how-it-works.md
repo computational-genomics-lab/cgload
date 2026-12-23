@@ -106,7 +106,7 @@ file ("has no '=' separator").
 
 | Source | Notes |
 |---|---|
-| NCBI RefSeq GFF3 | the reference case |
+| NCBI GFF3, from RefSeq (GCF_) or GenBank (GCA_) | the reference case; one dialect, `refseq` |
 | funannotate GFF3 | `-T1` transcript suffixes, `DBxref` spelling |
 | AUGUSTUS / BRAKER | no `exon` rows, `intron` instead, unnamed child rows |
 | GenBank flat file | no parent pointers; hierarchy computed by containment |

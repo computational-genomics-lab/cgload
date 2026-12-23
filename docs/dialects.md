@@ -17,9 +17,13 @@ error-on-ambiguity rule affordable rather than obstructive.
 
 | Profile | Column 2 | Header corroboration |
 |---|---|---|
-| `refseq` | `RefSeq` | `#!processor NCBI annotwriter`, `#!genome-build-accession` |
+| `refseq` | `RefSeq` in NCBI's RefSeq files (GCF_); `Genbank`, `EMBL` or `DDBJ` in its GenBank files (GCA_) | `#!processor NCBI annotwriter`, `#!genome-build-accession` |
 | `funannotate` | `funannotate` | none (only `##gff-version 3`) |
 | `augustus` | `AUGUSTUS` | `# This output was generated with AUGUSTUS (version …)` |
+
+NCBI writes GCF_ and GCA_ files with the same program, so one profile reads both
+(D-135). `Genbank` is NCBI's spelling in GFF3; `GenBank`, with a capital B, is
+cgload's name for the flat-file format.
 
 Column 2 is `source_program` and is stored verbatim on every row (D-014,
 D-110), so detection and provenance read the same field.

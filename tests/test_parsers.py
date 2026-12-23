@@ -142,6 +142,26 @@ def test_refseq_is_detected():
     assert "RefSeq" in detection.evidence
 
 
+@pytest.mark.parametrize("source", ["Genbank", "EMBL", "DDBJ"])
+@pytest.mark.parametrize(
+    ("header", "confidence"),
+    [("#!processor NCBI annotwriter\n", P.Confidence.HIGH), ("", P.Confidence.LOW)],
+)
+def test_ncbi_genbank_gff3_is_the_refseq_dialect(tmp_path, source, header, confidence):
+    """NCBI writes GCA_ and GCF_ files with one program; only column 2 differs (D-135)."""
+    path = gff3(tmp_path, header + row("c", source, "gene", "1", "9", ".", "+", ".", "ID=g"))
+    detection = P.detect(tokenize(path))
+    assert detection.profile is P.REFSEQ
+    assert detection.confidence is confidence
+
+
+def test_the_two_spellings_of_genbank_name_two_dialects(tmp_path):
+    """NCBI's GFF3 says "Genbank"; cgload's flat-file tokenizer says "GenBank" (D-135)."""
+    assert not P.REFSEQ.sources & P.GENBANK.sources
+    path = gff3(tmp_path, row("c", "GenBank", "gene", "1", "9", ".", "+", ".", "ID=g"))
+    assert P.detect(tokenize(path)).profile is P.GENBANK
+
+
 def test_a_declared_but_unregistered_dialect_is_named_not_guessed(tmp_path, monkeypatch):
     """D-027's middle outcome. Every real dialect is registered at milestone 5,
     so this uses a synthetic profile: the mechanism must keep working, because it

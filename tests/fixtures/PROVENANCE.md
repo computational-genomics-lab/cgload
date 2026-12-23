@@ -209,6 +209,18 @@ with no protein at all.
 
 ---
 
+## genbank_rgraminis_KQ474094.gff3
+
+*Rhodotorula graminis* WP1, GenBank assembly Rhoba1_1 (GCA_001329695.1), contig
+KQ474094.1: an NCBI GFF3 whose column 2 says `Genbank`, not `RefSeq` (D-135).
+Cut from `galEupy/data/ExampleFiles/minimal_annotation/GCA_001329695.1_Rhoba1_1_genomic.gff`
+(MD5 `4d0be8be7dca67b0b01bf070ccaf34c5`) in
+https://github.com/computational-genomics-lab/galeupy.
+
+The file's `##gff-version` and `#!` header lines, the contig's `##sequence-region`
+and `##species` lines and all 342 of its rows, verbatim: 65 genes, 62 mRNAs, 3
+tRNAs, 108 exons, 62 coding sequences (103 rows) and the region.
+
 ## The matched pair — the only real join in the repository
 
 `refseq_mycmay_GCF_000328475.gff3` and `eggnog_mycmay_emapper214.annotations`

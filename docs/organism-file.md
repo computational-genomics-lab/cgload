@@ -66,7 +66,7 @@ Each block names one annotation file of this assembly. Most genomes have one.
 | Key | | What it is |
 |---|---|---|
 | `path` | required | GFF3 or a GenBank flat file (`.gbff`), plain or gzipped; the content decides, not the name. |
-| `dialect` | optional | Which program wrote the file: `refseq`, `funannotate`, `augustus` (also BRAKER), `genbank`, or `cgload` for a file that `cgload export` wrote. cgload detects it and says which it chose. A file it does not recognise is refused rather than guessed at; give `dialect` to name the one it follows. See [dialects](dialects.md). |
+| `dialect` | optional | Which program wrote the file: `refseq` (NCBI GFF3, from RefSeq, GCF_, or GenBank, GCA_), `funannotate`, `augustus` (also BRAKER), `genbank` (a GenBank flat file, not GFF3), or `cgload` for a file that `cgload export` wrote. cgload detects it and says which it chose. A file it does not recognise is refused rather than guessed at; give `dialect` to name the one it follows. See [dialects](dialects.md). |
 | `id_prefix` | optional | Text put before every ID of this file, so that two files of one assembly whose IDs collide can load together. cgload refuses a collision rather than merging features. |
 
 ## `[[files.functional]]`

@@ -1,0 +1,349 @@
+##gff-version 3
+#!gff-spec-version 1.21
+#!processor NCBI annotwriter
+#!genome-build Rhoba1_1
+#!genome-build-accession NCBI_Assembly:GCA_001329695.1
+##sequence-region KQ474094.1 1 154783
+##species https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=578459
+KQ474094.1	Genbank	region	1	154783	.	+	.	ID=id45465;Dbxref=taxon:578459;Name=Unknown;chromosome=Unknown;gbkey=Src;genome=genomic;mol_type=genomic DNA;strain=WP1
+KQ474094.1	Genbank	gene	16724	16814	.	-	.	ID=gene7363;Name=RHOBADRAFT_t155;gbkey=Gene;gene_biotype=tRNA;locus_tag=RHOBADRAFT_t155
+KQ474094.1	Genbank	tRNA	16724	16814	.	-	.	ID=rna7366;Parent=gene7363;Note=Anticodon: AGA;anticodon=(pos:complement(16779..16781));gbkey=tRNA;product=tRNA-Ser
+KQ474094.1	Genbank	exon	16724	16814	.	-	.	ID=id45466;Parent=rna7366;Note=Anticodon: AGA;anticodon=(pos:complement(16779..16781));gbkey=tRNA;product=tRNA-Ser
+KQ474094.1	Genbank	gene	17045	17127	.	-	.	ID=gene7364;Name=RHOBADRAFT_t154;gbkey=Gene;gene_biotype=tRNA;locus_tag=RHOBADRAFT_t154
+KQ474094.1	Genbank	tRNA	17045	17127	.	-	.	ID=rna7367;Parent=gene7364;Note=Anticodon: GCC;anticodon=(pos:complement(17093..17095));gbkey=tRNA;product=tRNA-Gly
+KQ474094.1	Genbank	exon	17045	17127	.	-	.	ID=id45467;Parent=rna7367;Note=Anticodon: GCC;anticodon=(pos:complement(17093..17095));gbkey=tRNA;product=tRNA-Gly
+KQ474094.1	Genbank	gene	17295	17387	.	-	.	ID=gene7365;Name=RHOBADRAFT_t153;gbkey=Gene;gene_biotype=tRNA;locus_tag=RHOBADRAFT_t153
+KQ474094.1	Genbank	tRNA	17295	17387	.	-	.	ID=rna7368;Parent=gene7365;Note=Anticodon: GTC;anticodon=(pos:complement(17352..17354));gbkey=tRNA;product=tRNA-Asp
+KQ474094.1	Genbank	exon	17295	17387	.	-	.	ID=id45468;Parent=rna7368;Note=Anticodon: GTC;anticodon=(pos:complement(17352..17354));gbkey=tRNA;product=tRNA-Asp
+KQ474094.1	Genbank	gene	17671	18927	.	-	.	ID=gene7366;Name=RHOBADRAFT_56625;end_range=18927,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_56625;partial=true
+KQ474094.1	Genbank	mRNA	17671	18927	.	-	.	ID=rna7369;Parent=gene7366;end_range=18927,.;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	18885	18927	.	-	.	ID=id45469;Parent=rna7369;end_range=18927,.;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	18534	18824	.	-	.	ID=id45470;Parent=rna7369;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	18386	18458	.	-	.	ID=id45471;Parent=rna7369;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	18131	18310	.	-	.	ID=id45472;Parent=rna7369;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	17671	18041	.	-	.	ID=id45473;Parent=rna7369;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	CDS	18885	18927	.	-	0	ID=cds7215;Parent=rna7369;Dbxref=JGIDB:Rhoba1_1_56625,NCBI_GP:KPV71432.1;Name=KPV71432.1;Note=hypothetical protein MPER_11689;gbkey=CDS;product=hypothetical protein;protein_id=KPV71432.1
+KQ474094.1	Genbank	CDS	18534	18824	.	-	2	ID=cds7215;Parent=rna7369;Dbxref=JGIDB:Rhoba1_1_56625,NCBI_GP:KPV71432.1;Name=KPV71432.1;Note=hypothetical protein MPER_11689;gbkey=CDS;product=hypothetical protein;protein_id=KPV71432.1
+KQ474094.1	Genbank	CDS	18386	18458	.	-	2	ID=cds7215;Parent=rna7369;Dbxref=JGIDB:Rhoba1_1_56625,NCBI_GP:KPV71432.1;Name=KPV71432.1;Note=hypothetical protein MPER_11689;gbkey=CDS;product=hypothetical protein;protein_id=KPV71432.1
+KQ474094.1	Genbank	CDS	18131	18310	.	-	1	ID=cds7215;Parent=rna7369;Dbxref=JGIDB:Rhoba1_1_56625,NCBI_GP:KPV71432.1;Name=KPV71432.1;Note=hypothetical protein MPER_11689;gbkey=CDS;product=hypothetical protein;protein_id=KPV71432.1
+KQ474094.1	Genbank	CDS	17684	18041	.	-	1	ID=cds7215;Parent=rna7369;Dbxref=JGIDB:Rhoba1_1_56625,NCBI_GP:KPV71432.1;Name=KPV71432.1;Note=hypothetical protein MPER_11689;gbkey=CDS;product=hypothetical protein;protein_id=KPV71432.1
+KQ474094.1	Genbank	gene	19221	22298	.	+	.	ID=gene7367;Name=RHOBADRAFT_47777;end_range=22298,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_47777;partial=true;start_range=.,19221
+KQ474094.1	Genbank	mRNA	19221	22298	.	+	.	ID=rna7370;Parent=gene7367;end_range=22298,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,19221
+KQ474094.1	Genbank	exon	19221	19493	.	+	.	ID=id45474;Parent=rna7370;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,19221
+KQ474094.1	Genbank	exon	19557	19602	.	+	.	ID=id45475;Parent=rna7370;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	19682	19842	.	+	.	ID=id45476;Parent=rna7370;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	19942	20010	.	+	.	ID=id45477;Parent=rna7370;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	20088	20512	.	+	.	ID=id45478;Parent=rna7370;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	20635	20804	.	+	.	ID=id45479;Parent=rna7370;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	20882	21076	.	+	.	ID=id45480;Parent=rna7370;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	21154	21363	.	+	.	ID=id45481;Parent=rna7370;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	21432	21698	.	+	.	ID=id45482;Parent=rna7370;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	21769	22298	.	+	.	ID=id45483;Parent=rna7370;end_range=22298,.;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	CDS	19221	19493	.	+	0	ID=cds7216;Parent=rna7370;Dbxref=InterPro:IPR001650,InterPro:IPR006935,JGIDB:Rhoba1_1_47777,NCBI_GP:KPV71433.1;Name=KPV71433.1;Note=hypothetical protein SCHCODRAFT_47730;gbkey=CDS;product=hypothetical protein;protein_id=KPV71433.1
+KQ474094.1	Genbank	CDS	19557	19602	.	+	0	ID=cds7216;Parent=rna7370;Dbxref=InterPro:IPR001650,InterPro:IPR006935,JGIDB:Rhoba1_1_47777,NCBI_GP:KPV71433.1;Name=KPV71433.1;Note=hypothetical protein SCHCODRAFT_47730;gbkey=CDS;product=hypothetical protein;protein_id=KPV71433.1
+KQ474094.1	Genbank	CDS	19682	19842	.	+	2	ID=cds7216;Parent=rna7370;Dbxref=InterPro:IPR001650,InterPro:IPR006935,JGIDB:Rhoba1_1_47777,NCBI_GP:KPV71433.1;Name=KPV71433.1;Note=hypothetical protein SCHCODRAFT_47730;gbkey=CDS;product=hypothetical protein;protein_id=KPV71433.1
+KQ474094.1	Genbank	CDS	19942	20010	.	+	0	ID=cds7216;Parent=rna7370;Dbxref=InterPro:IPR001650,InterPro:IPR006935,JGIDB:Rhoba1_1_47777,NCBI_GP:KPV71433.1;Name=KPV71433.1;Note=hypothetical protein SCHCODRAFT_47730;gbkey=CDS;product=hypothetical protein;protein_id=KPV71433.1
+KQ474094.1	Genbank	CDS	20088	20512	.	+	0	ID=cds7216;Parent=rna7370;Dbxref=InterPro:IPR001650,InterPro:IPR006935,JGIDB:Rhoba1_1_47777,NCBI_GP:KPV71433.1;Name=KPV71433.1;Note=hypothetical protein SCHCODRAFT_47730;gbkey=CDS;product=hypothetical protein;protein_id=KPV71433.1
+KQ474094.1	Genbank	CDS	20635	20804	.	+	1	ID=cds7216;Parent=rna7370;Dbxref=InterPro:IPR001650,InterPro:IPR006935,JGIDB:Rhoba1_1_47777,NCBI_GP:KPV71433.1;Name=KPV71433.1;Note=hypothetical protein SCHCODRAFT_47730;gbkey=CDS;product=hypothetical protein;protein_id=KPV71433.1
+KQ474094.1	Genbank	CDS	20882	21076	.	+	2	ID=cds7216;Parent=rna7370;Dbxref=InterPro:IPR001650,InterPro:IPR006935,JGIDB:Rhoba1_1_47777,NCBI_GP:KPV71433.1;Name=KPV71433.1;Note=hypothetical protein SCHCODRAFT_47730;gbkey=CDS;product=hypothetical protein;protein_id=KPV71433.1
+KQ474094.1	Genbank	CDS	21154	21363	.	+	2	ID=cds7216;Parent=rna7370;Dbxref=InterPro:IPR001650,InterPro:IPR006935,JGIDB:Rhoba1_1_47777,NCBI_GP:KPV71433.1;Name=KPV71433.1;Note=hypothetical protein SCHCODRAFT_47730;gbkey=CDS;product=hypothetical protein;protein_id=KPV71433.1
+KQ474094.1	Genbank	CDS	21432	21698	.	+	2	ID=cds7216;Parent=rna7370;Dbxref=InterPro:IPR001650,InterPro:IPR006935,JGIDB:Rhoba1_1_47777,NCBI_GP:KPV71433.1;Name=KPV71433.1;Note=hypothetical protein SCHCODRAFT_47730;gbkey=CDS;product=hypothetical protein;protein_id=KPV71433.1
+KQ474094.1	Genbank	CDS	21769	22298	.	+	2	ID=cds7216;Parent=rna7370;Dbxref=InterPro:IPR001650,InterPro:IPR006935,JGIDB:Rhoba1_1_47777,NCBI_GP:KPV71433.1;Name=KPV71433.1;Note=hypothetical protein SCHCODRAFT_47730;gbkey=CDS;product=hypothetical protein;protein_id=KPV71433.1
+KQ474094.1	Genbank	gene	26047	27685	.	+	.	ID=gene7368;Name=RHOBADRAFT_56626;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_56626;partial=true;start_range=.,26047
+KQ474094.1	Genbank	mRNA	26047	27685	.	+	.	ID=rna7371;Parent=gene7368;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,26047
+KQ474094.1	Genbank	exon	26047	26355	.	+	.	ID=id45484;Parent=rna7371;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,26047
+KQ474094.1	Genbank	exon	26422	26751	.	+	.	ID=id45485;Parent=rna7371;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	26823	26885	.	+	.	ID=id45486;Parent=rna7371;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	26948	27014	.	+	.	ID=id45487;Parent=rna7371;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	27087	27491	.	+	.	ID=id45488;Parent=rna7371;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	27569	27685	.	+	.	ID=id45489;Parent=rna7371;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	CDS	26047	26355	.	+	0	ID=cds7217;Parent=rna7371;Dbxref=JGIDB:Rhoba1_1_56626,NCBI_GP:KPV71434.1;Name=KPV71434.1;Note=expressed protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71434.1
+KQ474094.1	Genbank	CDS	26422	26751	.	+	0	ID=cds7217;Parent=rna7371;Dbxref=JGIDB:Rhoba1_1_56626,NCBI_GP:KPV71434.1;Name=KPV71434.1;Note=expressed protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71434.1
+KQ474094.1	Genbank	CDS	26823	26885	.	+	0	ID=cds7217;Parent=rna7371;Dbxref=JGIDB:Rhoba1_1_56626,NCBI_GP:KPV71434.1;Name=KPV71434.1;Note=expressed protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71434.1
+KQ474094.1	Genbank	CDS	26948	27010	.	+	0	ID=cds7217;Parent=rna7371;Dbxref=JGIDB:Rhoba1_1_56626,NCBI_GP:KPV71434.1;Name=KPV71434.1;Note=expressed protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71434.1
+KQ474094.1	Genbank	gene	30030	32244	.	-	.	ID=gene7369;Name=RHOBADRAFT_56627;end_range=32244,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_56627;partial=true
+KQ474094.1	Genbank	mRNA	30030	32244	.	-	.	ID=rna7372;Parent=gene7369;end_range=32244,.;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	31694	32244	.	-	.	ID=id45490;Parent=rna7372;end_range=32244,.;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	30030	31629	.	-	.	ID=id45491;Parent=rna7372;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	CDS	31694	32244	.	-	0	ID=cds7218;Parent=rna7372;Dbxref=JGIDB:Rhoba1_1_56627,NCBI_GP:KPV71435.1;Name=KPV71435.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71435.1
+KQ474094.1	Genbank	CDS	30129	31629	.	-	1	ID=cds7218;Parent=rna7372;Dbxref=JGIDB:Rhoba1_1_56627,NCBI_GP:KPV71435.1;Name=KPV71435.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71435.1
+KQ474094.1	Genbank	gene	36175	37753	.	+	.	ID=gene7370;Name=RHOBADRAFT_56628;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_56628;partial=true;start_range=.,36175
+KQ474094.1	Genbank	mRNA	36175	37753	.	+	.	ID=rna7373;Parent=gene7370;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,36175
+KQ474094.1	Genbank	exon	36175	36516	.	+	.	ID=id45492;Parent=rna7373;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,36175
+KQ474094.1	Genbank	exon	36575	36913	.	+	.	ID=id45493;Parent=rna7373;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	36980	37042	.	+	.	ID=id45494;Parent=rna7373;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	37104	37142	.	+	.	ID=id45495;Parent=rna7373;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	37231	37518	.	+	.	ID=id45496;Parent=rna7373;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	37603	37753	.	+	.	ID=id45497;Parent=rna7373;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	CDS	36175	36516	.	+	0	ID=cds7219;Parent=rna7373;Dbxref=JGIDB:Rhoba1_1_56628,NCBI_GP:KPV71436.1;Name=KPV71436.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71436.1
+KQ474094.1	Genbank	CDS	36575	36913	.	+	0	ID=cds7219;Parent=rna7373;Dbxref=JGIDB:Rhoba1_1_56628,NCBI_GP:KPV71436.1;Name=KPV71436.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71436.1
+KQ474094.1	Genbank	CDS	36980	37042	.	+	0	ID=cds7219;Parent=rna7373;Dbxref=JGIDB:Rhoba1_1_56628,NCBI_GP:KPV71436.1;Name=KPV71436.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71436.1
+KQ474094.1	Genbank	CDS	37104	37142	.	+	0	ID=cds7219;Parent=rna7373;Dbxref=JGIDB:Rhoba1_1_56628,NCBI_GP:KPV71436.1;Name=KPV71436.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71436.1
+KQ474094.1	Genbank	CDS	37231	37518	.	+	0	ID=cds7219;Parent=rna7373;Dbxref=JGIDB:Rhoba1_1_56628,NCBI_GP:KPV71436.1;Name=KPV71436.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71436.1
+KQ474094.1	Genbank	CDS	37603	37704	.	+	0	ID=cds7219;Parent=rna7373;Dbxref=JGIDB:Rhoba1_1_56628,NCBI_GP:KPV71436.1;Name=KPV71436.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71436.1
+KQ474094.1	Genbank	gene	40725	41697	.	+	.	ID=gene7371;Name=RHOBADRAFT_65813;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_65813
+KQ474094.1	Genbank	mRNA	40725	41697	.	+	.	ID=rna7374;Parent=gene7371;gbkey=mRNA;product=hypothetical protein
+KQ474094.1	Genbank	exon	40725	40965	.	+	.	ID=id45498;Parent=rna7374;gbkey=mRNA;product=hypothetical protein
+KQ474094.1	Genbank	exon	41030	41466	.	+	.	ID=id45499;Parent=rna7374;gbkey=mRNA;product=hypothetical protein
+KQ474094.1	Genbank	exon	41531	41697	.	+	.	ID=id45500;Parent=rna7374;gbkey=mRNA;product=hypothetical protein
+KQ474094.1	Genbank	CDS	40884	40965	.	+	0	ID=cds7220;Parent=rna7374;Dbxref=JGIDB:Rhoba1_1_65813,NCBI_GP:KPV71437.1;Name=KPV71437.1;Note=predicted protein%3B expressed hypothetical protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71437.1
+KQ474094.1	Genbank	CDS	41030	41466	.	+	2	ID=cds7220;Parent=rna7374;Dbxref=JGIDB:Rhoba1_1_65813,NCBI_GP:KPV71437.1;Name=KPV71437.1;Note=predicted protein%3B expressed hypothetical protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71437.1
+KQ474094.1	Genbank	CDS	41531	41665	.	+	0	ID=cds7220;Parent=rna7374;Dbxref=JGIDB:Rhoba1_1_65813,NCBI_GP:KPV71437.1;Name=KPV71437.1;Note=predicted protein%3B expressed hypothetical protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71437.1
+KQ474094.1	Genbank	gene	42445	44029	.	-	.	ID=gene7372;Name=RHOBADRAFT_56630;end_range=44029,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_56630;partial=true
+KQ474094.1	Genbank	mRNA	42445	44029	.	-	.	ID=rna7375;Parent=gene7372;end_range=44029,.;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	43688	44029	.	-	.	ID=id45501;Parent=rna7375;end_range=44029,.;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	43289	43627	.	-	.	ID=id45502;Parent=rna7375;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	43160	43231	.	-	.	ID=id45503;Parent=rna7375;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	43051	43095	.	-	.	ID=id45504;Parent=rna7375;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	42681	42968	.	-	.	ID=id45505;Parent=rna7375;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	42445	42595	.	-	.	ID=id45506;Parent=rna7375;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	CDS	43688	44029	.	-	0	ID=cds7221;Parent=rna7375;Dbxref=JGIDB:Rhoba1_1_56630,NCBI_GP:KPV71438.1;Name=KPV71438.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71438.1
+KQ474094.1	Genbank	CDS	43289	43627	.	-	0	ID=cds7221;Parent=rna7375;Dbxref=JGIDB:Rhoba1_1_56630,NCBI_GP:KPV71438.1;Name=KPV71438.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71438.1
+KQ474094.1	Genbank	CDS	43160	43231	.	-	0	ID=cds7221;Parent=rna7375;Dbxref=JGIDB:Rhoba1_1_56630,NCBI_GP:KPV71438.1;Name=KPV71438.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71438.1
+KQ474094.1	Genbank	CDS	43051	43095	.	-	0	ID=cds7221;Parent=rna7375;Dbxref=JGIDB:Rhoba1_1_56630,NCBI_GP:KPV71438.1;Name=KPV71438.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71438.1
+KQ474094.1	Genbank	CDS	42681	42968	.	-	0	ID=cds7221;Parent=rna7375;Dbxref=JGIDB:Rhoba1_1_56630,NCBI_GP:KPV71438.1;Name=KPV71438.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71438.1
+KQ474094.1	Genbank	CDS	42494	42595	.	-	0	ID=cds7221;Parent=rna7375;Dbxref=JGIDB:Rhoba1_1_56630,NCBI_GP:KPV71438.1;Name=KPV71438.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71438.1
+KQ474094.1	Genbank	gene	61611	62533	.	+	.	ID=gene7373;Name=RHOBADRAFT_47784;end_range=62533,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_47784;partial=true;start_range=.,61611
+KQ474094.1	Genbank	mRNA	61611	62533	.	+	.	ID=rna7376;Parent=gene7373;end_range=62533,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,61611
+KQ474094.1	Genbank	exon	61611	61637	.	+	.	ID=id45507;Parent=rna7376;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,61611
+KQ474094.1	Genbank	exon	61825	61887	.	+	.	ID=id45508;Parent=rna7376;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	61970	62029	.	+	.	ID=id45509;Parent=rna7376;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	62105	62145	.	+	.	ID=id45510;Parent=rna7376;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	62243	62269	.	+	.	ID=id45511;Parent=rna7376;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	62368	62533	.	+	.	ID=id45512;Parent=rna7376;end_range=62533,.;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	CDS	61611	61637	.	+	0	ID=cds7222;Parent=rna7376;Dbxref=JGIDB:Rhoba1_1_47784,NCBI_GP:KPV71439.1;Name=KPV71439.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71439.1
+KQ474094.1	Genbank	CDS	61825	61887	.	+	0	ID=cds7222;Parent=rna7376;Dbxref=JGIDB:Rhoba1_1_47784,NCBI_GP:KPV71439.1;Name=KPV71439.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71439.1
+KQ474094.1	Genbank	CDS	61970	62029	.	+	0	ID=cds7222;Parent=rna7376;Dbxref=JGIDB:Rhoba1_1_47784,NCBI_GP:KPV71439.1;Name=KPV71439.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71439.1
+KQ474094.1	Genbank	CDS	62105	62145	.	+	0	ID=cds7222;Parent=rna7376;Dbxref=JGIDB:Rhoba1_1_47784,NCBI_GP:KPV71439.1;Name=KPV71439.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71439.1
+KQ474094.1	Genbank	CDS	62243	62269	.	+	1	ID=cds7222;Parent=rna7376;Dbxref=JGIDB:Rhoba1_1_47784,NCBI_GP:KPV71439.1;Name=KPV71439.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71439.1
+KQ474094.1	Genbank	CDS	62368	62533	.	+	1	ID=cds7222;Parent=rna7376;Dbxref=JGIDB:Rhoba1_1_47784,NCBI_GP:KPV71439.1;Name=KPV71439.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71439.1
+KQ474094.1	Genbank	gene	62949	64736	.	+	.	ID=gene7374;Name=RHOBADRAFT_56631;end_range=64736,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_56631;partial=true;start_range=.,62949
+KQ474094.1	Genbank	mRNA	62949	64736	.	+	.	ID=rna7377;Parent=gene7374;end_range=64736,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,62949
+KQ474094.1	Genbank	exon	62949	62967	.	+	.	ID=id45513;Parent=rna7377;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,62949
+KQ474094.1	Genbank	exon	63037	63125	.	+	.	ID=id45514;Parent=rna7377;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	63654	63671	.	+	.	ID=id45515;Parent=rna7377;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	63790	63841	.	+	.	ID=id45516;Parent=rna7377;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	63925	63939	.	+	.	ID=id45517;Parent=rna7377;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	64015	64101	.	+	.	ID=id45518;Parent=rna7377;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	64203	64228	.	+	.	ID=id45519;Parent=rna7377;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	exon	64629	64736	.	+	.	ID=id45520;Parent=rna7377;end_range=64736,.;gbkey=mRNA;partial=true;product=hypothetical protein
+KQ474094.1	Genbank	CDS	62949	62967	.	+	0	ID=cds7223;Parent=rna7377;Dbxref=JGIDB:Rhoba1_1_56631,NCBI_GP:KPV71440.1;Name=KPV71440.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71440.1
+KQ474094.1	Genbank	CDS	63037	63125	.	+	2	ID=cds7223;Parent=rna7377;Dbxref=JGIDB:Rhoba1_1_56631,NCBI_GP:KPV71440.1;Name=KPV71440.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71440.1
+KQ474094.1	Genbank	CDS	63654	63671	.	+	0	ID=cds7223;Parent=rna7377;Dbxref=JGIDB:Rhoba1_1_56631,NCBI_GP:KPV71440.1;Name=KPV71440.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71440.1
+KQ474094.1	Genbank	CDS	63790	63841	.	+	0	ID=cds7223;Parent=rna7377;Dbxref=JGIDB:Rhoba1_1_56631,NCBI_GP:KPV71440.1;Name=KPV71440.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71440.1
+KQ474094.1	Genbank	CDS	63925	63939	.	+	2	ID=cds7223;Parent=rna7377;Dbxref=JGIDB:Rhoba1_1_56631,NCBI_GP:KPV71440.1;Name=KPV71440.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71440.1
+KQ474094.1	Genbank	CDS	64015	64101	.	+	2	ID=cds7223;Parent=rna7377;Dbxref=JGIDB:Rhoba1_1_56631,NCBI_GP:KPV71440.1;Name=KPV71440.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71440.1
+KQ474094.1	Genbank	CDS	64203	64228	.	+	2	ID=cds7223;Parent=rna7377;Dbxref=JGIDB:Rhoba1_1_56631,NCBI_GP:KPV71440.1;Name=KPV71440.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71440.1
+KQ474094.1	Genbank	CDS	64629	64736	.	+	0	ID=cds7223;Parent=rna7377;Dbxref=JGIDB:Rhoba1_1_56631,NCBI_GP:KPV71440.1;Name=KPV71440.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71440.1
+KQ474094.1	Genbank	gene	73506	73721	.	-	.	ID=gene7375;Name=RHOBADRAFT_19417;end_range=73721,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19417;partial=true;start_range=.,73506
+KQ474094.1	Genbank	mRNA	73506	73721	.	-	.	ID=rna7378;Parent=gene7375;end_range=73721,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,73506
+KQ474094.1	Genbank	exon	73506	73721	.	-	.	ID=id45521;Parent=rna7378;end_range=73721,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,73506
+KQ474094.1	Genbank	CDS	73506	73721	.	-	0	ID=cds7224;Parent=rna7378;Dbxref=JGIDB:Rhoba1_1_19417,NCBI_GP:KPV71441.1;Name=KPV71441.1;Note=hypothetical protein NEMVEDRAFT_v1g147740;gbkey=CDS;product=hypothetical protein;protein_id=KPV71441.1
+KQ474094.1	Genbank	gene	82082	82270	.	-	.	ID=gene7376;Name=RHOBADRAFT_19462;end_range=82270,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19462;partial=true;start_range=.,82082
+KQ474094.1	Genbank	mRNA	82082	82270	.	-	.	ID=rna7379;Parent=gene7376;end_range=82270,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,82082
+KQ474094.1	Genbank	exon	82082	82270	.	-	.	ID=id45522;Parent=rna7379;end_range=82270,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,82082
+KQ474094.1	Genbank	CDS	82082	82270	.	-	0	ID=cds7225;Parent=rna7379;Dbxref=JGIDB:Rhoba1_1_19462,NCBI_GP:KPV71442.1;Name=KPV71442.1;Note=hypothetical protein SCHCODRAFT_61583;gbkey=CDS;product=hypothetical protein;protein_id=KPV71442.1
+KQ474094.1	Genbank	gene	84754	84903	.	+	.	ID=gene7377;Name=RHOBADRAFT_19472;end_range=84903,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19472;partial=true;start_range=.,84754
+KQ474094.1	Genbank	mRNA	84754	84903	.	+	.	ID=rna7380;Parent=gene7377;end_range=84903,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,84754
+KQ474094.1	Genbank	exon	84754	84903	.	+	.	ID=id45523;Parent=rna7380;end_range=84903,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,84754
+KQ474094.1	Genbank	CDS	84754	84903	.	+	0	ID=cds7226;Parent=rna7380;Dbxref=JGIDB:Rhoba1_1_19472,NCBI_GP:KPV71443.1;Name=KPV71443.1;gbkey=CDS;product=hypothetical protein;protein_id=KPV71443.1
+KQ474094.1	Genbank	gene	84982	85362	.	-	.	ID=gene7378;Name=RHOBADRAFT_19442;end_range=85362,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19442;partial=true;start_range=.,84982
+KQ474094.1	Genbank	mRNA	84982	85362	.	-	.	ID=rna7381;Parent=gene7378;end_range=85362,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,84982
+KQ474094.1	Genbank	exon	84982	85362	.	-	.	ID=id45524;Parent=rna7381;end_range=85362,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,84982
+KQ474094.1	Genbank	CDS	84982	85362	.	-	0	ID=cds7227;Parent=rna7381;Dbxref=JGIDB:Rhoba1_1_19442,NCBI_GP:KPV71444.1;Name=KPV71444.1;gbkey=CDS;product=hypothetical protein;protein_id=KPV71444.1
+KQ474094.1	Genbank	gene	90200	90496	.	+	.	ID=gene7379;Name=RHOBADRAFT_19520;end_range=90496,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19520;partial=true;start_range=.,90200
+KQ474094.1	Genbank	mRNA	90200	90496	.	+	.	ID=rna7382;Parent=gene7379;end_range=90496,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,90200
+KQ474094.1	Genbank	exon	90200	90496	.	+	.	ID=id45525;Parent=rna7382;end_range=90496,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,90200
+KQ474094.1	Genbank	CDS	90200	90496	.	+	0	ID=cds7228;Parent=rna7382;Dbxref=JGIDB:Rhoba1_1_19520,NCBI_GP:KPV71445.1;Name=KPV71445.1;Note=hypothetical protein ACLA_028940;gbkey=CDS;partial=true;product=hypothetical protein;protein_id=KPV71445.1;start_range=.,90200
+KQ474094.1	Genbank	gene	90687	90875	.	-	.	ID=gene7380;Name=RHOBADRAFT_19501;end_range=90875,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19501;partial=true;start_range=.,90687
+KQ474094.1	Genbank	mRNA	90687	90875	.	-	.	ID=rna7383;Parent=gene7380;end_range=90875,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,90687
+KQ474094.1	Genbank	exon	90687	90875	.	-	.	ID=id45526;Parent=rna7383;end_range=90875,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,90687
+KQ474094.1	Genbank	CDS	90687	90875	.	-	0	ID=cds7229;Parent=rna7383;Dbxref=JGIDB:Rhoba1_1_19501,NCBI_GP:KPV71446.1;Name=KPV71446.1;Note=hypothetical protein SCHCODRAFT_61583;gbkey=CDS;product=hypothetical protein;protein_id=KPV71446.1
+KQ474094.1	Genbank	gene	92856	93038	.	-	.	ID=gene7381;Name=RHOBADRAFT_19420;end_range=93038,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19420;partial=true;start_range=.,92856
+KQ474094.1	Genbank	mRNA	92856	93038	.	-	.	ID=rna7384;Parent=gene7381;end_range=93038,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,92856
+KQ474094.1	Genbank	exon	92856	93038	.	-	.	ID=id45527;Parent=rna7384;end_range=93038,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,92856
+KQ474094.1	Genbank	CDS	92856	93038	.	-	0	ID=cds7230;Parent=rna7384;Dbxref=JGIDB:Rhoba1_1_19420,NCBI_GP:KPV71447.1;Name=KPV71447.1;Note=predicted protein;end_range=93038,.;gbkey=CDS;partial=true;product=hypothetical protein;protein_id=KPV71447.1
+KQ474094.1	Genbank	gene	93365	93514	.	+	.	ID=gene7382;Name=RHOBADRAFT_19424;end_range=93514,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19424;partial=true;start_range=.,93365
+KQ474094.1	Genbank	mRNA	93365	93514	.	+	.	ID=rna7385;Parent=gene7382;end_range=93514,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,93365
+KQ474094.1	Genbank	exon	93365	93514	.	+	.	ID=id45528;Parent=rna7385;end_range=93514,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,93365
+KQ474094.1	Genbank	CDS	93365	93514	.	+	0	ID=cds7231;Parent=rna7385;Dbxref=JGIDB:Rhoba1_1_19424,NCBI_GP:KPV71448.1;Name=KPV71448.1;gbkey=CDS;product=hypothetical protein;protein_id=KPV71448.1
+KQ474094.1	Genbank	gene	93593	93973	.	-	.	ID=gene7383;Name=RHOBADRAFT_19499;end_range=93973,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19499;partial=true;start_range=.,93593
+KQ474094.1	Genbank	mRNA	93593	93973	.	-	.	ID=rna7386;Parent=gene7383;end_range=93973,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,93593
+KQ474094.1	Genbank	exon	93593	93973	.	-	.	ID=id45529;Parent=rna7386;end_range=93973,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,93593
+KQ474094.1	Genbank	CDS	93593	93973	.	-	0	ID=cds7232;Parent=rna7386;Dbxref=JGIDB:Rhoba1_1_19499,NCBI_GP:KPV71449.1;Name=KPV71449.1;gbkey=CDS;product=hypothetical protein;protein_id=KPV71449.1
+KQ474094.1	Genbank	gene	94102	94287	.	-	.	ID=gene7384;Name=RHOBADRAFT_19446;end_range=94287,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19446;partial=true;start_range=.,94102
+KQ474094.1	Genbank	mRNA	94102	94287	.	-	.	ID=rna7387;Parent=gene7384;end_range=94287,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,94102
+KQ474094.1	Genbank	exon	94102	94287	.	-	.	ID=id45530;Parent=rna7387;end_range=94287,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,94102
+KQ474094.1	Genbank	CDS	94102	94287	.	-	0	ID=cds7233;Parent=rna7387;Dbxref=JGIDB:Rhoba1_1_19446,NCBI_GP:KPV71450.1;Name=KPV71450.1;Note=hypothetical protein MGL_3949;gbkey=CDS;product=hypothetical protein;protein_id=KPV71450.1
+KQ474094.1	Genbank	gene	98810	99106	.	+	.	ID=gene7385;Name=RHOBADRAFT_19391;end_range=99106,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19391;partial=true;start_range=.,98810
+KQ474094.1	Genbank	mRNA	98810	99106	.	+	.	ID=rna7388;Parent=gene7385;end_range=99106,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,98810
+KQ474094.1	Genbank	exon	98810	99106	.	+	.	ID=id45531;Parent=rna7388;end_range=99106,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,98810
+KQ474094.1	Genbank	CDS	98810	99106	.	+	0	ID=cds7234;Parent=rna7388;Dbxref=JGIDB:Rhoba1_1_19391,NCBI_GP:KPV71451.1;Name=KPV71451.1;Note=hypothetical protein ACLA_028940;gbkey=CDS;partial=true;product=hypothetical protein;protein_id=KPV71451.1;start_range=.,98810
+KQ474094.1	Genbank	gene	99296	99484	.	-	.	ID=gene7386;Name=RHOBADRAFT_19395;end_range=99484,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19395;partial=true;start_range=.,99296
+KQ474094.1	Genbank	mRNA	99296	99484	.	-	.	ID=rna7389;Parent=gene7386;end_range=99484,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,99296
+KQ474094.1	Genbank	exon	99296	99484	.	-	.	ID=id45532;Parent=rna7389;end_range=99484,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,99296
+KQ474094.1	Genbank	CDS	99296	99484	.	-	0	ID=cds7235;Parent=rna7389;Dbxref=JGIDB:Rhoba1_1_19395,NCBI_GP:KPV71452.1;Name=KPV71452.1;Note=hypothetical protein SCHCODRAFT_61583;gbkey=CDS;product=hypothetical protein;protein_id=KPV71452.1
+KQ474094.1	Genbank	gene	101465	101620	.	-	.	ID=gene7387;Name=RHOBADRAFT_19477;end_range=101620,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19477;partial=true;start_range=.,101465
+KQ474094.1	Genbank	mRNA	101465	101620	.	-	.	ID=rna7390;Parent=gene7387;end_range=101620,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,101465
+KQ474094.1	Genbank	exon	101465	101620	.	-	.	ID=id45533;Parent=rna7390;end_range=101620,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,101465
+KQ474094.1	Genbank	CDS	101465	101620	.	-	0	ID=cds7236;Parent=rna7390;Dbxref=JGIDB:Rhoba1_1_19477,NCBI_GP:KPV71453.1;Name=KPV71453.1;Note=predicted protein;end_range=101620,.;gbkey=CDS;partial=true;product=hypothetical protein;protein_id=KPV71453.1
+KQ474094.1	Genbank	gene	101970	102119	.	+	.	ID=gene7388;Name=RHOBADRAFT_19506;end_range=102119,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19506;partial=true;start_range=.,101970
+KQ474094.1	Genbank	mRNA	101970	102119	.	+	.	ID=rna7391;Parent=gene7388;end_range=102119,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,101970
+KQ474094.1	Genbank	exon	101970	102119	.	+	.	ID=id45534;Parent=rna7391;end_range=102119,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,101970
+KQ474094.1	Genbank	CDS	101970	102119	.	+	0	ID=cds7237;Parent=rna7391;Dbxref=JGIDB:Rhoba1_1_19506,NCBI_GP:KPV71454.1;Name=KPV71454.1;gbkey=CDS;product=hypothetical protein;protein_id=KPV71454.1
+KQ474094.1	Genbank	gene	102706	102891	.	-	.	ID=gene7389;Name=RHOBADRAFT_19437;end_range=102891,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19437;partial=true;start_range=.,102706
+KQ474094.1	Genbank	mRNA	102706	102891	.	-	.	ID=rna7392;Parent=gene7389;end_range=102891,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,102706
+KQ474094.1	Genbank	exon	102706	102891	.	-	.	ID=id45535;Parent=rna7392;end_range=102891,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,102706
+KQ474094.1	Genbank	CDS	102706	102891	.	-	0	ID=cds7238;Parent=rna7392;Dbxref=JGIDB:Rhoba1_1_19437,NCBI_GP:KPV71455.1;Name=KPV71455.1;Note=hypothetical protein MGL_3949;gbkey=CDS;product=hypothetical protein;protein_id=KPV71455.1
+KQ474094.1	Genbank	gene	107414	107710	.	+	.	ID=gene7390;Name=RHOBADRAFT_19509;end_range=107710,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19509;partial=true;start_range=.,107414
+KQ474094.1	Genbank	mRNA	107414	107710	.	+	.	ID=rna7393;Parent=gene7390;end_range=107710,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,107414
+KQ474094.1	Genbank	exon	107414	107710	.	+	.	ID=id45536;Parent=rna7393;end_range=107710,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,107414
+KQ474094.1	Genbank	CDS	107414	107710	.	+	0	ID=cds7239;Parent=rna7393;Dbxref=JGIDB:Rhoba1_1_19509,NCBI_GP:KPV71456.1;Name=KPV71456.1;Note=hypothetical protein ACLA_028940;gbkey=CDS;partial=true;product=hypothetical protein;protein_id=KPV71456.1;start_range=.,107414
+KQ474094.1	Genbank	gene	107901	108089	.	-	.	ID=gene7391;Name=RHOBADRAFT_19500;end_range=108089,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19500;partial=true;start_range=.,107901
+KQ474094.1	Genbank	mRNA	107901	108089	.	-	.	ID=rna7394;Parent=gene7391;end_range=108089,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,107901
+KQ474094.1	Genbank	exon	107901	108089	.	-	.	ID=id45537;Parent=rna7394;end_range=108089,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,107901
+KQ474094.1	Genbank	CDS	107901	108089	.	-	0	ID=cds7240;Parent=rna7394;Dbxref=JGIDB:Rhoba1_1_19500,NCBI_GP:KPV71457.1;Name=KPV71457.1;Note=hypothetical protein SCHCODRAFT_61583;gbkey=CDS;product=hypothetical protein;protein_id=KPV71457.1
+KQ474094.1	Genbank	gene	108609	108794	.	-	.	ID=gene7392;Name=RHOBADRAFT_19411;end_range=108794,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19411;partial=true;start_range=.,108609
+KQ474094.1	Genbank	mRNA	108609	108794	.	-	.	ID=rna7395;Parent=gene7392;end_range=108794,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,108609
+KQ474094.1	Genbank	exon	108609	108794	.	-	.	ID=id45538;Parent=rna7395;end_range=108794,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,108609
+KQ474094.1	Genbank	CDS	108609	108794	.	-	0	ID=cds7241;Parent=rna7395;Dbxref=JGIDB:Rhoba1_1_19411,NCBI_GP:KPV71458.1;Name=KPV71458.1;Note=hypothetical protein NEMVEDRAFT_v1g49863;gbkey=CDS;product=hypothetical protein;protein_id=KPV71458.1
+KQ474094.1	Genbank	gene	110071	110253	.	-	.	ID=gene7393;Name=RHOBADRAFT_19396;end_range=110253,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19396;partial=true;start_range=.,110071
+KQ474094.1	Genbank	mRNA	110071	110253	.	-	.	ID=rna7396;Parent=gene7393;end_range=110253,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,110071
+KQ474094.1	Genbank	exon	110071	110253	.	-	.	ID=id45539;Parent=rna7396;end_range=110253,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,110071
+KQ474094.1	Genbank	CDS	110071	110253	.	-	0	ID=cds7242;Parent=rna7396;Dbxref=JGIDB:Rhoba1_1_19396,NCBI_GP:KPV71459.1;Name=KPV71459.1;Note=predicted protein;end_range=110253,.;gbkey=CDS;partial=true;product=hypothetical protein;protein_id=KPV71459.1
+KQ474094.1	Genbank	gene	110580	110729	.	+	.	ID=gene7394;Name=RHOBADRAFT_19429;end_range=110729,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19429;partial=true;start_range=.,110580
+KQ474094.1	Genbank	mRNA	110580	110729	.	+	.	ID=rna7397;Parent=gene7394;end_range=110729,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,110580
+KQ474094.1	Genbank	exon	110580	110729	.	+	.	ID=id45540;Parent=rna7397;end_range=110729,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,110580
+KQ474094.1	Genbank	CDS	110580	110729	.	+	0	ID=cds7243;Parent=rna7397;Dbxref=JGIDB:Rhoba1_1_19429,NCBI_GP:KPV71460.1;Name=KPV71460.1;gbkey=CDS;product=hypothetical protein;protein_id=KPV71460.1
+KQ474094.1	Genbank	gene	110808	111188	.	-	.	ID=gene7395;Name=RHOBADRAFT_19384;end_range=111188,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19384;partial=true;start_range=.,110808
+KQ474094.1	Genbank	mRNA	110808	111188	.	-	.	ID=rna7398;Parent=gene7395;end_range=111188,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,110808
+KQ474094.1	Genbank	exon	110808	111188	.	-	.	ID=id45541;Parent=rna7398;end_range=111188,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,110808
+KQ474094.1	Genbank	CDS	110808	111188	.	-	0	ID=cds7244;Parent=rna7398;Dbxref=JGIDB:Rhoba1_1_19384,NCBI_GP:KPV71461.1;Name=KPV71461.1;gbkey=CDS;product=hypothetical protein;protein_id=KPV71461.1
+KQ474094.1	Genbank	gene	111317	111502	.	-	.	ID=gene7396;Name=RHOBADRAFT_19473;end_range=111502,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19473;partial=true;start_range=.,111317
+KQ474094.1	Genbank	mRNA	111317	111502	.	-	.	ID=rna7399;Parent=gene7396;end_range=111502,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,111317
+KQ474094.1	Genbank	exon	111317	111502	.	-	.	ID=id45542;Parent=rna7399;end_range=111502,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,111317
+KQ474094.1	Genbank	CDS	111317	111502	.	-	0	ID=cds7245;Parent=rna7399;Dbxref=JGIDB:Rhoba1_1_19473,NCBI_GP:KPV71462.1;Name=KPV71462.1;Note=hypothetical protein MGL_3949;gbkey=CDS;product=hypothetical protein;protein_id=KPV71462.1
+KQ474094.1	Genbank	gene	116027	116323	.	+	.	ID=gene7397;Name=RHOBADRAFT_19410;end_range=116323,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19410;partial=true;start_range=.,116027
+KQ474094.1	Genbank	mRNA	116027	116323	.	+	.	ID=rna7400;Parent=gene7397;end_range=116323,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,116027
+KQ474094.1	Genbank	exon	116027	116323	.	+	.	ID=id45543;Parent=rna7400;end_range=116323,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,116027
+KQ474094.1	Genbank	CDS	116027	116323	.	+	0	ID=cds7246;Parent=rna7400;Dbxref=JGIDB:Rhoba1_1_19410,NCBI_GP:KPV71463.1;Name=KPV71463.1;Note=hypothetical protein ACLA_028940;gbkey=CDS;partial=true;product=hypothetical protein;protein_id=KPV71463.1;start_range=.,116027
+KQ474094.1	Genbank	gene	116514	116702	.	-	.	ID=gene7398;Name=RHOBADRAFT_19496;end_range=116702,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19496;partial=true;start_range=.,116514
+KQ474094.1	Genbank	mRNA	116514	116702	.	-	.	ID=rna7401;Parent=gene7398;end_range=116702,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,116514
+KQ474094.1	Genbank	exon	116514	116702	.	-	.	ID=id45544;Parent=rna7401;end_range=116702,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,116514
+KQ474094.1	Genbank	CDS	116514	116702	.	-	0	ID=cds7247;Parent=rna7401;Dbxref=JGIDB:Rhoba1_1_19496,NCBI_GP:KPV71464.1;Name=KPV71464.1;Note=hypothetical protein SCHCODRAFT_61583;gbkey=CDS;product=hypothetical protein;protein_id=KPV71464.1
+KQ474094.1	Genbank	gene	118683	118865	.	-	.	ID=gene7399;Name=RHOBADRAFT_19440;end_range=118865,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19440;partial=true;start_range=.,118683
+KQ474094.1	Genbank	mRNA	118683	118865	.	-	.	ID=rna7402;Parent=gene7399;end_range=118865,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,118683
+KQ474094.1	Genbank	exon	118683	118865	.	-	.	ID=id45545;Parent=rna7402;end_range=118865,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,118683
+KQ474094.1	Genbank	CDS	118683	118865	.	-	0	ID=cds7248;Parent=rna7402;Dbxref=JGIDB:Rhoba1_1_19440,NCBI_GP:KPV71465.1;Name=KPV71465.1;Note=predicted protein;end_range=118865,.;gbkey=CDS;partial=true;product=hypothetical protein;protein_id=KPV71465.1
+KQ474094.1	Genbank	gene	119192	119341	.	+	.	ID=gene7400;Name=RHOBADRAFT_19489;end_range=119341,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19489;partial=true;start_range=.,119192
+KQ474094.1	Genbank	mRNA	119192	119341	.	+	.	ID=rna7403;Parent=gene7400;end_range=119341,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,119192
+KQ474094.1	Genbank	exon	119192	119341	.	+	.	ID=id45546;Parent=rna7403;end_range=119341,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,119192
+KQ474094.1	Genbank	CDS	119192	119341	.	+	0	ID=cds7249;Parent=rna7403;Dbxref=JGIDB:Rhoba1_1_19489,NCBI_GP:KPV71466.1;Name=KPV71466.1;gbkey=CDS;product=hypothetical protein;protein_id=KPV71466.1
+KQ474094.1	Genbank	gene	119420	119800	.	-	.	ID=gene7401;Name=RHOBADRAFT_19453;end_range=119800,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19453;partial=true;start_range=.,119420
+KQ474094.1	Genbank	mRNA	119420	119800	.	-	.	ID=rna7404;Parent=gene7401;end_range=119800,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,119420
+KQ474094.1	Genbank	exon	119420	119800	.	-	.	ID=id45547;Parent=rna7404;end_range=119800,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,119420
+KQ474094.1	Genbank	CDS	119420	119800	.	-	0	ID=cds7250;Parent=rna7404;Dbxref=JGIDB:Rhoba1_1_19453,NCBI_GP:KPV71467.1;Name=KPV71467.1;gbkey=CDS;product=hypothetical protein;protein_id=KPV71467.1
+KQ474094.1	Genbank	gene	119929	120114	.	-	.	ID=gene7402;Name=RHOBADRAFT_19482;end_range=120114,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19482;partial=true;start_range=.,119929
+KQ474094.1	Genbank	mRNA	119929	120114	.	-	.	ID=rna7405;Parent=gene7402;end_range=120114,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,119929
+KQ474094.1	Genbank	exon	119929	120114	.	-	.	ID=id45548;Parent=rna7405;end_range=120114,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,119929
+KQ474094.1	Genbank	CDS	119929	120114	.	-	0	ID=cds7251;Parent=rna7405;Dbxref=JGIDB:Rhoba1_1_19482,NCBI_GP:KPV71468.1;Name=KPV71468.1;Note=hypothetical protein MGL_3949;gbkey=CDS;product=hypothetical protein;protein_id=KPV71468.1
+KQ474094.1	Genbank	gene	124632	124934	.	+	.	ID=gene7403;Name=RHOBADRAFT_19494;end_range=124934,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19494;partial=true;start_range=.,124632
+KQ474094.1	Genbank	mRNA	124632	124934	.	+	.	ID=rna7406;Parent=gene7403;end_range=124934,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,124632
+KQ474094.1	Genbank	exon	124632	124934	.	+	.	ID=id45549;Parent=rna7406;end_range=124934,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,124632
+KQ474094.1	Genbank	CDS	124632	124934	.	+	0	ID=cds7252;Parent=rna7406;Dbxref=JGIDB:Rhoba1_1_19494,NCBI_GP:KPV71469.1;Name=KPV71469.1;Note=hypothetical protein ACLA_028940;gbkey=CDS;partial=true;product=hypothetical protein;protein_id=KPV71469.1;start_range=.,124632
+KQ474094.1	Genbank	gene	125117	125305	.	-	.	ID=gene7404;Name=RHOBADRAFT_19456;end_range=125305,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19456;partial=true;start_range=.,125117
+KQ474094.1	Genbank	mRNA	125117	125305	.	-	.	ID=rna7407;Parent=gene7404;end_range=125305,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,125117
+KQ474094.1	Genbank	exon	125117	125305	.	-	.	ID=id45550;Parent=rna7407;end_range=125305,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,125117
+KQ474094.1	Genbank	CDS	125117	125305	.	-	0	ID=cds7253;Parent=rna7407;Dbxref=JGIDB:Rhoba1_1_19456,NCBI_GP:KPV71470.1;Name=KPV71470.1;Note=hypothetical protein SCHCODRAFT_61583;gbkey=CDS;product=hypothetical protein;protein_id=KPV71470.1
+KQ474094.1	Genbank	gene	127285	127467	.	-	.	ID=gene7405;Name=RHOBADRAFT_19497;end_range=127467,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19497;partial=true;start_range=.,127285
+KQ474094.1	Genbank	mRNA	127285	127467	.	-	.	ID=rna7408;Parent=gene7405;end_range=127467,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,127285
+KQ474094.1	Genbank	exon	127285	127467	.	-	.	ID=id45551;Parent=rna7408;end_range=127467,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,127285
+KQ474094.1	Genbank	CDS	127285	127467	.	-	0	ID=cds7254;Parent=rna7408;Dbxref=JGIDB:Rhoba1_1_19497,NCBI_GP:KPV71471.1;Name=KPV71471.1;Note=predicted protein;end_range=127467,.;gbkey=CDS;partial=true;product=hypothetical protein;protein_id=KPV71471.1
+KQ474094.1	Genbank	gene	127794	127943	.	+	.	ID=gene7406;Name=RHOBADRAFT_19431;end_range=127943,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19431;partial=true;start_range=.,127794
+KQ474094.1	Genbank	mRNA	127794	127943	.	+	.	ID=rna7409;Parent=gene7406;end_range=127943,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,127794
+KQ474094.1	Genbank	exon	127794	127943	.	+	.	ID=id45552;Parent=rna7409;end_range=127943,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,127794
+KQ474094.1	Genbank	CDS	127794	127943	.	+	0	ID=cds7255;Parent=rna7409;Dbxref=JGIDB:Rhoba1_1_19431,NCBI_GP:KPV71472.1;Name=KPV71472.1;gbkey=CDS;product=hypothetical protein;protein_id=KPV71472.1
+KQ474094.1	Genbank	gene	128022	128402	.	-	.	ID=gene7407;Name=RHOBADRAFT_19432;end_range=128402,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19432;partial=true;start_range=.,128022
+KQ474094.1	Genbank	mRNA	128022	128402	.	-	.	ID=rna7410;Parent=gene7407;end_range=128402,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,128022
+KQ474094.1	Genbank	exon	128022	128402	.	-	.	ID=id45553;Parent=rna7410;end_range=128402,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,128022
+KQ474094.1	Genbank	CDS	128022	128402	.	-	0	ID=cds7256;Parent=rna7410;Dbxref=JGIDB:Rhoba1_1_19432,NCBI_GP:KPV71473.1;Name=KPV71473.1;gbkey=CDS;product=hypothetical protein;protein_id=KPV71473.1
+KQ474094.1	Genbank	gene	128531	128716	.	-	.	ID=gene7408;Name=RHOBADRAFT_19397;end_range=128716,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19397;partial=true;start_range=.,128531
+KQ474094.1	Genbank	mRNA	128531	128716	.	-	.	ID=rna7411;Parent=gene7408;end_range=128716,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,128531
+KQ474094.1	Genbank	exon	128531	128716	.	-	.	ID=id45554;Parent=rna7411;end_range=128716,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,128531
+KQ474094.1	Genbank	CDS	128531	128716	.	-	0	ID=cds7257;Parent=rna7411;Dbxref=JGIDB:Rhoba1_1_19397,NCBI_GP:KPV71474.1;Name=KPV71474.1;Note=hypothetical protein MGL_3949;gbkey=CDS;product=hypothetical protein;protein_id=KPV71474.1
+KQ474094.1	Genbank	gene	133242	133538	.	+	.	ID=gene7409;Name=RHOBADRAFT_19428;end_range=133538,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19428;partial=true;start_range=.,133242
+KQ474094.1	Genbank	mRNA	133242	133538	.	+	.	ID=rna7412;Parent=gene7409;end_range=133538,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,133242
+KQ474094.1	Genbank	exon	133242	133538	.	+	.	ID=id45555;Parent=rna7412;end_range=133538,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,133242
+KQ474094.1	Genbank	CDS	133242	133538	.	+	0	ID=cds7258;Parent=rna7412;Dbxref=JGIDB:Rhoba1_1_19428,NCBI_GP:KPV71475.1;Name=KPV71475.1;Note=hypothetical protein ACLA_028940;gbkey=CDS;partial=true;product=hypothetical protein;protein_id=KPV71475.1;start_range=.,133242
+KQ474094.1	Genbank	gene	133729	133917	.	-	.	ID=gene7410;Name=RHOBADRAFT_19383;end_range=133917,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19383;partial=true;start_range=.,133729
+KQ474094.1	Genbank	mRNA	133729	133917	.	-	.	ID=rna7413;Parent=gene7410;end_range=133917,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,133729
+KQ474094.1	Genbank	exon	133729	133917	.	-	.	ID=id45556;Parent=rna7413;end_range=133917,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,133729
+KQ474094.1	Genbank	CDS	133729	133917	.	-	0	ID=cds7259;Parent=rna7413;Dbxref=JGIDB:Rhoba1_1_19383,NCBI_GP:KPV71476.1;Name=KPV71476.1;Note=hypothetical protein SCHCODRAFT_61583;gbkey=CDS;product=hypothetical protein;protein_id=KPV71476.1
+KQ474094.1	Genbank	gene	135897	136079	.	-	.	ID=gene7411;Name=RHOBADRAFT_19514;end_range=136079,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19514;partial=true;start_range=.,135897
+KQ474094.1	Genbank	mRNA	135897	136079	.	-	.	ID=rna7414;Parent=gene7411;end_range=136079,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,135897
+KQ474094.1	Genbank	exon	135897	136079	.	-	.	ID=id45557;Parent=rna7414;end_range=136079,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,135897
+KQ474094.1	Genbank	CDS	135897	136079	.	-	0	ID=cds7260;Parent=rna7414;Dbxref=JGIDB:Rhoba1_1_19514,NCBI_GP:KPV71477.1;Name=KPV71477.1;Note=predicted protein;end_range=136079,.;gbkey=CDS;partial=true;product=hypothetical protein;protein_id=KPV71477.1
+KQ474094.1	Genbank	gene	136406	136555	.	+	.	ID=gene7412;Name=RHOBADRAFT_19467;end_range=136555,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19467;partial=true;start_range=.,136406
+KQ474094.1	Genbank	mRNA	136406	136555	.	+	.	ID=rna7415;Parent=gene7412;end_range=136555,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,136406
+KQ474094.1	Genbank	exon	136406	136555	.	+	.	ID=id45558;Parent=rna7415;end_range=136555,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,136406
+KQ474094.1	Genbank	CDS	136406	136555	.	+	0	ID=cds7261;Parent=rna7415;Dbxref=JGIDB:Rhoba1_1_19467,NCBI_GP:KPV71478.1;Name=KPV71478.1;gbkey=CDS;product=hypothetical protein;protein_id=KPV71478.1
+KQ474094.1	Genbank	gene	136634	137014	.	-	.	ID=gene7413;Name=RHOBADRAFT_19388;end_range=137014,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19388;partial=true;start_range=.,136634
+KQ474094.1	Genbank	mRNA	136634	137014	.	-	.	ID=rna7416;Parent=gene7413;end_range=137014,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,136634
+KQ474094.1	Genbank	exon	136634	137014	.	-	.	ID=id45559;Parent=rna7416;end_range=137014,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,136634
+KQ474094.1	Genbank	CDS	136634	137014	.	-	0	ID=cds7262;Parent=rna7416;Dbxref=JGIDB:Rhoba1_1_19388,NCBI_GP:KPV71479.1;Name=KPV71479.1;gbkey=CDS;product=hypothetical protein;protein_id=KPV71479.1
+KQ474094.1	Genbank	gene	137143	137328	.	-	.	ID=gene7414;Name=RHOBADRAFT_19401;end_range=137328,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19401;partial=true;start_range=.,137143
+KQ474094.1	Genbank	mRNA	137143	137328	.	-	.	ID=rna7417;Parent=gene7414;end_range=137328,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,137143
+KQ474094.1	Genbank	exon	137143	137328	.	-	.	ID=id45560;Parent=rna7417;end_range=137328,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,137143
+KQ474094.1	Genbank	CDS	137143	137328	.	-	0	ID=cds7263;Parent=rna7417;Dbxref=JGIDB:Rhoba1_1_19401,NCBI_GP:KPV71480.1;Name=KPV71480.1;Note=hypothetical protein MGL_3949;gbkey=CDS;product=hypothetical protein;protein_id=KPV71480.1
+KQ474094.1	Genbank	gene	141853	142149	.	+	.	ID=gene7415;Name=RHOBADRAFT_19481;end_range=142149,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19481;partial=true;start_range=.,141853
+KQ474094.1	Genbank	mRNA	141853	142149	.	+	.	ID=rna7418;Parent=gene7415;end_range=142149,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,141853
+KQ474094.1	Genbank	exon	141853	142149	.	+	.	ID=id45561;Parent=rna7418;end_range=142149,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,141853
+KQ474094.1	Genbank	CDS	141853	142149	.	+	0	ID=cds7264;Parent=rna7418;Dbxref=JGIDB:Rhoba1_1_19481,NCBI_GP:KPV71481.1;Name=KPV71481.1;Note=hypothetical protein ACLA_028940;gbkey=CDS;partial=true;product=hypothetical protein;protein_id=KPV71481.1;start_range=.,141853
+KQ474094.1	Genbank	gene	142340	142528	.	-	.	ID=gene7416;Name=RHOBADRAFT_19435;end_range=142528,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19435;partial=true;start_range=.,142340
+KQ474094.1	Genbank	mRNA	142340	142528	.	-	.	ID=rna7419;Parent=gene7416;end_range=142528,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,142340
+KQ474094.1	Genbank	exon	142340	142528	.	-	.	ID=id45562;Parent=rna7419;end_range=142528,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,142340
+KQ474094.1	Genbank	CDS	142340	142528	.	-	0	ID=cds7265;Parent=rna7419;Dbxref=JGIDB:Rhoba1_1_19435,NCBI_GP:KPV71482.1;Name=KPV71482.1;Note=hypothetical protein SCHCODRAFT_61583;gbkey=CDS;product=hypothetical protein;protein_id=KPV71482.1
+KQ474094.1	Genbank	gene	144509	144691	.	-	.	ID=gene7417;Name=RHOBADRAFT_19505;end_range=144691,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19505;partial=true;start_range=.,144509
+KQ474094.1	Genbank	mRNA	144509	144691	.	-	.	ID=rna7420;Parent=gene7417;end_range=144691,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,144509
+KQ474094.1	Genbank	exon	144509	144691	.	-	.	ID=id45563;Parent=rna7420;end_range=144691,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,144509
+KQ474094.1	Genbank	CDS	144509	144691	.	-	0	ID=cds7266;Parent=rna7420;Dbxref=JGIDB:Rhoba1_1_19505,NCBI_GP:KPV71483.1;Name=KPV71483.1;Note=predicted protein;end_range=144691,.;gbkey=CDS;partial=true;product=hypothetical protein;protein_id=KPV71483.1
+KQ474094.1	Genbank	gene	145018	145167	.	+	.	ID=gene7418;Name=RHOBADRAFT_19380;end_range=145167,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19380;partial=true;start_range=.,145018
+KQ474094.1	Genbank	mRNA	145018	145167	.	+	.	ID=rna7421;Parent=gene7418;end_range=145167,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,145018
+KQ474094.1	Genbank	exon	145018	145167	.	+	.	ID=id45564;Parent=rna7421;end_range=145167,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,145018
+KQ474094.1	Genbank	CDS	145018	145167	.	+	0	ID=cds7267;Parent=rna7421;Dbxref=JGIDB:Rhoba1_1_19380,NCBI_GP:KPV71484.1;Name=KPV71484.1;gbkey=CDS;product=hypothetical protein;protein_id=KPV71484.1
+KQ474094.1	Genbank	gene	145246	145626	.	-	.	ID=gene7419;Name=RHOBADRAFT_19451;end_range=145626,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19451;partial=true;start_range=.,145246
+KQ474094.1	Genbank	mRNA	145246	145626	.	-	.	ID=rna7422;Parent=gene7419;end_range=145626,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,145246
+KQ474094.1	Genbank	exon	145246	145626	.	-	.	ID=id45565;Parent=rna7422;end_range=145626,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,145246
+KQ474094.1	Genbank	CDS	145246	145626	.	-	0	ID=cds7268;Parent=rna7422;Dbxref=JGIDB:Rhoba1_1_19451,NCBI_GP:KPV71485.1;Name=KPV71485.1;gbkey=CDS;product=hypothetical protein;protein_id=KPV71485.1
+KQ474094.1	Genbank	gene	145755	145940	.	-	.	ID=gene7420;Name=RHOBADRAFT_19445;end_range=145940,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19445;partial=true;start_range=.,145755
+KQ474094.1	Genbank	mRNA	145755	145940	.	-	.	ID=rna7423;Parent=gene7420;end_range=145940,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,145755
+KQ474094.1	Genbank	exon	145755	145940	.	-	.	ID=id45566;Parent=rna7423;end_range=145940,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,145755
+KQ474094.1	Genbank	CDS	145755	145940	.	-	0	ID=cds7269;Parent=rna7423;Dbxref=JGIDB:Rhoba1_1_19445,NCBI_GP:KPV71486.1;Name=KPV71486.1;Note=hypothetical protein MGL_3949;gbkey=CDS;product=hypothetical protein;protein_id=KPV71486.1
+KQ474094.1	Genbank	gene	148411	149063	.	-	.	ID=gene7421;Name=RHOBADRAFT_65814;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_65814
+KQ474094.1	Genbank	mRNA	148411	149063	.	-	.	ID=rna7424;Parent=gene7421;gbkey=mRNA;product=hypothetical protein
+KQ474094.1	Genbank	exon	148411	149063	.	-	.	ID=id45567;Parent=rna7424;gbkey=mRNA;product=hypothetical protein
+KQ474094.1	Genbank	CDS	148570	148749	.	-	0	ID=cds7270;Parent=rna7424;Dbxref=JGIDB:Rhoba1_1_65814,NCBI_GP:KPV71487.1;Name=KPV71487.1;Note=predicted protein;gbkey=CDS;product=hypothetical protein;protein_id=KPV71487.1
+KQ474094.1	Genbank	gene	150467	150763	.	+	.	ID=gene7422;Name=RHOBADRAFT_19414;end_range=150763,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19414;partial=true;start_range=.,150467
+KQ474094.1	Genbank	mRNA	150467	150763	.	+	.	ID=rna7425;Parent=gene7422;end_range=150763,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,150467
+KQ474094.1	Genbank	exon	150467	150763	.	+	.	ID=id45568;Parent=rna7425;end_range=150763,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,150467
+KQ474094.1	Genbank	CDS	150467	150763	.	+	0	ID=cds7271;Parent=rna7425;Dbxref=JGIDB:Rhoba1_1_19414,NCBI_GP:KPV71488.1;Name=KPV71488.1;Note=hypothetical protein ACLA_028940;gbkey=CDS;partial=true;product=hypothetical protein;protein_id=KPV71488.1;start_range=.,150467
+KQ474094.1	Genbank	gene	150954	151142	.	-	.	ID=gene7423;Name=RHOBADRAFT_19418;end_range=151142,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19418;partial=true;start_range=.,150954
+KQ474094.1	Genbank	mRNA	150954	151142	.	-	.	ID=rna7426;Parent=gene7423;end_range=151142,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,150954
+KQ474094.1	Genbank	exon	150954	151142	.	-	.	ID=id45569;Parent=rna7426;end_range=151142,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,150954
+KQ474094.1	Genbank	CDS	150954	151142	.	-	0	ID=cds7272;Parent=rna7426;Dbxref=JGIDB:Rhoba1_1_19418,NCBI_GP:KPV71489.1;Name=KPV71489.1;Note=hypothetical protein SCHCODRAFT_61583;gbkey=CDS;product=hypothetical protein;protein_id=KPV71489.1
+KQ474094.1	Genbank	gene	153123	153305	.	-	.	ID=gene7424;Name=RHOBADRAFT_19430;end_range=153305,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19430;partial=true;start_range=.,153123
+KQ474094.1	Genbank	mRNA	153123	153305	.	-	.	ID=rna7427;Parent=gene7424;end_range=153305,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,153123
+KQ474094.1	Genbank	exon	153123	153305	.	-	.	ID=id45570;Parent=rna7427;end_range=153305,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,153123
+KQ474094.1	Genbank	CDS	153123	153305	.	-	0	ID=cds7273;Parent=rna7427;Dbxref=JGIDB:Rhoba1_1_19430,NCBI_GP:KPV71490.1;Name=KPV71490.1;Note=predicted protein;end_range=153305,.;gbkey=CDS;partial=true;product=hypothetical protein;protein_id=KPV71490.1
+KQ474094.1	Genbank	gene	153632	153781	.	+	.	ID=gene7425;Name=RHOBADRAFT_19455;end_range=153781,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19455;partial=true;start_range=.,153632
+KQ474094.1	Genbank	mRNA	153632	153781	.	+	.	ID=rna7428;Parent=gene7425;end_range=153781,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,153632
+KQ474094.1	Genbank	exon	153632	153781	.	+	.	ID=id45571;Parent=rna7428;end_range=153781,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,153632
+KQ474094.1	Genbank	CDS	153632	153781	.	+	0	ID=cds7274;Parent=rna7428;Dbxref=JGIDB:Rhoba1_1_19455,NCBI_GP:KPV71491.1;Name=KPV71491.1;gbkey=CDS;product=hypothetical protein;protein_id=KPV71491.1
+KQ474094.1	Genbank	gene	153860	154240	.	-	.	ID=gene7426;Name=RHOBADRAFT_19439;end_range=154240,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19439;partial=true;start_range=.,153860
+KQ474094.1	Genbank	mRNA	153860	154240	.	-	.	ID=rna7429;Parent=gene7426;end_range=154240,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,153860
+KQ474094.1	Genbank	exon	153860	154240	.	-	.	ID=id45572;Parent=rna7429;end_range=154240,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,153860
+KQ474094.1	Genbank	CDS	153860	154240	.	-	0	ID=cds7275;Parent=rna7429;Dbxref=JGIDB:Rhoba1_1_19439,NCBI_GP:KPV71492.1;Name=KPV71492.1;gbkey=CDS;product=hypothetical protein;protein_id=KPV71492.1
+KQ474094.1	Genbank	gene	154369	154554	.	-	.	ID=gene7427;Name=RHOBADRAFT_19413;end_range=154554,.;gbkey=Gene;gene_biotype=protein_coding;locus_tag=RHOBADRAFT_19413;partial=true;start_range=.,154369
+KQ474094.1	Genbank	mRNA	154369	154554	.	-	.	ID=rna7430;Parent=gene7427;end_range=154554,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,154369
+KQ474094.1	Genbank	exon	154369	154554	.	-	.	ID=id45573;Parent=rna7430;end_range=154554,.;gbkey=mRNA;partial=true;product=hypothetical protein;start_range=.,154369
+KQ474094.1	Genbank	CDS	154369	154554	.	-	0	ID=cds7276;Parent=rna7430;Dbxref=JGIDB:Rhoba1_1_19413,NCBI_GP:KPV71493.1;Name=KPV71493.1;Note=hypothetical protein MGL_3949;gbkey=CDS;product=hypothetical protein;protein_id=KPV71493.1

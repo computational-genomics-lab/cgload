@@ -3962,3 +3962,30 @@ genes can change in their first residue.
 with the check and 16.6 s without, medians of three; *Drosophila melanogaster*
 (30,802) 71.8 s and 66.7 s, once each. Peak memory did not change. Tested in
 `tests/test_sequence_check.py`.
+
+## D-135 — NCBI's GenBank GFF3 is the `refseq` dialect
+
+**The cause.** `load`, `check`, `sync` and `portal` refused the GFF3 of a GenBank
+assembly (GCA_) with "no confident match" unless its organism file said
+`dialect = "refseq"`. NCBI writes GCA_ and GCF_ files with one program, and both
+say `#!processor NCBI annotwriter`, but column 2 of a GCA_ file names the archive
+that holds the record: `Genbank`, `EMBL` or `DDBJ`, not `RefSeq`. No profile
+claimed those values.
+
+**The decision.** The `refseq` profile claims the three values. Nothing else in it
+changes, and it keeps its name, which organism files already use. As for its
+other values, confidence is high when NCBI's header is there and low when it is
+not. A profile of its own was rejected: it would have been a copy, to be kept
+the same. So was accepting any file with NCBI's header whatever its column 2
+says: a value nobody has looked at is still refused, not guessed at (D-013).
+
+**`Genbank` and `GenBank` stay separate.** `Genbank` is what NCBI writes in GFF3.
+`GenBank`, with a capital B, is what cgload's flat-file tokenizer puts on the
+features it makes, and selects the `genbank` profile, whose parents are computed
+and must each carry the rule that found them (D-032). A GFF3 states its parents.
+Matching without regard to case would let both profiles claim both kinds of
+file, and every one would be refused as ambiguous. Values are matched exactly.
+
+**Tested** on contig KQ474094.1 of *Rhodotorula graminis* WP1 (GCA_001329695.1),
+in `tests/test_parsers.py` and `tests/test_export_db.py`. The whole genome, 67,720
+features on 26 sequences, loads with no dialect set and passes `cgload verify`.
