@@ -114,13 +114,12 @@ def test_every_command_and_option_shown_exists(page):
 def test_the_readme_is_short_and_keeps_what_a_new_user_needs():
     text = README.read_text()
     assert len(text.splitlines()) <= 225  # about 200, from 636
-    for kept in ("## Install", "## On main, not in v0.14.0", "## Try it with a small genome",
+    for kept in ("## Install", "## Try it with a small genome",
                  "### Step 1.", "### Step 5.", "### Correct a genome's name",
                  "## If something goes wrong", "## Citing cgload",
-                 'cgload@v0.14.0"', "swh:1:rel:b641567aaee101c4040f375e5b8bac2f894109b3",
-                 "python -m cgload", "--no-blast", "<your-network>/24"):
+                 'cgload@v0.15.0"', "python -m cgload", "--no-blast", "<your-network>/24"):
         assert kept in text, kept
-    assert "(not in v0.14.0)" not in text and "192.168." not in text
+    assert "192.168." not in text
     # Each of these is one link away.
     for page in ("docs/how-it-works.md#the-checks", "docs/known-limitations.md",
                  "docs/many-genomes.md", "docs/commands.md", "docs/advanced.md",

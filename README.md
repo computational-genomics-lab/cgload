@@ -9,8 +9,8 @@ on the web for people to search, browse and download.**
 product or GO term, gene models, a genome browser, sequences, BLAST and a JSON
 API. See it with the paper's 30 RefSeq genomes at http://cgload.eumicrobedb.org.
 
-**Contents:** [Install](#install) · [On main, not in v0.14.0](#on-main-not-in-v0140) ·
-[Try it](#try-it-with-a-small-genome) · [Your genomes, step by step](#your-genomes-step-by-step) ·
+**Contents:** [Install](#install) · [Try it](#try-it-with-a-small-genome) ·
+[Your genomes, step by step](#your-genomes-step-by-step) ·
 [If something goes wrong](#if-something-goes-wrong) · [More](#more) · [Citing](#citing-cgload)
 
 ## Install
@@ -25,37 +25,16 @@ pip install git+https://github.com/computational-genomics-lab/cgload
 cgload --version
 ```
 
-This installs main, version 0.15.0.dev0, with the unreleased changes listed
-[below](#on-main-not-in-v0140). The paper describes release 0.14.0; to install
-exactly that one:
+This installs the newest version; [CHANGELOG.md](CHANGELOG.md) says what each
+version changed. The paper describes release 0.15.0; to install exactly that
+one:
 
 ```console
-pip install "git+https://github.com/computational-genomics-lab/cgload@v0.14.0"
+pip install "git+https://github.com/computational-genomics-lab/cgload@v0.15.0"
 ```
 
 The database is one SQLite file; for PostgreSQL see
 [docs/advanced.md](docs/advanced.md#postgresql-instead-of-sqlite).
-
-## On main, not in v0.14.0
-
-From [CHANGELOG.md](CHANGELOG.md), "Unreleased":
-
-- `cgload check`, which tests genome files without loading them (step 2).
-- The sequence check in `load`, `sync`, `portal` and `verify` (a new outcome,
-  WARN): do the genes fit the DNA? `--strict-sequence` refuses a genome whose
-  genes do not.
-- Two rules that judge each sequence (the second from 10 failing CDSs and 5%)
-  and name a contig holding another's genes, with counts and the rule that fired.
-- A coding sequence that ends at the very end of a contig is not tested there.
-- The portal reads NCBI's `start_range`/`end_range`: no M for a missing start.
-- Strains from FASTA headers lose a trailing `contig_1`, `unitig_5`, `LG01` or
-  `seq_1`, and a lone `strain` or `isolate`.
-- `check` and `portal` read a sheet ending in `.txt` or `.tab`, as `sync` does;
-  `--help` says `--db-url` defaults to `$CGLOAD_DB_URL`, else `./cgload.db`.
-- NCBI's GFF3 for GenBank assemblies (GCA_) loads as it is; v0.14.0 needs
-  `dialect = "refseq"` for these files.
-- Correct micromamba checksums: in v0.14.0, `cgload portal` cannot install
-  BLAST+, so install it by hand.
 
 ## Try it with a small genome
 
@@ -209,9 +188,8 @@ misses, are in [docs/known-limitations.md](docs/known-limitations.md#genes-that-
 
 ## Citing cgload
 
-Please cite the version you used. Release 0.14.0, the one the paper
-describes, is archived at Software Heritage,
-swh:1:rel:b641567aaee101c4040f375e5b8bac2f894109b3; release 0.7.0 is archived
+Please cite the version you used. Release 0.15.0, the one the paper
+describes, is archived at Software Heritage; release 0.7.0 is archived
 at Zenodo, https://doi.org/10.5281/zenodo.24683469, and at Software Heritage,
 swh:1:rel:fd41bfa40462d1146332d28d60ea303bd1a93f9e.
 [CITATION.cff](CITATION.cff) gives the details. The results of the paper's

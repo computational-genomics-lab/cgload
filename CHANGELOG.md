@@ -2,11 +2,13 @@
 
 Decisions referred to as D-0xx are in [docs/decisions.md](docs/decisions.md).
 
-## Unreleased
+## 0.15.0 (23 December 2026)
 
 Whether the genes fit the DNA, after genomes whose contigs a script had renamed
-loaded with every check passed and their genes on the wrong contigs. Main is
-version 0.15.0.dev0; release 0.14.0 is the one the paper describes.
+loaded with every check passed and their genes on the wrong contigs. This is
+the version the paper describes; it takes the place of 0.14.0, whose `cgload
+portal` could not install BLAST+. For a file that 0.14.0 reads, the features
+stored, the counts that check them and the schema are the same.
 
 ### Added
 
@@ -53,8 +55,6 @@ version 0.15.0.dev0; release 0.14.0 is the one the paper describes.
 - `sync` and `portal` do not say "every check passed" of a genome that the
   sequence check warned about, and name such genomes at the end.
 - `cgload scan` ends by pointing to `cgload check`.
-- The version on main is 0.15.0.dev0, so that `cgload --version` does not call
-  unreleased code 0.14.0.
 - The warning for a sequence names, for each test it fails, what was found and
   the rule that fired, instead of restating both rules in one sentence:
   `chr_6: 32 of 235 CDSs without a start codon (13.6%), vs 0.0% on other
@@ -63,10 +63,8 @@ version 0.15.0.dev0; release 0.14.0 is the one the paper describes.
 - `--help` of every command that takes `--db-url` (`stats`, `verify`, `index`,
   `serve`, `load` and the rest) says it defaults to `$CGLOAD_DB_URL`, else
   `./cgload.db`; most said only `$CGLOAD_DB_URL`.
-- The README is cut from 636 lines to about 220, for a new user: install (with
-  `@v0.14.0` for the paper's release), one list of what main has that v0.14.0
-  does not (in place of marks scattered through the text), a small genome to
-  try, the five steps, the sheet, what to do when something goes wrong (one
+- The README is cut from 636 lines to about 200, for a new user: install (with
+  `@v0.15.0` for the paper's release), a small genome to try, the five steps, the sheet, what to do when something goes wrong (one
   row for any failed BLAST+ install), and citing. The rest moved, each one link
   away: why, the checks, the formats read, the sequence on disk, what is out of
   scope and the design notes to docs/how-it-works.md (new); commands and `query`
@@ -76,14 +74,12 @@ version 0.15.0.dev0; release 0.14.0 is the one the paper describes.
   docs/python.md. A test checks that every link in the README (and in the pages
   it sends people to) resolves, heading included, and that every command and
   option the README shows is in `--help`.
-- The README gives one way, step by step: install (release 0.14.0 with
-  `@v0.14.0`, or main), put each genome's files in a folder, check them
+- The README gives one way, step by step: install, put each genome's files in a folder, check them
   (`scan`, `check`), load them (`sync --prune`), start the portal (`portal`), and
   add, update or delete a genome by changing the folder and running the same
   two commands. It used to give several ways to do each job. Correcting names in
   a sheet says to sync the sheet from then on (syncing the folder would undo
-  the corrections), and a test runs those commands as written. A short list
-  says what main has that v0.14.0 does not.
+  the corrections), and a test runs those commands as written.
 
 ### Fixed
 

@@ -42,7 +42,7 @@ cgload blastdb   build and check the portal's BLAST databases
 cgload serve     the web portal; read-only
 ```
 
-`cgload check` is not in v0.14.0. Running each stage by hand, instead of
+`cgload check` came with 0.15.0. Running each stage by hand, instead of
 `sync` and `portal`, is in [advanced.md](advanced.md#one-command-at-a-time).
 
 ## Asking the database: `cgload query`

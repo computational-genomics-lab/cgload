@@ -6,7 +6,7 @@ From Python, ``cgload.open("cgload.db")`` reads a loaded database (D-128); see
 
 __all__ = ["__version__", "open"]
 
-__version__ = "0.15.0.dev0"
+__version__ = "0.15.0"
 
 
 def open(location, *, data_dir=None):  # noqa: A001 - like gzip.open and tarfile.open
