@@ -11,6 +11,9 @@ license: MIT
 version: "0.15.0"
 date-released: 2026-12-23
 identifiers:
+  - type: swh
+    value: "swh:1:rel:35c57e43c4539ddeebc2d48a8f03ae648cd9643d"
+    description: "Release 0.15.0, the version the paper describes, at Software Heritage"
   - type: doi
     value: 10.5281/zenodo.24683469
     description: "The source of release 0.7.0, at Zenodo"

@@ -10,8 +10,8 @@ repository's git history and can be checked there.
 
 ## Which model, and how it was used
 
-Claude (Anthropic), from 20 August to 16 December 2026, mainly the model
-Claude Opus 5.5. The model worked on a copy of the repository and could not
+Claude (Anthropic), from 20 August to 23 December 2026, mainly the model
+Claude Opus 5.5, and from 22 December Claude Opus 5.6. The model worked on a copy of the repository and could not
 reach the lab server: every benchmark run was started by the authors on that
 server, and the authors sent the results back to the model. Every commit the
 model made names the first author as its author (git names Claude as the
@@ -29,11 +29,12 @@ before the trailer was used; the model versions used for them were not
 recorded. The other two are small edits by the authors on 10 and 12 November
 2026 (the full text of the MIT licence, and the removal of internal review
 notes). The commits that the model wrote after `v0.2.2` carry the trailer too:
-up to version 0.14.0, the one the paper describes (with the portal, BLAST,
+up to version 0.15.0, the one the paper describes (with the portal, BLAST,
 `cgload portal`, the genome summaries, `cgload gene2go`, the exit status of
 `verify`, the portal's additions of versions 0.8.0 to 0.12.0, the Python
-interface of 0.13.0 and the loading of many genomes of 0.14.0), 124 of the 137
-commits carry one, 121 of them naming Claude Opus 5.5.
+interface of 0.13.0, the loading of many genomes of 0.14.0 and the sequence
+check of 0.15.0), 138 of the 151 commits carry one, 131 of them naming Claude
+Opus 5.5 and four Claude Opus 5.6.
 
 ## What the model did
 
@@ -98,6 +99,16 @@ commits carry one, 121 of them naming Claude Opus 5.5.
   test on their server, with the script the model wrote for it, and the paper
   reports their run (Additional file 1, Text S3.11; Table S16 of Additional
   file 2); the model's run is in the repository's history (commit 83ab244).
+  From 17 to 23 December, after the same colleague had loaded genomes whose
+  contigs a script had renamed, and every check had passed with genes on the
+  wrong contigs, the authors asked for a check that sees it. The model wrote
+  the check of the coding sequences against the assembly, `cgload check` and
+  the thresholds, which it set from measurements on the authors' genomes (D-134),
+  with their tests; corrected the checksums with which `cgload portal` installs
+  BLAST+, faults on Windows and the names read from FASTA headers; let NCBI's
+  GenBank GFF3 load without a setting (D-135); and rewrote the README
+  (version 0.15.0). It then loaded the repository's test annotations with 0.14.0
+  and 0.15.0 and found the stored rows the same wherever both load the file.
 - **The census and the benchmark.** It helped write the census scripts
   (`survey/`). It drafted the benchmark protocol (`benchmark/PROTOCOL.md`) with
   the authors, wrote the benchmark scripts and their tests (`benchmark/`), wrote
@@ -138,7 +149,10 @@ commits carry one, 121 of them naming Claude Opus 5.5.
   whose detail Additional file 1 keeps, to stay under 4,000 words. On
   16 December it put the authors' run of that test in place of its own, and
   corrected the small inconsistencies that a reading of the whole manuscript
-  found; the authors reviewed both.
+  found; the authors reviewed both. From
+  17 to 23 December it drafted answers to a co-author's comments on the
+  manuscript and the edits they led to, and the changes that describe version
+  0.15.0; the first author reviewed them and made them in the document.
 - **Checking.** It checked every number in the manuscript against the results
   with a script, and searched the literature for related tools. On 11 and 23
   November 2026 the authors asked it to review the draft, and then the
@@ -177,7 +191,7 @@ result in the paper comes from those runs (`paper/data/benchmark-run-2.2/`,
 `paper/data/columns-v0.2.2/`, `paper/data/portal-v0.3.0/`,
 `paper/data/blast-v0.4.0/`, `paper/data/blast-v0.4.1/` and, after the
 benchmark, `paper/data/gffbase-v0.7.1/` and `paper/data/sync-v0.14.0/`). The
-test suite (844 tests, and 33 more for the
+test suite (949 tests, and 33 more for the
 benchmark) runs in continuous integration on every push, on Linux, macOS and
 Windows. The authors reviewed the code, the
 results and the text, and are responsible for them.

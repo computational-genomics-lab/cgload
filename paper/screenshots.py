@@ -45,6 +45,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 import time
 import urllib.error
 import urllib.request
@@ -352,6 +353,14 @@ def summary_figure(source: Path, out: Path, env: dict) -> None:
             server.wait(timeout=30)
 
 
+def wrapped(text: str, columns: int = 105) -> list[str]:
+    """A printed line, broken between words where the panel ends, as a narrow
+    terminal would; the rest of it is indented a little more than the line."""
+    indent = " " * (len(text) - len(text.lstrip()) + 4)
+    return textwrap.wrap(text, columns, subsequent_indent=indent, drop_whitespace=True,
+                         break_long_words=False, break_on_hyphens=False) or [""]
+
+
 def compose(panels: list, out: Path, name: str, *, letters: bool = True) -> None:
     """Stack the panels, lettered a, b, c, at the journal's full width. A panel is
     a photograph (its path) or the lines a command printed (a list of strings),
@@ -360,6 +369,8 @@ def compose(panels: list, out: Path, name: str, *, letters: bool = True) -> None
     gap, label = 0.12, 0.16 if letters else 0.0  # inches
     width = FULL_WIDTH - label                  # the panels; the letters take the rest
     size, pad = 7, 0.08                         # text panels: points, inches
+    panels = [panel if isinstance(panel, Path) else
+              [part for text in panel for part in wrapped(text)] for panel in panels]
     line = size * 1.3 / 72                      # inches per line of text
     heights = []
     for panel in panels:

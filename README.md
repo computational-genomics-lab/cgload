@@ -189,7 +189,8 @@ misses, are in [docs/known-limitations.md](docs/known-limitations.md#genes-that-
 ## Citing cgload
 
 Please cite the version you used. Release 0.15.0, the one the paper
-describes, is archived at Software Heritage; release 0.7.0 is archived
+describes, is archived at Software Heritage,
+swh:1:rel:35c57e43c4539ddeebc2d48a8f03ae648cd9643d; release 0.7.0 is archived
 at Zenodo, https://doi.org/10.5281/zenodo.24683469, and at Software Heritage,
 swh:1:rel:fd41bfa40462d1146332d28d60ea303bd1a93f9e.
 [CITATION.cff](CITATION.cff) gives the details. The results of the paper's

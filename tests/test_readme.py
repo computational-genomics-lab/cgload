@@ -117,7 +117,8 @@ def test_the_readme_is_short_and_keeps_what_a_new_user_needs():
     for kept in ("## Install", "## Try it with a small genome",
                  "### Step 1.", "### Step 5.", "### Correct a genome's name",
                  "## If something goes wrong", "## Citing cgload",
-                 'cgload@v0.15.0"', "python -m cgload", "--no-blast", "<your-network>/24"):
+                 'cgload@v0.15.0"', "swh:1:rel:35c57e43c4539ddeebc2d48a8f03ae648cd9643d",
+                 "python -m cgload", "--no-blast", "<your-network>/24"):
         assert kept in text, kept
     assert "192.168." not in text
     # Each of these is one link away.

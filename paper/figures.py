@@ -224,7 +224,7 @@ def arrow(axis, start, end, colour=MUTED):
 def figure_design(out: Path) -> None:
     """Figure 1: every step of a load and of `verify`, with what stops each and
     what each writes. The step numbers 1 to 9 are those of the paper's list."""
-    width, height = FULL_WIDTH, 7.85
+    width, height = FULL_WIDTH, 8.16
     figure = plt.figure(figsize=(width, height))
     axis = figure.add_axes((0, 0, 1, 1))
     axis.set_xlim(0, width)
@@ -371,8 +371,10 @@ def figure_design(out: Path) -> None:
          "with its checksum, and a row per file and per sequence.",
          "the assembly is already loaded, unless --force",
          "organism, strain, assembly, source_file, sequence_region"),
-        ("Write the features", "Bulk insert: one row per segment, each with its bin.",
-         "a sequence the FASTA lacks; a row past the end of a linear sequence",
+        ("Write the features", "Read each CDS from the assembly and warn if the genes do "
+         "not fit it. Bulk insert: one row per segment, each with its bin.",
+         "a sequence the FASTA lacks; a row past the end of a linear sequence; with "
+         "--strict-sequence, that warning",
          "feature"),
         ("Link the parents", "Second pass: point each child at its parent's first row.",
          "a stated parent with no stored row", "feature.parent_id"),
@@ -443,35 +445,38 @@ def figure_design(out: Path) -> None:
     y -= pad_top + pad_bottom + 2 * line + 0.12
 
     # --- b: verify -----------------------------------------------------------------
-    heading(y, "b", "cgload verify, at any later time: five tiers")
+    heading(y, "b", "cgload verify, at any later time: six tiers")
     y -= 0.22
     tiers = [
         ("Source count", "The independent count of the file equals the database's."),
         ("Parent links", "Every feature the file gives a parent has a stored link."),
         ("Stored assembly", "FASTA and index present, SHA-256 as at the load."),
+        ("Sequence check", "CDSs begin with a start codon, end with a stop codon, have no "
+         "stop inside."),
         ("Cross-parser (optional)", "Counts per type in the GFF3 equal those of a "
          "GenBank file."),
         ("Reference (optional)", "Counts per type equal NCBI's published totals."),
     ]
-    rows = [[(title, INK, "bold")] + [(text, INK, "normal") for text in wrap(body, room)]
+    w_t = (right - left - (len(tiers) - 1) * gap) / len(tiers)
+    rows = [[(text, INK, "bold") for text in wrap(title, w_t - 2 * pad, "bold")]
+            + [(text, INK, "normal") for text in wrap(body, w_t - 2 * pad)]
             for title, body in tiers]
-    # (the same column width and wrap as the five checks of panel a)
     h_t = pad_top + pad_bottom + max(len(r) for r in rows) * line
     for i, block in enumerate(rows):
-        x = left + i * (w_r + gap)
-        rect(x, y, w_r, h_t, CHECK)
+        x = left + i * (w_t + gap)
+        rect(x, y, w_t, h_t, CHECK)
         write(x + pad, y, block)
     y -= h_t + 0.06
-    axis.text(left, y, "The tiers compare counts. They cannot tell which feature is "
-              "which: a renamed feature, a wrong parent or a changed value keeps every "
-              "count.", ha="left", va="top", fontsize=SMALL, color=INK2)
+    axis.text(left, y, "Counts cannot tell which feature is which: a renamed feature, "
+              "a wrong parent or a changed value keeps every count.", ha="left", va="top",
+              fontsize=SMALL, color=INK2)
     y -= line
-    axis.text(left, y, "Each tier prints PASS, FAIL, or why it could not run, and the last line "
-              "says PASS, FAIL or INCOMPLETE.", ha="left", va="top", fontsize=SMALL,
-              color=INK2)
+    axis.text(left, y, "Each tier prints PASS, FAIL, or why it could not run; the sequence "
+              "check prints WARN when too many CDSs do not fit.", ha="left", va="top",
+              fontsize=SMALL, color=INK2)
     y -= line
     axis.text(left, y, "verify exits with status 2 if a tier fails, 3 if none fails but a tier "
-              "that applies could not run, and 0 only if every tier that applies passed.",
+              "that applies could not run, and 0 otherwise; WARN alone leaves it 0.",
               ha="left", va="top", fontsize=SMALL, color=INK2)
     print(f"Figure 1: {y - line - 0.05:.2f} in to spare")
     save(figure, out, "fig1")
