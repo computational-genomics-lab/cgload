@@ -21,8 +21,10 @@ BENCH = HERE.parent
 FIXTURES = BENCH.parent / "tests" / "fixtures"
 sys.path.insert(0, str(BENCH))
 
+import benchcommon as bc  # noqa: E402
 import compare  # noqa: E402
 import gffmodel  # noqa: E402
+import run_cgload  # noqa: E402
 import truth  # noqa: E402
 
 HARD = (
@@ -487,3 +489,51 @@ def test_gffutils_keeps_the_pombe_products_it_was_charged_with_changing(tmp_path
     run_gffutils.extract(db, stored)
     result = compare.compare(before, stored)
     assert result["totals"]["kept"] == result["totals"]["truth"] == 5, result["examples"]
+
+
+# --- the verify tiers a result table records -------------------------------
+# cgload 0.15.0 added the sequence check (D-134), whose outcome can be WARN.
+# `tiers` knew PASS, FAIL and ---- only, so a warning was read as absent.
+
+REPORT_WITH_A_WARNING = (
+    "cgload verify: GCF_000240135.3\n"
+    "  source count      PASS  27,135 rows, 26,776 features\n"
+    "  parent edges      PASS  25,994 links\n"
+    "  stored assembly   PASS  unchanged\n"
+    "  cross-parser      ----  does not apply: no --against\n"
+    "  sequence check    WARN  93.1% of 6,002 start with a start codon."
+    " Most failures on NC_001138.5 (87 of 222)\n"
+    "PASS, WITH A WARNING: every check that applies ran, and none failed\n"
+)
+
+
+def test_a_warning_tier_is_read_and_not_lost():
+    found = bc.tiers(REPORT_WITH_A_WARNING)
+    assert found["sequence check"] == "warn"
+    assert found["source count"] == "pass"
+    assert found["parent edges"] == "pass"
+    assert found["stored assembly"] == "pass"
+    assert found["cross-parser"] == "skipped"
+
+
+def test_the_worst_outcome_stands_when_several_files_have_one_tier():
+    # One tier per annotation file, as `verify` writes it for a genome with two.
+    both = (
+        "  sequence check [a.gff3]  PASS  every check passed\n"
+        "  sequence check [b.gff3]  WARN  41.0% of 500 start with a start codon\n"
+    )
+    assert bc.tiers(both)["sequence check"] == "warn"
+    # The order of the files must not change the answer.
+    swapped = "\n".join(reversed(both.strip().splitlines()))
+    assert bc.tiers(swapped)["sequence check"] == "warn"
+    # A failure still beats a warning.
+    with_fail = both + "  sequence check [c.gff3]  FAIL  the assembly changed\n"
+    assert bc.tiers(with_fail)["sequence check"] == "fail"
+
+
+def test_the_scale_table_has_a_column_for_the_sequence_check():
+    assert "tier_sequence_check" in run_cgload.COLUMNS
+    # Every tier the runner reads must have a column, or the run stops.
+    for name in ("source count", "parent edges", "stored assembly", "cross-parser",
+                 "sequence check"):
+        assert "tier_" + bc.safe_name(name) in run_cgload.COLUMNS

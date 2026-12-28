@@ -116,7 +116,14 @@ def safe_name(text: str) -> str:
 
 
 #: A verify tier line: two spaces, the name, the outcome, the detail.
-TIER = re.compile(r"^  (\S.*?)\s{2,}(PASS|FAIL|----)\s{2}(.*)$")
+#: WARN is the sequence check's outcome when the genes do not fit the DNA
+#: (D-134): verify still exits 0, so without WARN here the tier was read as
+#: absent and the warning was lost without a message.
+TIER = re.compile(r"^  (\S.*?)\s{2,}(PASS|FAIL|WARN|----)\s{2}(.*)$")
+
+#: Which outcome stands when several files each have the same tier. A failure
+#: beats a warning, and a warning beats a pass or a skip: the worst is kept.
+_TIER_RANK = {"fail": 3, "warn": 2}
 
 
 def tiers(text: str) -> dict[str, str]:
@@ -126,8 +133,8 @@ def tiers(text: str) -> dict[str, str]:
         if match:
             name = re.sub(r"\s*\[.*\]$", "", match.group(1)).strip()
             outcome = {"----": "skipped"}.get(match.group(2), match.group(2).lower())
-            # Several files can each have a tier; one failure fails the tier.
-            if found.get(name) != "fail":
+            # Several files can each have a tier; the worst outcome stands.
+            if _TIER_RANK.get(outcome, 0) >= _TIER_RANK.get(found.get(name, ""), 0):
                 found[name] = outcome
     return found
 

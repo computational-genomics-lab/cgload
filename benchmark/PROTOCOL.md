@@ -695,3 +695,102 @@ genes. The ten kill trials of *F. graminearum* ran. Those of *A. thaliana* did
 not: strict mode refuses its file, so there was no complete load to time and
 judge them against. That consequence of a refusal was not foreseen above.
 Results: `paper/data/gffbase-v0.7.1/`.
+
+## 16. Every cgload number from one version (added 28 December 2026)
+
+**Why.** The paper describes cgload 0.15.0, but its cgload results were
+measured with five versions: 0.2.1 (the scale, round trip, faults, interrupted
+loads and agreement, at `benchmark-run-2`), 0.2.2 (columns 2, 6 and 8), 0.3.0
+(the portal), 0.4.1 (BLAST) and 0.14.0 (the sync test). A co-author reviewing
+the paper asked that every cgload number come from the version the paper
+describes. This section repeats every measurement **of cgload** with 0.15.0.
+It is a change after the first run, listed here with its reason and date as
+section 12 requires, and it changes no rule by which a result is judged.
+
+**What is repeated.** Everything cgload does: the inputs and reference counts
+(both already computed, and reused, since `truth.py` has not changed since they
+were made), the agreement with the census (section 6, step 3), cgload at scale
+on SQLite and on PostgreSQL with the round trip (step 4), the faults (step 5),
+the interrupted loads of cgload and `cgload --force` (step 6), the query timing
+(step 8), the tables (step 10), and, from the later sections, the portal
+(section 13), BLAST (section 14), columns 2, 6 and 8 (section 12, 19 November)
+and the sync test of `paper/data/sync-v0.14.0/`.
+
+**What is not repeated.** The loads of the other loaders and their kill trials:
+gffutils with both strategies, txdbmaker, python-chado (section 6, step 7, and
+the gffutils and Chado kill trials of step 6), and gffbase (section 15). None
+of them runs cgload's code, so none depends on cgload's version. Their results
+stand as measured at `benchmark-run-2`, `benchmark-run-2.1`, `benchmark-run-2.2`
+and, for gffbase, `v0.7.1`, and this run copies their tables unchanged
+(`compare_loaders.tsv`, `compare_cases.tsv`, `compare/`, `kills_complete.tsv`,
+and the gffutils and Chado rows of `kills.tsv`). The one exception is
+mechanical, not a measurement: the gffutils databases of the four genomes with
+the `timing` role are reused, because the timing step asks gffutils the same
+questions it asks cgload.
+
+**A repeat, not an independent test.** cgload 0.15.0 was corrected on these
+same 30 genomes: the defects of sections 12 and 14 were found by measuring
+them, and the sequence check of D-134 had its thresholds set from them
+(D-134's first table is "the benchmark's" 30 genomes). This run therefore shows
+that the version the paper describes still does what the paper says on the
+files it was corrected on. It is not evidence about files it has not seen, and
+the paper does not present it as such.
+
+**Expected results.** Every one of these is a result of the earlier runs, and
+any difference is a finding, reported under section 9:
+
+| Measurement | Expected |
+|---|---|
+| Genomes loaded, on SQLite and on PostgreSQL | 30 and 30; 7 refused first, then loaded with repairs |
+| Features kept, of 18,017,618 | 18,017,606; the other 12 are declared repairs; 0 lost, 0 extra |
+| Parent links kept | 16,566,107 |
+| `verify` | source count, parent edges and stored assembly pass for all 60 loads; cross-parser passes for the 8 fungi |
+| Agreement with the census | 102 rows; 66 features; 23 both accept; 13 both object; 0 errors accepted; 8 cgload only |
+| Faults | 81 of 81 as predicted, each fault with the same outcome as before |
+| Interrupted loads | 20 of 20 new loads leave the database empty; 20 of 20 `--force` loads leave the earlier genome intact |
+| Columns 2, 6 and 8 | 28,211,625 rows; no value differs |
+| Portal | 0 server errors; 6,000 of 6,000 genes found; 3,063 probe requests with no failure; database unchanged |
+| Portal translations | 60,000 checked; 0 unexplained stops |
+| sync | every step ends as expected; each change touches one genome; every assembly passes `verify` |
+
+One expected difference is not a finding. Fault F16 (a GFF3 edited after the
+load) now ends with exit status 3, not 0: D-122 made `verify` exit 3 when no
+tier failed but one that applies was skipped, which is this fault exactly. What
+`faults.py` judges is unchanged — for F16 it reads the report for the sentence
+naming the changed file, not the exit status — so F16 is still expected to be
+detected, and the paper's caveat on it (section 12, 11 November) is now the
+behaviour D-122 describes.
+
+**What will change, and is reported old beside new.** Load, `verify` and export
+times, rows per second and peak memory; database and data-directory sizes;
+query times; how many interrupted loads left staging files; the portal's
+loading, indexing and page times, its database size and the genes on the first
+page of results; BLAST's build and search times and its self-finding counts;
+every time in the sync test; and what is computed against gffbase. 0.15.0 reads
+the genes from the DNA (D-134), which no earlier version did, so some loads
+cost more time; how much of the difference that accounts for is measured, not
+assumed.
+
+**New: the sequence check.** D-134 fixes its thresholds from these 30 genomes
+and states that none of them warns. Its outcome is reported for all 60 loads,
+in a new column `tier_sequence_check` of `cgload_scale.tsv`. Two of the
+benchmark's own scripts were changed for it, each with a test, and neither
+judges a result: `benchcommon.py` now reads a `WARN` tier (it knew PASS, FAIL
+and `----` only, so the sequence check's warning was read as an absent tier and
+lost without a message), and `run_cgload.py` writes that column. `truth.py`,
+`compare.py`, `faults.py`, `kills.py`, `columns.py`, `agreement.py` and
+`query_timing.py` are unchanged, so `faults.py`'s predictions, written before
+any run, are those of the earlier runs.
+
+**Failure rules.** Those of sections 8, 13 and 14, unchanged. A failure stops
+the steps that depend on it, and cgload is not changed to make a measurement
+pass: whether there is a new version is the authors' decision, taken after the
+finding is reported.
+
+**Both runs are reported.** The earlier results stay in the repository
+(`paper/data/benchmark-run-2.2/`, `columns-v0.2.2/`, `portal-v0.3.0/`,
+`blast-v0.4.0/`, `blast-v0.4.1/`, `sync-v0.14.0/`, `gffbase-v0.7.1/`), and
+this run's go beside them. The paper reports both, as section 9 requires and as
+the census reported both of its runs.
+
+**Run.** *(completed below, when the run has finished)*

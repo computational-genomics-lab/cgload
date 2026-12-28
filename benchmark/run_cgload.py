@@ -45,7 +45,8 @@ COLUMNS = (
     "refusal", "empty_after_refusal", "outcome", "refusal_after_repair", "load_wall_s",
     "load_cpu_s", "load_peak_mb", "warnings", "repairs", "envelope_exceptions", "verify_exit",
     "verify_wall_s", "verify_peak_mb", "tier_source_count", "tier_parent_edges",
-    "tier_stored_assembly", "tier_cross_parser", "db_bytes", "data_bytes", "export_exit",
+    "tier_stored_assembly", "tier_cross_parser", "tier_sequence_check", "db_bytes",
+    "data_bytes", "export_exit",
     "export_wall_s", "rt_truth", "rt_kept", "rt_changed", "rt_changed_declared",
     "rt_changed_announced", "rt_changed_silent", "rt_lost", "rt_lost_announced",
     "rt_lost_silent", "rt_extra", "rt_truth_links", "rt_kept_links", "rt_fields_changed",
@@ -199,7 +200,8 @@ def run(args) -> int:
         (args.results / "verify").mkdir(parents=True, exist_ok=True)
         (args.results / "verify" / f"{args.accession}.{args.backend}.txt").write_text(report)
         found = bc.tiers(report)
-        for name in ("source count", "parent edges", "stored assembly", "cross-parser"):
+        for name in ("source count", "parent edges", "stored assembly", "cross-parser",
+                     "sequence check"):
             row["tier_" + bc.safe_name(name)] = found.get(name, "absent")
 
         row["db_bytes"] = database_bytes(args.backend, sqlite_path, args.pg_conninfo, database)
