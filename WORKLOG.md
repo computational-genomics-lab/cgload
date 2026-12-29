@@ -1315,3 +1315,16 @@ its additions, and folders and sheets. In Additional file 2, a number keeps
 the decimals its script wrote (Table S16's 1.0 s had shown as 1). The README's
 note on citing gave release 0.7.0 alone; it now gives 0.14.0, the one the
 paper describes, first.
+
+## 28 and 29 December 2026: every cgload number from 0.15.0
+
+The paper's cgload numbers came from five versions. All of them were measured
+again with 0.15.0 at tag `benchmark-run-3`; the protocol's section 16, written
+before the run, gives the reasons, the expected results and what happened. Every
+result that had to be the same was the same, and the sequence check warned for
+none of the 60 loads. `verify` takes 3 to 4 times as long as before and about 3
+times the memory; loads take 11% longer on SQLite and 5% on PostgreSQL (medians).
+
+`paper/figures.py` and `paper/sync_table.py` now read the new folders in
+`paper/data/`. `paper/tables/`, `paper/figures/` and the manuscript are not
+changed yet: the new tables were given to the authors to compare first.

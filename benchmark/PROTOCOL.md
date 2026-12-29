@@ -793,4 +793,60 @@ finding is reported.
 this run's go beside them. The paper reports both, as section 9 requires and as
 the census reported both of its runs.
 
-**Run.** *(completed below, when the run has finished)*
+**Run.** At tag `benchmark-run-3` (commit `dbf5dc3`), whose `src/` and
+`pyproject.toml` are those of tag `v0.15.0`, after a trial on two genomes whose
+results are not used. Times are UTC.
+
+| Steps | Began | Ended |
+|---|---|---|
+| Sections 6 and 11: inputs, agreement, scale, faults, interrupted loads, query timing | 28 December 2026, 09:57 | 21:47 |
+| Section 13: the portal | 28 December, 21:49 | 29 December, 01:31 |
+| Section 14: BLAST | 29 December, 01:31 | 03:14 |
+| Columns 2, 6 and 8 | 03:14 | 04:54 |
+| The sync test | 04:54 | 05:12 |
+
+Every step ended with exit status 0, none was repeated, and no script that
+measures or judges was changed after the tag.
+
+**What was the same.** Every line of the table of expected results, on both
+databases. The sequence check passed for all 60 loads and warned for none. F16
+was detected in 3 of 3 genomes and `verify` ended with exit status 3, as
+expected; every other fault ended with the status it had before. All 5,660
+answers of the query timing are the earlier run's. BLAST found the query itself
+in the same 1,012 of 1,083 searches, and the same two searches were not answered.
+
+**What changed.** New divided by old, for the 30 genomes:
+
+| Measurement | SQLite: median (lowest to highest) | PostgreSQL: median (lowest to highest) |
+|---|---|---|
+| Load time | 1.108 (1.027 to 1.672) | 1.045 (0.986 to 1.198) |
+| `verify` time | 3.813 (1.824 to 4.740) | 3.246 (2.441 to 5.167) |
+| `verify` peak memory | 3.174 (1.413 to 11.847) | 2.876 (1.392 to 10.185) |
+| Export time | 1.024 (0.980 to 1.325) | 1.021 (0.926 to 1.488) |
+| Load peak memory | 1.005 (0.993 to 1.133) | 1.005 (0.954 to 1.093) |
+
+The largest `verify` peak was 2,879 MiB on SQLite and 3,402 MiB on PostgreSQL
+(905 and 1,160 before). Interrupted loads left staging files in 29 of 40 trials
+(28 before). The portal's median gene page took 21.2 ms (20.1 before) and 95% of
+its requests ended within 41.3 ms (37.5 before).
+
+**What the times cannot separate.** cgload was not the only thing that differed.
+The server ran Linux 6.8 (6.5 before), and for the sync test Python and SQLite were
+newer too. The authors' public portal ran on the server during the whole run and
+used about one of its 80 cores. gffutils, asked the same questions as before,
+took a median of 1.01 times as long by command and 0.98 by library when asked
+again, so the server was not slower in general. How much of
+the change in load and `verify` times is the sequence check was not measured. The
+load average, taken every five minutes, had a median of 2.1 in the first part and
+2.9 in the second, and a maximum of 7.9 (`loadavg.tsv`). During the loads on SQLite
+a small file was extracted at idle priority, for a figure.
+
+**Changes to the paper's scripts, after the run.** `paper/figures.py` and
+`paper/sync_table.py` read the new folders. Table 3 and Table S3 counted any
+exit status but 0 under "Exit 2", and their note on F16 had "exit 0" typed in;
+they now count status 2 and give the status recorded. From the earlier folders
+the scripts still make the committed tables, but for the table of versions,
+whose sentences changed.
+
+**Results:** `paper/data/benchmark-run-3/`, `portal-v0.15.0/`, `blast-v0.15.0/`,
+`columns-v0.15.0/` and `sync-v0.15.0/`.

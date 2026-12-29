@@ -1,0 +1,5 @@
+cgload serve: the portal is running, read-only, with 1 genome.
+  Open it on this computer:   http://127.0.0.1:8791/
+  Only this computer can open it. For the other computers on your network, leave out --host.
+  Stop it with Ctrl-C.
+  BLAST is off: no genome has BLAST databases yet; `cgload portal` or `cgload blastdb` builds them.

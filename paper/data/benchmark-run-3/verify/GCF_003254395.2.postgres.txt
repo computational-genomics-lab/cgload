@@ -1,0 +1,8 @@
+  source count      PASS  332,608 features in the file, 332,608 in the database, across 17 type(s); 537,057 rows in each
+  parent edges      PASS  319,816 edge(s), all accounted for (explicit_parent 319,816); the file states 319,816
+  stored assembly   PASS  /home/sucheta/galEupy_NEW/cgload/cgload-benchmark-run-3/cgload/postgres/GCF_003254395.2/data/apis_mellifera/reference/amel_hav3.1/assembly.fa and its index are present; SHA-256 matches the load
+  sequence check    PASS  start codons 100.0% of 23,170 (ATG 100.0%); stop codons 100.0% of 23,193; internal stops 0.0% of 23,214 (23,214 of 23,471 CDSs tested; left out: exception 215, transl_except 42)
+  cross-parser      ----  no second format supplied; pass --against with a GenBank or GFF3 file describing the same assembly
+  reference (NCBI)  ----  no published counts supplied; pass --reference-counts and --accession
+PASS: every check that applies ran and passed (exit status 0)
+

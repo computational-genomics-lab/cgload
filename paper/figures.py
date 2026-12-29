@@ -4,9 +4,9 @@
     python3 paper/figures.py [RESULTS] [--out paper]
 
 RESULTS is a results folder as benchmark/run.sh leaves it; by default the one
-the paper reports, paper/data/benchmark-run-2.2. The portal's measurements
+the paper reports, paper/data/benchmark-run-3. The portal's measurements
 (PROTOCOL.md section 13) are read from --portal, by default
-paper/data/portal-v0.3.0; while that folder does not exist, their tables say
+paper/data/portal-v0.15.0; while that folder does not exist, their tables say
 "pending". Figures go to OUT/figures/ (PDF for the journal, PNG to look at),
 tables to OUT/tables/ as Markdown, and the portal's numbers for the text to
 OUT/tables/portal_numbers.json, which paper/build.py puts in place of each
@@ -1121,7 +1121,7 @@ def caught_by(trials: list[dict]) -> str:
         if trial["tier_source_count"] == "fail":
             add("source count")
         if trial["tier_source_count"] == "skipped" and "has changed since" in message:
-            add("input's SHA-256 (count skipped, exit 0)")
+            add(f"input's SHA-256 (count skipped, exit {trial['exit_code']})")
         if trial["tier_parent_edges"] == "fail":
             add("parent links")
         if trial["tier_stored_assembly"] == "fail":
@@ -1159,11 +1159,11 @@ def table_faults(results: Results) -> str:
 
 
 def failing_exit(results: Results, ids) -> int:
-    """Trials of these faults whose command exited with a failing status. A fault
-    can be reported and still exit 0: F16, where verify notices the edited input,
-    skips the source count and passes."""
+    """Trials of these faults whose command exited with status 2, a failed check. A
+    fault can be reported without one: F16, where verify notices the edited input
+    and skips the source count, exits 3 since D-122 and exited 0 before it."""
     return sum(1 for r in results.fault_trials
-               if r["fault_id"] in ids and r["exit_code"] not in ("0", "NA", ""))
+               if r["fault_id"] in ids and r["exit_code"] == "2")
 
 
 def table_faults_full(results: Results) -> str:
@@ -1181,6 +1181,9 @@ def table_faults_full(results: Results) -> str:
 def table_kills(results: Results) -> str:
     """What each interrupted load left, from the trials themselves."""
     trials = read_tsv(results.folder / "kills.tsv")
+    # The loaders in one order, whichever of them was measured last.
+    order = ["cgload", "cgload-force", "gffutils", "chado"]
+    trials.sort(key=lambda trial: order.index(trial["tool"]))
     labels = {"cgload": "cgload, new load", "cgload-force": "cgload, `--force` reload",
               "gffutils": "gffutils, create_unique", "chado": "Chado (python-chado)"}
     groups = defaultdict(list)
@@ -1426,12 +1429,19 @@ def table_portal_genomes(results: Results, portal: Portal | None) -> str:
     return md_table(header, rows, "ll" + "l" + "rr" + "l" + "r" * (len(header) - 6))
 
 
+def at_commit(env: dict) -> str:
+    """Where a run's code was, from `git describe`: v0.2.2-7-g6e4c5b5 is a commit
+    after a tag, benchmark-run-3 is a tag itself."""
+    tag, after, commit = env["commit"].rpartition("-g")
+    return f"commit {commit}" if after else f"tag {commit}"
+
+
 def portal_versions(portal: Portal | None) -> list[list[str]]:
     """Table 2's rows for the portal's run, as its environment recorded them."""
     from_package = HERE.parent / "src" / "cgload" / "portal" / "static" / "igv" / "VENDORED.md"
     igv = re.search(r"igv\.js (\d+\.\d+\.\d+)", from_package.read_text()).group(1)
     if portal is None:
-        return [["cgload", "0.3.0", "the portal (Q9; run pending)"],
+        return [["cgload", BENCHMARKED_CGLOAD, "the portal (Q9; run pending)"],
                 ["Flask, Werkzeug, Jinja2", PENDING, "the portal"],
                 ["waitress", PENDING, "the portal's web server"],
                 ["igv.js", igv, "the portal's genome browser, served with cgload"]]
@@ -1443,8 +1453,7 @@ def portal_versions(portal: Portal | None) -> list[list[str]]:
 
         day = datetime.date.fromisoformat(env["started"])
         when = f", run on {day.day} {day:%B %Y}"
-    commit = env["commit"].rsplit("-g", 1)[-1]  # git describe: v0.2.2-7-g6e4c5b5
-    return [["cgload", env["cgload"], f"the portal (Q9), at commit {commit}{when}"],
+    return [["cgload", env["cgload"], f"the portal (Q9), at {at_commit(env)}{when}"],
             ["Flask, Werkzeug, Jinja2",
              f"{packages['flask']}, {packages['werkzeug']}, {packages['jinja2']}", "the portal"],
             ["waitress", packages["waitress"], "the portal's web server"],
@@ -1670,14 +1679,13 @@ def blast_versions(blast: Blast | None, blast1: Blast | None = None) -> list[lis
         if env.get("started"):
             day = datetime.date.fromisoformat(env["started"])
             when = f", run on {day.day} {day:%B %Y}"
-        commit = env["commit"].rsplit("-g", 1)[-1]
-        return ["cgload", env["cgload"], f"BLAST, {which} run (Q10), at {commit}{when}"]
+        return ["cgload", env["cgload"], f"BLAST, {which} run (Q10), at {at_commit(env)}{when}"]
 
     rows = [row(blast1, "first")] if blast1 is not None else []
     if blast is None:
-        return rows + [["cgload", "0.4.1", "BLAST, second run (Q10; pending)"],
+        return rows + [["cgload", BENCHMARKED_CGLOAD, "BLAST, last run (Q10; pending)"],
                        ["BLAST+", PENDING, "BLAST in the portal (Q10)"]]
-    return rows + [row(blast, "second"), ["BLAST+", blast.environment["blast"],
+    return rows + [row(blast, "last"), ["BLAST+", blast.environment["blast"],
                                           "BLAST in the portal (Q10)"]]
 
 
@@ -1821,21 +1829,23 @@ def version_of(text: str, kind: str, package: str) -> str:
     return found.group(1)
 
 
-#: The release whose code the benchmark ran (commits 8c999e2 and 9b97178).
-BENCHMARKED_CGLOAD = "0.2.1"
+#: The release whose code the benchmark ran (tag benchmark-run-3, whose src/ and
+#: pyproject.toml are those of tag v0.15.0).
+BENCHMARKED_CGLOAD = "0.15.0"
 
 
 def table_versions(results: Results, portal: Portal | None, blast: Blast | None = None,
                    blast1: Blast | None = None) -> str:
     """Versions as the server's environments recorded them at the time of the run."""
     folder = results.folder / "environment"
-    # The version the benchmark ran, not the one installed now: 0.2.2 changed
-    # how export writes columns 2 and 6 after the runs (D-109, D-110).
+    # The version the benchmark ran, not the one installed now. The other loaders'
+    # loads and interrupted loads do not run cgload and were not repeated with it
+    # (PROTOCOL.md, section 16).
     rows = [["cgload", BENCHMARKED_CGLOAD,
-             "the loader presented; benchmarked at commits 8c999e2 and 9b97178, the same "
-             "code apart from its version string and comments"],
-            ["cgload", "0.2.2", "the check of GFF3 columns 2, 6 and 8, run on 20 November "
-             "2026 (tag v0.2.2, commit dbb51ce)"]]
+             "the loader presented; benchmarked on 28 and 29 December 2026 at tag "
+             "benchmark-run-3, the code of tag v0.15.0, with the check of GFF3 columns 2, "
+             "6 and 8. The loads and interrupted loads of the other loaders were measured "
+             "between 23 October and 1 December 2026"]]
     for label, file, kind, package, used in VERSIONS:
         rows.append([label, version_of((folder / file).read_text(), kind, package), used])
     chado = {r["tool_version"] for r in results.loaders if r["tool"] == "chado"}
@@ -1848,7 +1858,7 @@ def table_versions(results: Results, portal: Portal | None, blast: Blast | None 
     rows[at:at] = [["Chado schema", "1.31 (GMOD/Chado commit ef04588)", "python-chado's database"],
                    ["Sequence Ontology", "SO-Ontologies commit 4340c14",
                     "python-chado's database (so.obo)"]]
-    rows[2:2] = portal_versions(portal) + blast_versions(blast, blast1)
+    rows[1:1] = portal_versions(portal) + blast_versions(blast, blast1)
     return md_table(["Software", "Version", "Used for"], rows, "lll")
 
 
@@ -1971,7 +1981,7 @@ def write_tables(results: Results, portal: Portal | None, out: Path,
                                               + "\n")
     numbers = portal_numbers(portal) if portal else {}
     (out / "portal_numbers.json").write_text(json.dumps(numbers, indent=1, sort_keys=True) + "\n")
-    # BLAST's run 2 (v0.4.1) fills Table 9, Table S7 and {{blast:KEY}}; run 1
+    # BLAST's last run (v0.15.0) fills Table 9, Table S7 and {{blast:KEY}}; run 1
     # (v0.4.0), whose failures section 9 of the protocol reports, {{blast1:KEY}}.
     for name, run in (("blast", blast), ("blast1", blast1)):
         numbers = blast_numbers(run) if run else {}
@@ -2005,10 +2015,10 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("results", nargs="?", type=Path,
-                        default=HERE / "data" / "benchmark-run-2.2")
-    parser.add_argument("--portal", type=Path, default=HERE / "data" / "portal-v0.3.0")
-    parser.add_argument("--blast", type=Path, default=HERE / "data" / "blast-v0.4.1",
-                        help="BLAST's run 2 (PROTOCOL.md section 14)")
+                        default=HERE / "data" / "benchmark-run-3")
+    parser.add_argument("--portal", type=Path, default=HERE / "data" / "portal-v0.15.0")
+    parser.add_argument("--blast", type=Path, default=HERE / "data" / "blast-v0.15.0",
+                        help="BLAST's last run (PROTOCOL.md sections 14 and 16)")
     parser.add_argument("--blast1", type=Path, default=HERE / "data" / "blast-v0.4.0",
                         help="BLAST's run 1, whose failures section 9 reports")
     parser.add_argument("--gffbase", type=Path, default=HERE / "data" / "gffbase-v0.7.1",

@@ -1,0 +1,24 @@
+2026-12-28T09:57:24Z  # cgload benchmark, benchmark-run-3 (dbf5dc3cf1ca1c672ece31810eb46e96b5632a83)
+2026-12-28T09:57:24Z  # host: Linux 6.8.0-149-generic x86_64; cpus: 80; RAM 125 GB
+2026-12-28T09:57:24Z  # disk under /home/sucheta/galEupy_NEW/cgload/cgload-benchmark-run-3: 7.5T free of 8.7T
+2026-12-28T09:57:24Z  # genomes: 30
+2026-12-28T09:57:24Z  === postgres
+2026-12-28T09:57:26Z  === postgres: exit 0
+2026-12-28T09:57:26Z  === inputs
+2026-12-28T09:58:34Z  === inputs: exit 0
+2026-12-28T09:58:34Z  === truth
+2026-12-28T09:58:34Z  === truth: exit 0
+2026-12-28T09:58:34Z  === agreement
+2026-12-28T10:01:55Z  === agreement: exit 0
+2026-12-28T10:01:55Z  === scale-sqlite
+2026-12-28T12:00:58Z  === scale-sqlite: exit 0
+2026-12-28T12:00:58Z  === scale-postgres
+2026-12-28T16:02:04Z  === scale-postgres: exit 0
+2026-12-28T16:02:04Z  === faults
+2026-12-28T19:33:45Z  === faults: exit 0
+2026-12-28T19:33:45Z  === kills-cgload
+2026-12-28T20:46:35Z  === kills-cgload: exit 0
+2026-12-28T20:46:35Z  === timing
+2026-12-28T21:47:43Z  === timing: exit 0
+2026-12-28T21:47:43Z  === summarise
+2026-12-28T21:47:43Z  === summarise: exit 0

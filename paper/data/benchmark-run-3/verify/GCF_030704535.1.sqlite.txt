@@ -1,0 +1,8 @@
+  source count      PASS  440,385 features in the file, 440,385 in the database, across 18 type(s); 651,270 rows in each
+  parent edges      PASS  410,429 edge(s), all accounted for (explicit_parent 410,429); the file states 410,429
+  stored assembly   PASS  /home/sucheta/galEupy_NEW/cgload/cgload-benchmark-run-3/cgload/sqlite/GCF_030704535.1/data/vitis_vinifera/reference/asm3070453v1/assembly.fa and its index are present; SHA-256 matches the load
+  sequence check    PASS  start codons 100.0% of 40,097 (ATG 100.0%); stop codons 100.0% of 40,138; internal stops 0.0% of 40,152 (40,152 of 40,633 CDSs tested; left out: exception 352, transl_except 129)
+  cross-parser      ----  no second format supplied; pass --against with a GenBank or GFF3 file describing the same assembly
+  reference (NCBI)  ----  no published counts supplied; pass --reference-counts and --accession
+PASS: every check that applies ran and passed (exit status 0)
+

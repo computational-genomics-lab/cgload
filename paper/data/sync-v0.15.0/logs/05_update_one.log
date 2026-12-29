@@ -1,0 +1,13 @@
+$ cgload sync genomes --db-url sqlite:///demo.db --data-dir data
+90 genomes in genomes.
+Compared 180 files with the checksums they had when loaded: 1 read, 179 unchanged in size and time since the last run.
+Plan: 1 to replace, 89 unchanged.
+  replace Saccharomyces cerevisiae / Y42 / R64 (assembly 42): changed or new: Saccharomyces_cerevisiae_Y42.gff.gz
+
+  [1/1] replace Saccharomyces cerevisiae / Y42 / R64: assembly 91, replacing assembly 42, 26,772 features; every check passed (10.4 s)
+      sequence check [Saccharomyces_cerevisiae_Y42.gff.gz]: start codons 100.0% of 5,973 (ATG 100.0%); stop codons 100.0% of 5,973; internal stops 0.0% of 5,973 (5,973 of 6,026 CDSs tested; left out: pseudogene 6, ribosomal slippage 47)
+
+Done in 10.5 s: 1 replaced, 89 unchanged.
+Next, for the portal: cgload portal (it indexes the new genomes and builds their BLAST databases), or cgload index and cgload blastdb.
+
+MAXRSS_KB 342628

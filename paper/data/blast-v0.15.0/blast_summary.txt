@@ -1,0 +1,13 @@
+build: 30 genomes, both checks PASS 30, 1,188,963 proteins, 1,673 s, 7.11 GB
+blastn   all  n= 300  answered  300  found itself 300  (plain 300 of 300; missed with no tie 0)  median 0.9 s, p95 1.3 s, max 3.1 s  not answered: none
+blastp   all  n= 600  answered  599  found itself 566  (plain 563 of 596; missed with no tie 25)  median 3.3 s, p95 15.9 s, max 35.3 s  not answered: 503
+blastx   own  n=  90  answered   90  found itself 85  (plain 85 of 90; missed with no tie 5)  median 0.2 s, p95 1.1 s, max 2.6 s  not answered: none
+tblastn  all  n=   3  answered    2  found itself 2  (plain 2 of 2; missed with no tie 0)  median 37.0 s, p95 39.2 s, max 39.2 s  not answered: 503
+tblastn  own  n=  90  answered   90  found itself 59  (plain 59 of 90; missed with no tie 30)  median 1.4 s, p95 20.7 s, max 26.9 s  not answered: none
+load  0 clients: 0 searches done, 0 turned away, 0 errors; search p50 NA ms; pages 1216, p50 22.226 ms, p95 83.827 ms
+load  1 clients: 12 searches done, 0 turned away, 0 errors; search p50 3712.680 ms; pages 1157, p50 21.135 ms, p95 88.949 ms
+load  2 clients: 26 searches done, 0 turned away, 0 errors; search p50 2859.495 ms; pages 1177, p50 21.485 ms, p95 80.231 ms
+load  4 clients: 33 searches done, 0 turned away, 0 errors; search p50 6758.105 ms; pages 1153, p50 21.193 ms, p95 97.368 ms
+load  8 clients: 33 searches done, 238 turned away, 0 errors; search p50 7228.309 ms; pages 1006, p50 22.958 ms, p95 105.859 ms
+security probe: 872 requests, statuses {"200": 72, "400": 792, "405": 8}, server errors 0, missing headers 0, failures: none
+database unchanged: True; BLAST manifests unchanged: True

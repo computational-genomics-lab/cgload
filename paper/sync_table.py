@@ -1,6 +1,6 @@
 """Table S16 of the paper: cgload sync on 90 genomes, from the test's own record.
 
-    python paper/sync_table.py [paper/data/sync-v0.14.0 [paper/tables]]
+    python paper/sync_table.py [paper/data/sync-v0.15.0 [paper/tables]]
 
 reads ``results.json`` and the logs that ``run_demo.py`` wrote there, and
 writes ``table_sync.md``, ``table_sync.csv`` and ``sync_numbers.json`` to
@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DATA = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "data" / "sync-v0.14.0"
+DATA = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "data" / "sync-v0.15.0"
 OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "tables"
 
 #: What each step of run_demo.py did, in words, and which comparison of the

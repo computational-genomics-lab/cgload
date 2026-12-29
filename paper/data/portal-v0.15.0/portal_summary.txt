@@ -1,0 +1,23 @@
+loads: 31, loaded 24, loaded_with_repair 7
+index: 31 genomes, check PASS 31, 5,054,018 features, 60,698,016 terms, 4,523 s
+pages (postgresql):
+  gene_page            n=   200  median     50.8 ms  p95    147.0 ms  max     327.1 ms  not 2xx/3xx 0
+  protein              n=   109  median     55.8 ms  p95    157.6 ms  max     324.5 ms  not 2xx/3xx 0
+  range_annotation     n=   200  median      3.8 ms  p95      4.5 ms  max      36.3 ms  not 2xx/3xx 0
+  range_assembly       n=   200  median      3.7 ms  p95     34.2 ms  max      50.2 ms  not 2xx/3xx 0
+  region_page          n=   200  median     35.3 ms  p95     69.2 ms  max      97.8 ms  not 2xx/3xx 0
+  search               n=   200  median     52.4 ms  p95     94.3 ms  max     146.0 ms  not 2xx/3xx 0
+pages (sqlite):
+  gene_page            n=  6000  median     21.2 ms  p95     48.7 ms  max     824.1 ms  not 2xx/3xx 0
+  protein              n=  4830  median     19.4 ms  p95     47.1 ms  max     579.9 ms  not 2xx/3xx 0
+  range_annotation     n=  6000  median      3.6 ms  p95     25.4 ms  max      57.2 ms  not 2xx/3xx 0
+  range_assembly       n=  6000  median      3.5 ms  p95      4.1 ms  max      89.0 ms  not 2xx/3xx 0
+  region_page          n=  6000  median     20.9 ms  p95     45.7 ms  max     116.4 ms  not 2xx/3xx 0
+  search               n=  6000  median     24.3 ms  p95     43.1 ms  max     139.8 ms  not 2xx/3xx 0
+search found the gene: 6000 of 6000; not found with at most 1,000 matches (a failure, section 13): 0
+load test  1 clients: 1816 requests, 30.3/s, errors 0, p50 19.2 ms, p95 42.3 ms, p99 61.9 ms
+load test  8 clients: 2348 requests, 39.1/s, errors 0, p50 129.8 ms, p95 443.8 ms, p99 981.3 ms
+load test 32 clients: 2043 requests, 33.5/s, errors 0, p50 834.7 ms, p95 1302.3 ms, p99 2169.2 ms
+translations: checked 60,000, no_internal_stop 59,813, stop_declared_exception 176, stop_partial 0, stop_pseudo 11, stop_unexplained 0, failed 0
+security probe: 3063 requests, statuses {"200": 1232, "302": 12, "308": 1, "400": 511, "404": 1304, "405": 3}, server errors 0, missing headers 0, failures: none
+database unchanged by serving: True

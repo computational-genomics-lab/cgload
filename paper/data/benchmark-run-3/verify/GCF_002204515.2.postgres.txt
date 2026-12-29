@@ -1,0 +1,8 @@
+  source count      PASS  296,164 features in the file, 296,164 in the database, across 11 type(s); 442,376 rows in each
+  parent edges      PASS  273,960 edge(s), all accounted for (explicit_parent 273,960); the file states 273,960
+  stored assembly   PASS  /home/sucheta/galEupy_NEW/cgload/cgload-benchmark-run-3/cgload/postgres/GCF_002204515.2/data/aedes_aegypti/reference/aaegl5.0/assembly.fa and its index are present; SHA-256 matches the load
+  sequence check    PASS  start codons 100.0% of 27,936 (ATG 100.0%); stop codons 100.0% of 27,960; internal stops 0.0% of 28,020 (28,020 of 28,317 CDSs tested; left out: exception 247, transl_except 50; 1 end at the end of a sequence not tested)
+  cross-parser      ----  no second format supplied; pass --against with a GenBank or GFF3 file describing the same assembly
+  reference (NCBI)  ----  no published counts supplied; pass --reference-counts and --accession
+PASS: every check that applies ran and passed (exit status 0)
+

@@ -1,0 +1,8 @@
+  source count      PASS  26,776 features in the file, 26,776 in the database, across 24 type(s); 27,135 rows in each
+  parent edges      PASS  19,356 edge(s), all accounted for (explicit_parent 19,356); the file states 19,356
+  stored assembly   PASS  /home/sucheta/galEupy_NEW/cgload/cgload-benchmark-run-3/cgload/postgres/GCF_000146045.2/data/saccharomyces_cerevisiae/s288c/r64/assembly.fa and its index are present; SHA-256 matches the load
+  sequence check    PASS  start codons 100.0% of 5,974 (ATG 100.0%); stop codons 100.0% of 5,974; internal stops 0.0% of 5,974 (5,974 of 6,027 CDSs tested; left out: pseudogene 6, ribosomal slippage 47)
+  cross-parser      PASS  GFF3 and GenBank agree on 13 feature types; 25 GFF3 mRNA of genes whose GenBank record states CDS but no mRNA not compared (D-105)
+  reference (NCBI)  ----  no published counts supplied; pass --reference-counts and --accession
+PASS: every check that applies ran and passed (exit status 0)
+

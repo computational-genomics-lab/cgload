@@ -1,0 +1,8 @@
+  source count      PASS  1,033,297 features in the file, 1,033,297 in the database, across 24 type(s); 1,759,958 rows in each
+  parent edges      PASS  968,520 edge(s), all accounted for (explicit_parent 968,520); the file states 968,520
+  stored assembly   PASS  /home/sucheta/galEupy_NEW/cgload/cgload-benchmark-run-3/cgload/sqlite/GCF_000002035.6/data/danio_rerio/reference/grcz11/assembly.fa and its index are present; SHA-256 matches the load
+  sequence check    PASS  start codons 100.0% of 50,076 (ATG 100.0%); stop codons 100.0% of 50,071; internal stops 0.0% of 50,175 (50,175 of 58,095 CDSs tested; left out: exception 7,627, ribosomal slippage 4, transl_except 289)
+  cross-parser      ----  no second format supplied; pass --against with a GenBank or GFF3 file describing the same assembly
+  reference (NCBI)  ----  no published counts supplied; pass --reference-counts and --accession
+PASS: every check that applies ran and passed (exit status 0)
+

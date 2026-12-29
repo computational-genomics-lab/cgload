@@ -1,0 +1,8 @@
+  source count      PASS  78,715 features in the file, 78,715 in the database, across 9 type(s); 102,635 rows in each
+  parent edges      PASS  64,970 edge(s), all accounted for (explicit_parent 64,970); the file states 64,970
+  stored assembly   PASS  /home/sucheta/galEupy_NEW/cgload/cgload-benchmark-run-3/cgload/sqlite/GCF_000240135.3/data/fusarium_graminearum/ph-1/asm24013v3/assembly.fa and its index are present; SHA-256 matches the load
+  sequence check    PASS  start codons 100.0% of 13,204 (ATG 99.9%); stop codons 100.0% of 13,202; internal stops 0.0% of 13,234 (13,234 of 13,312 CDSs tested; left out: exception 78)
+  cross-parser      PASS  GFF3 and GenBank agree on 5 feature types
+  reference (NCBI)  ----  no published counts supplied; pass --reference-counts and --accession
+PASS: every check that applies ran and passed (exit status 0)
+

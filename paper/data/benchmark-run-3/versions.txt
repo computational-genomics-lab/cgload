@@ -1,0 +1,5 @@
+cgload cgload, version 0.15.0
+commit dbf5dc3cf1ca1c672ece31810eb46e96b5632a83
+gffutils 0.14
+python 3.12.15
+postgres: host=/tmp/cgb-1000 port=55433 user=sucheta
