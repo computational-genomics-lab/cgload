@@ -1328,3 +1328,11 @@ times the memory; loads take 11% longer on SQLite and 5% on PostgreSQL (medians)
 `paper/figures.py` and `paper/sync_table.py` now read the new folders in
 `paper/data/`. `paper/tables/`, `paper/figures/` and the manuscript are not
 changed yet: the new tables were given to the authors to compare first.
+
+## 29 December 2026: the documentation, from the same run
+
+`docs/scalability.md`, `docs/known-limitations.md` and `docs/many-genomes.md`
+still gave times and memory of 0.2.1, 0.3.0 and 0.14.0. They now give those of
+0.15.0. The READMEs of `paper/data/benchmark-run-2.2/` and
+`paper/data/sync-v0.14.0/` said that the paper reports cgload from them; they
+now say where the paper's numbers come from. No result file changed.

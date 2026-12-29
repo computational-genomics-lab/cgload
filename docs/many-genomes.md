@@ -111,7 +111,7 @@ Paths are relative to the sheet; several files in one cell are separated by
 
 `cgload sync genomes/` (or `genomes.tsv`) first says what it will do, then
 does it. Here, from the paper's test of 90 genomes (one yeast genome under 90
-strain names; `paper/data/sync-v0.14.0/`), after one genome's annotation was
+strain names; `paper/data/sync-v0.15.0/`), after one genome's annotation was
 corrected:
 
 ```
@@ -121,13 +121,13 @@ Compared 180 files with the checksums they had when loaded: 1 read, 179 unchange
 Plan: 1 to replace, 89 unchanged.
   replace Saccharomyces cerevisiae / Y42 / R64 (assembly 42): changed or new: Saccharomyces_cerevisiae_Y42.gff.gz
 
-  [1/1] replace Saccharomyces cerevisiae / Y42 / R64: assembly 91, replacing assembly 42, 26,772 features; every check passed (9.1 s)
+  [1/1] replace Saccharomyces cerevisiae / Y42 / R64: assembly 91, replacing assembly 42, 26,772 features; every check passed (10.4 s)
+      sequence check [Saccharomyces_cerevisiae_Y42.gff.gz]: start codons 100.0% of 5,973 (ATG 100.0%); stop codons 100.0% of 5,973; internal stops 0.0% of 5,973 (5,973 of 6,026 CDSs tested; left out: pseudogene 6, ribosomal slippage 47)
 
-Done in 9.3 s: 1 replaced, 89 unchanged.
+Done in 10.5 s: 1 replaced, 89 unchanged.
 ```
 
-That output is from 0.14.0. `sync` now also prints each loaded file's sequence
-check. A genome whose genes do not fit its sequence is loaded with a warning, is
+A genome whose genes do not fit its sequence is loaded with a warning, is
 not said to have passed every check, and is named again at the end; with
 `--strict-sequence` it fails instead, and nothing of it is stored.
 

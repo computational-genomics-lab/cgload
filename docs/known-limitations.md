@@ -167,15 +167,15 @@ Giving `dialect` does not change either.
 
 ## Operational
 
-- **Peak memory is about 5.7 KB per GFF3 row on SQLite and 6.9 KB on
+- **Peak memory is about 5.9 KB per GFF3 row on SQLite and 7.1 KB on
   PostgreSQL** (medians over the 30 genomes of the benchmark), which is 7.5 to
-  12.2 GB per million features on SQLite. Every feature is parsed before any
+  12.3 GB per million features on SQLite. Every feature is parsed before any
   row is written, so that cross-file identifier collisions are detected before
   the database is touched. A machine with 8 GB completes maize (5.3 GB); the
-  human annotation needs 29.5 GB on SQLite and 36.4 GB on PostgreSQL.
+  human annotation needs 29.6 GB on SQLite and 36.6 GB on PostgreSQL.
 - **Counting and exporting are slow on PostgreSQL.** Counting the features of
-  the human annotation by type took 19.5 s, and writing out one *A. thaliana*
-  chromosome 30.6 s (benchmark, query timing).
+  the human annotation by type took 20.1 s, and writing out one *A. thaliana*
+  chromosome 32.0 s (benchmark, query timing).
 - **Single-process only.** Concurrent loads against one database are untested.
   Two `cgload sync` runs on one database at once are not supported: each
   genome is still one transaction, but they would load the same genome twice

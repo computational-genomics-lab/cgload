@@ -1,7 +1,8 @@
 # cgload sync on 90 genomes (cgload 0.14.0)
 
-The test that the paper reports in Additional file 1, Text S3.11, and Additional
-file 2, Table S16 (made from this folder by `paper/sync_table.py`).
+The first run of this test. The paper reports its repeat with cgload 0.15.0,
+`../sync-v0.15.0/`, in Additional file 1, Text S3.11, and Additional file 2, Table
+S16.
 
 **What it is.** A collection made for the purpose: the *S. cerevisiae* S288C
 RefSeq assembly and annotation (GCF_000146045.2) as NCBI distributes them,

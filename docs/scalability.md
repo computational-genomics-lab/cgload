@@ -4,33 +4,33 @@
 
 Measured on 30 RefSeq genomes, from *Candida albicans* (25,889 GFF3 rows) to
 human (4.9 million), on SQLite and on PostgreSQL 16, on one server with 80
-cores and 125 GB of memory. Three of them:
+cores and 125 GB of memory, with cgload 0.15.0. Three of them:
 
 | | rows | features | load, SQLite | load, PostgreSQL | peak memory | `verify` | database |
 |---|--:|--:|--:|--:|--:|--:|--:|
-| *Fusarium graminearum* | 102,635 | 78,715 | 14 s | 43 s | 0.8 / 0.9 GB | 1.7 / 2.9 s | 0.07 / 0.15 GB |
-| *Zea mays* | 990,782 | 696,928 | 132 s | 366 s | 5.3 / 6.5 GB | 7.3 / 10.3 s | 0.52 / 1.10 GB |
-| *Homo sapiens* | 4,932,571 | 3,203,237 | 641 s | 1,978 s | 29.5 / 36.4 GB | 29.1 / 47.8 s | 3.00 / 5.86 GB |
+| *Fusarium graminearum* | 102,635 | 78,715 | 16 s | 46 s | 0.8 / 1.0 GB | 4.5 / 8.3 s | 0.07 / 0.15 GB |
+| *Zea mays* | 990,782 | 696,928 | 148 s | 387 s | 5.3 / 6.5 GB | 27.0 / 38.7 s | 0.52 / 1.10 GB |
+| *Homo sapiens* | 4,932,571 | 3,203,237 | 693 s | 1,950 s | 29.6 / 36.6 GB | 98.8 / 126.6 s | 3.00 / 5.86 GB |
 
 Where two values are given, the first is SQLite and the second PostgreSQL.
 
 Time and memory grow with the number of GFF3 rows, not with the size of the
 genome: the sequence is never held in memory. A load holds the whole
-annotation, about 5.7 KB per row on SQLite and 6.9 KB on PostgreSQL (medians
+annotation, about 5.9 KB per row on SQLite and 7.1 KB on PostgreSQL (medians
 over the 30 genomes), so a human-sized annotation needs 30 to 37 GB. SQLite
-loads about 8,000 rows a second and PostgreSQL about 2,700.
+loads about 7,200 rows a second and PostgreSQL about 2,600.
 
 The portal was measured on the same 30 genomes in one 20.6 GiB SQLite
 database by [benchmark/run_portal.py](../benchmark/run_portal.py) (PROTOCOL.md
-section 13): a search by a gene's name took a median of 23 ms and a gene's
-page 20 ms, all 6,000 genes searched for by name were found, every one of
+section 13): a search by a gene's name took a median of 24 ms and a gene's
+page 21 ms, all 6,000 genes searched for by name were found, every one of
 60,000 translated proteins was either free of internal stop codons or
 explained by its file, and 3,063 injection attempts and random requests
 caused no server error and left the database unchanged.
 
 All 30 genomes, the protocol and the comparison with other loaders are in
 [benchmark/PROTOCOL.md](../benchmark/PROTOCOL.md) and
-[paper/data/benchmark-run-2.2/](../paper/data/benchmark-run-2.2/). The rest of
+[paper/data/benchmark-run-3/](../paper/data/benchmark-run-3/). The rest of
 this page records two earlier runs, step by step, with eggNOG-mapper output
 loaded as well.
 
@@ -40,11 +40,12 @@ loaded as well.
 > workstation core, on SQLite, before release 0.2.0, and the maize run also
 > loaded eggNOG-mapper output. The benchmark has since measured 30 genomes on
 > SQLite and PostgreSQL ([benchmark/PROTOCOL.md](../benchmark/PROTOCOL.md),
-> results in [paper/data/benchmark-run-2.2/](../paper/data/benchmark-run-2.2/)).
+> results in [paper/data/benchmark-run-3/](../paper/data/benchmark-run-3/)).
 > Where the two differ, the benchmark is the measurement of the released code:
-> there maize loads in 132 s at 5.3 GB without functional annotation, `verify`
-> takes 7.3 s because it now checksums the stored assembly, and memory is about
-> 5.7 KB per GFF3 row, which is 7.5 to 12.2 GB per million features.
+> there maize loads in 148 s at 5.3 GB without functional annotation, `verify`
+> takes 27 s and now also checksums the stored assembly and reads the coding
+> sequences from it, and memory is about 5.9 KB per GFF3 row, which is 7.5 to
+> 12.3 GB per million features.
 
 Measured, not projected. Every number here comes from a run recorded below with
 the command that produced it, so it can be reproduced or contradicted.
@@ -397,5 +398,5 @@ with 4 GB will not. *Fusarium* completes comfortably in 2 GB.
 - **MySQL at scale.** The code path is shared and tested, but no large run used
   it. PostgreSQL has since been measured on all 30 genomes of the benchmark.
 - **Genomes above 700,000 features** were not part of these two runs. The
-  benchmark went up to human (3.2 million features, 29.5 GB on SQLite), and
+  benchmark went up to human (3.2 million features, 29.6 GB on SQLite), and
   memory there grew in proportion to the number of GFF3 rows.
