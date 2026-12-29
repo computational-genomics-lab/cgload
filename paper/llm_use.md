@@ -202,7 +202,10 @@ authors reviewed; and the figures and tables are the output of
 it also built, from tag `v0.7.0`, the two archives that the authors deposited
 at Zenodo, and drafted their descriptions. The first archive is the source of
 release 0.7.0 (https://doi.org/10.5281/zenodo.24683469); the second holds the
-paper's results (https://doi.org/10.5281/zenodo.24683721).
+paper's results of that date (https://doi.org/10.5281/zenodo.24683721). On 29
+December 2026 it built the archive of the results that the paper now reports and
+drafted its description, and the first author deposited it as a new version of the
+second record (https://doi.org/10.5281/zenodo.25753444).
 
 ## How the authors checked the work
 

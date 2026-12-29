@@ -195,7 +195,7 @@ at Zenodo, https://doi.org/10.5281/zenodo.24683469, and at Software Heritage,
 swh:1:rel:fd41bfa40462d1146332d28d60ea303bd1a93f9e.
 [CITATION.cff](CITATION.cff) gives the details. The results of the paper's
 benchmark, with the census of its 30 genomes, are archived at Zenodo,
-https://doi.org/10.5281/zenodo.24683721.
+https://doi.org/10.5281/zenodo.25753444.
 
 ## Licence
 

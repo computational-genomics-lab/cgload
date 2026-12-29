@@ -21,7 +21,7 @@ identifiers:
     value: "swh:1:rel:fd41bfa40462d1146332d28d60ea303bd1a93f9e"
     description: "Release 0.7.0, at Software Heritage"
   - type: doi
-    value: 10.5281/zenodo.24683721
+    value: 10.5281/zenodo.25753444
     description: "The results of the paper's benchmark, at Zenodo"
 repository-code: "https://github.com/computational-genomics-lab/cgload"
 authors:
