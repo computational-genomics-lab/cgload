@@ -1,21 +1,21 @@
 {
   "genomes": 90,
-  "first_sync_seconds": 456.16,
+  "first_sync_seconds": 511.33,
   "load_seconds_each": {
-    "min": 4.8,
-    "median": 5.0,
-    "max": 6.0
+    "min": 5.4,
+    "median": 5.6,
+    "max": 6.9
   },
   "feature_rows": 2442150,
-  "database_bytes": 2737725440,
-  "data_bytes": 1326760830,
+  "database_bytes": 2737729536,
+  "data_bytes": 1326890610,
   "environment": {
-    "cgload": "cgload, version 0.14.0",
-    "python": "3.11.4",
-    "sqlite": "3.41.2",
+    "cgload": "cgload, version 0.15.0",
+    "python": "3.12.15",
+    "sqlite": "3.54.1",
     "cpu": "Intel(R) Xeon(R) Platinum 8380 CPU @ 2.30GHz",
     "cores": 80,
     "memory_gib": 125.4,
-    "system": "Linux-6.5.0-35-generic-x86_64-with-glibc2.35"
+    "system": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35"
   }
 }

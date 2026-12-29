@@ -1,6 +1,6 @@
 {
- "cgload_human_gib": "29.5",
- "cgload_human_s": "641",
+ "cgload_human_gib": "29.6",
+ "cgload_human_s": "693",
  "changed": "0",
  "changed_silent": "0",
  "default_refused": "30",
@@ -19,13 +19,13 @@
  "loaded": "22",
  "lost": "0",
  "lost_silent": "0",
- "memory_ratio_max": "7.6",
- "memory_ratio_median": "3.5",
+ "memory_ratio_max": "7.7",
+ "memory_ratio_median": "3.7",
  "memory_ratio_min": "1.2",
  "refused": "8",
  "refused_inverted": "3",
  "refused_strands": "5",
- "time_ratio_median": "1.9",
+ "time_ratio_median": "2.2",
  "truth": "13,976,777",
  "truth_links": "12,840,765"
 }

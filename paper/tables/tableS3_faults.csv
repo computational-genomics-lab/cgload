@@ -14,7 +14,7 @@ F12,delete attribute,database,not detected,0 of 3,0 of 3,3 of 3,–
 F13,truncate fasta,data,detected,3 of 3,3 of 3,3 of 3,stored assembly
 F14,delete fai,data,detected,3 of 3,3 of 3,3 of 3,stored assembly
 F15,change one base,data,detected,3 of 3,3 of 3,3 of 3,stored assembly
-F16,input edited,input,detected,3 of 3,0 of 3,3 of 3,"input's SHA-256 (count skipped, exit 0)"
+F16,input edited,input,detected,3 of 3,0 of 3,3 of 3,"input's SHA-256 (count skipped, exit 3)"
 F17,data dir moved,data,detected,3 of 3,3 of 3,3 of 3,stored assembly
 F18,unlink all,database,detected,3 of 3,3 of 3,3 of 3,parent links
 F19,delete one row,database,detected,3 of 3,3 of 3,3 of 3,source count
