@@ -10,16 +10,22 @@ repository's git history and can be checked there.
 
 ## Which model, and how it was used
 
-Claude (Anthropic), from 20 August to 23 December 2026, mainly the model
-Claude Opus 5.5, and from 22 December Claude Opus 5.6. The model worked on a copy of the repository and could not
-reach the lab server: every benchmark run was started by the authors on that
-server, and the authors sent the results back to the model. Every commit the
+Claude (Anthropic), from 20 August to 29 December 2026, mainly the model
+Claude Opus 5.5, and from 22 December Claude Opus 5.6. Until 27 December the
+model worked on a copy of the repository and could not reach the lab server:
+every benchmark run was started by the authors on that server, and the authors
+sent the results back to the model. The last run, of 28 and 29 December, was
+different. In it every measurement of cgload was repeated with version 0.15.0
+(section 16 of the protocol), and the model carried it out on the lab server
+itself, as Claude Code, started by the first author with written instructions
+that the model had drafted at his request. The commit that prepared this run
+names Claude Opus 5, and the commit of its results Claude Opus 5.6. Every commit the
 model made names the first author as its author (git names Claude as the
 committer of 62 of them, from 15 October to 6 November 2026), and reached the
 public repository only when the first author pushed it.
 
 From 14 October 2026 each commit that the model wrote carries a trailer naming
-it (`Co-Authored-By: Claude …`). Up to tag `v0.2.2`, the loader that the
+it (`Co-Authored-By: Claude …`). Up to tag `v0.2.2`, the loader that the first runs of the
 benchmark compared, 77 of the 90 commits carry one, from 14 October to 19
 November 2026;
 74 of them name Claude Opus 5.5, two Claude Fable 5.2 and one Claude Opus 5.
@@ -34,7 +40,9 @@ up to version 0.15.0, the one the paper describes (with the portal, BLAST,
 `verify`, the portal's additions of versions 0.8.0 to 0.12.0, the Python
 interface of 0.13.0, the loading of many genomes of 0.14.0 and the sequence
 check of 0.15.0), 138 of the 151 commits carry one, 131 of them naming Claude
-Opus 5.5 and four Claude Opus 5.6.
+Opus 5.5 and four Claude Opus 5.6. The four commits from there to the results
+of the last run carry it too, three naming Claude Opus 5.6 and one Claude Opus
+5.
 
 ## What the model did
 
@@ -96,9 +104,10 @@ Opus 5.5 and four Claude Opus 5.6.
   assemblies (version 0.14.0, D-130 to D-133), with their tests, and the
   test of `cgload sync` on 90 genomes, which it ran first in its own
   workspace, a two-core virtual machine. On 16 December the authors ran that
-  test on their server, with the script the model wrote for it, and the paper
-  reports their run (Additional file 1, Text S3.11; Table S16 of Additional
-  file 2); the model's run is in the repository's history (commit 83ab244).
+  test on their server, with the script the model wrote for it. The paper
+  reports the repeat of 29 December (Additional file 1, Text S3.11; Table S16 of
+  Additional file 2); the model's first run is in the repository's history
+  (commit 83ab244).
   From 17 to 23 December, after the same colleague had loaded genomes whose
   contigs a script had renamed, and every check had passed with genes on the
   wrong contigs, the authors asked for a check that sees it. The model wrote
@@ -114,7 +123,13 @@ Opus 5.5 and four Claude Opus 5.6.
   the authors, wrote the benchmark scripts and their tests (`benchmark/`), wrote
   the shell scripts the authors ran on the server, and analysed each run's
   results. It found and corrected errors in its own scripts; each is recorded
-  with its date in the protocol, section 12.
+  with its date in the protocol, section 12. On 28 December it wrote section 16
+  of the protocol, with the result expected of each measurement, and changed two
+  scripts to record the outcome of the sequence check, before it ran the
+  benchmark on the lab server. It then wrote a report that sets every number
+  beside the earlier one. On 29 December a separate session of the model, which
+  had not made the run, recomputed the main counts from the result files and
+  compared them with the report and with the earlier results.
 - **Figures and tables.** It wrote `paper/figures.py`, which draws Figures 1,
   3 and 4 and Figures S1 and S4 of Additional file 1, and every table of the
   paper and of Additional file 2, from the committed results, and
@@ -127,7 +142,8 @@ Opus 5.5 and four Claude Opus 5.6.
   the legend gives instead, and changes nothing else. On 30 November and
   1 December, at the authors' request, it added Figure S3 (Figure 8 of earlier drafts) to the same script,
   and on 5 December its panel b, made again on 12 December with the form of
-  version 0.13.0. Its inputs are
+  version 0.13.0. The whole figure was made again on 28 December with version
+  0.15.0. Its inputs are
   *S. cerevisiae*'s RefSeq files, as the benchmark read them, and the lines of
   NCBI's gene2go file for its genes; the authors took them from the lab
   server. The script loads the genome with `cgload portal`, adds the GO terms
@@ -152,7 +168,12 @@ Opus 5.5 and four Claude Opus 5.6.
   found; the authors reviewed both. From
   17 to 23 December it drafted answers to a co-author's comments on the
   manuscript and the edits they led to, and the changes that describe version
-  0.15.0; the first author reviewed them and made them in the document.
+  0.15.0; the first author reviewed them and made them in the document. From
+  24 to 29 December it edited the text to the co-author's next comments. At his
+  request it shortened Additional file 1, removed its section on discussion and
+  limitations, and added three example genes; and it put the results of 28 and 29
+  December in place of the earlier ones in the main text, the additional files
+  and the cover letter.
 - **Checking.** It checked every number in the manuscript against the results
   with a script, and searched the literature for related tools. On 11 and 23
   November 2026 the authors asked it to review the draft, and then the
@@ -185,13 +206,16 @@ paper's results (https://doi.org/10.5281/zenodo.24683721).
 
 ## How the authors checked the work
 
-The authors ran every benchmark step, and the test of `cgload sync` on 90
-genomes, on their own server, from the scripts in the repository, and every
-result in the paper comes from those runs (`paper/data/benchmark-run-2.2/`,
-`paper/data/columns-v0.2.2/`, `paper/data/portal-v0.3.0/`,
-`paper/data/blast-v0.4.0/`, `paper/data/blast-v0.4.1/` and, after the
-benchmark, `paper/data/gffbase-v0.7.1/` and `paper/data/sync-v0.14.0/`). The
-test suite (949 tests, and 33 more for the
+Every result in the paper comes from runs on the authors' own server, from the
+tagged scripts in the repository. Those of cgload are from the last run, which
+the model carried out as described above (`paper/data/benchmark-run-3/`,
+`columns-v0.15.0/`, `portal-v0.15.0/`, `blast-v0.15.0/` and `sync-v0.15.0/`).
+Those of the other loaders are from runs that the authors started themselves
+(`paper/data/benchmark-run-2.2/` and `gffbase-v0.7.1/`). The authors also ran
+every earlier measurement of cgload themselves (`benchmark-run-2.2/`,
+`columns-v0.2.2/`, `portal-v0.3.0/`, `blast-v0.4.0/`, `blast-v0.4.1/` and
+`sync-v0.14.0/`), and the last run gave the same counts of features, links,
+faults, genes and searches found. The test suite (949 tests, and 36 more for the
 benchmark) runs in continuous integration on every push, on Linux, macOS and
 Windows. The authors reviewed the code, the
 results and the text, and are responsible for them.
